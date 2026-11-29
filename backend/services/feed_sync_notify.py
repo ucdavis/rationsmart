@@ -47,7 +47,7 @@ _TRIGGER_LABEL = {"scheduled": "scheduled", "manual": "Sync now", "file_upload":
 
 _NOT_STARTED_HINT = {
     "endpoint URL not configured": (
-        "Save the CLIMDES address in Admin > Feed Sync > Connection settings, then use 'Sync now'."
+        "Save the CLIMDES address in Admin \u203a Feed Sync \u203a Connection settings, then use 'Sync now'."
     ),
     "another run is already in progress": (
         "Another sync or file upload was running at 00:00 UTC. That run sends its own email; "
@@ -204,45 +204,233 @@ def _figure_rows(s: dict) -> List[Tuple[str, str]]:
     return rows
 
 
+# ── Email design ──────────────────────────────────────────────────────────────
+# Email clients ignore <style> blocks, web fonts and SVG, so the layout is
+# nested tables with inline styles. Colours follow the report PDF's bottle-green
+# theme (core/z_optimization/report_layout.py). Every value is escaped.
+
+_C = {
+    "green": "#1f4a33", "green2": "#2e6e4c", "gold": "#e2c26a", "label": "#4b5a52",
+    "tile": "#f4f9f6", "line": "#d6e6de", "page": "#eef3f0", "ink": "#1d2a23",
+    "soft": "#5f6f66", "mint": "#cfe3d7",
+}
+_TONES = {
+    "ok": {"bg": "#e7f4ec", "line": "#2e6e4c", "ink": "#1f4a33", "icon": "✅"},
+    "warn": {"bg": "#fff5dc", "line": "#d9a92e", "ink": "#6b4a00", "icon": "\u26a0\ufe0f"},
+    "fail": {"bg": "#fdeceb", "line": "#c94a42", "ink": "#7f1d1a", "icon": "❌"},
+}
+_FONT = "Arial,Helvetica,sans-serif"
+_WHERE = "Admin › Feed Sync › Run History"
+
+
+def _plural(n: int, word: str) -> str:
+    return f"{n} {word}{'' if n == 1 else 's'}"
+
+
+def _status_of(s: dict) -> Tuple[str, str, str]:
+    """(tone, title, one line) for the banner."""
+    if s["status"] != "success":
+        return "fail", "Sync failed", s["error"] or "The run stopped before it finished."
+    if s["skipped"] or s["names_skipped"]:
+        parts = []
+        if s["skipped"]:
+            parts.append(_plural(s["skipped"], "row") + " skipped")
+        if s["names_skipped"]:
+            parts.append(_plural(s["names_skipped"], "local name") + " not saved")
+        return "warn", "Sync finished with skipped rows", (
+            " and ".join(parts) + ". The reasons are below and in the attached workbook."
+        )
+    return "ok", "Sync finished", f"All {_plural(s['total'], 'row')} processed. Nothing was skipped."
+
+
+def _failure_hint(s: dict) -> str:
+    error = (s.get("error") or "").lower()
+    if s.get("http_status") in (401, 403):
+        return ("CLIMDES refused our access token. Update it in Admin › Feed Sync › "
+                "Connection settings, then use 'Sync now'.")
+    if "dispatch" in error:
+        return "The background worker or Redis was not available. Check the server, then use 'Sync now'."
+    if "unreachable" in error or "returned http" in error:
+        return ("CLIMDES could not be reached or answered with an error, also after the automatic retries. "
+                "Try 'Sync now' later, or upload the CLIMDES file by hand.")
+    if "mandatory column" in error:
+        return "The file is missing a required column. Ask CLIMDES to send a complete file."
+    if "not a valid excel" in error or "parse excel" in error:
+        return "The file could not be read as Excel. Ask CLIMDES to check the export."
+    if "another sync" in error:
+        return "Another sync or upload was running. Use 'Sync now' again once it has finished."
+    return f"Open {_WHERE} for details, or ask the developer to check the worker log."
+
+
+def _page(preheader: str, inner: str) -> str:
+    c, esc = _C, html.escape
+    env = esc(env_label())
+    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>RationSmart feed sync</title></head>
+<body style="margin:0;padding:0;background:{c['page']}">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:{c['page']}">{esc(preheader)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{c['page']}" style="background:{c['page']}">
+<tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:640px;background:#ffffff;border:1px solid {c['line']};border-radius:12px;overflow:hidden;font-family:{_FONT};color:{c['ink']}">
+<tr><td bgcolor="{c['green']}" style="background:{c['green']};padding:18px 24px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+    <td style="font-family:{_FONT};color:#ffffff;font-size:20px;font-weight:bold;letter-spacing:.01em">RationSmart
+      <div style="font-size:11px;font-weight:bold;color:{c['mint']};letter-spacing:.12em;text-transform:uppercase;margin-top:3px">Feed library sync</div></td>
+    <td align="right" valign="middle"><span style="display:inline-block;background:{c['gold']};color:{c['green']};font-family:{_FONT};font-size:11px;font-weight:bold;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border-radius:999px">{env}</span></td>
+  </tr></table>
+</td></tr>
+<tr><td bgcolor="{c['gold']}" style="background:{c['gold']};height:4px;line-height:4px;font-size:0">&nbsp;</td></tr>
+{inner}
+<tr><td style="padding:16px 24px 22px;border-top:1px solid {c['line']};font-family:{_FONT};font-size:12px;line-height:1.5;color:{c['soft']}">
+  Sent to every active RationSmart admin after each feed sync. Server: <b>{env}</b>.<br/>Full history: {esc(_WHERE)}.
+</td></tr>
+</table></td></tr></table></body></html>"""
+
+
+def _banner(tone: str, title: str, line: str, when: str) -> str:
+    t, c, esc = _TONES[tone], _C, html.escape
+    return f"""<tr><td style="padding:22px 24px 4px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:{t['bg']};border-left:5px solid {t['line']};border-radius:8px">
+<tr><td style="padding:14px 18px;font-family:{_FONT}">
+  <div style="font-size:19px;font-weight:bold;color:{t['ink']}">{t['icon']}&nbsp; {esc(title)}</div>
+  <div style="font-size:14px;line-height:1.5;color:{t['ink']};margin-top:5px">{esc(line)}</div>
+  <div style="font-size:12px;color:{c['soft']};margin-top:7px">{esc(when)}</div>
+</td></tr></table></td></tr>"""
+
+
+def _section_title(text: str) -> str:
+    c = _C
+    return (f'<div style="font-family:{_FONT};font-size:11px;font-weight:bold;color:{c["green2"]};'
+            f'letter-spacing:.1em;text-transform:uppercase;padding:0 4px 8px">{html.escape(text)}</div>')
+
+
+def _tiles(title: str, items: Sequence[Tuple[str, Optional[int], bool]]) -> str:
+    c, warn = _C, _TONES["warn"]
+    cells = ""
+    for label, value, alert in items:
+        bg, line, num = (warn["bg"], warn["line"], warn["ink"]) if alert else (c["tile"], c["line"], c["green"])
+        shown = "-" if value is None else f"{value:,}"
+        cells += f"""<td width="25%" valign="top" style="padding:4px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:{bg};border:1px solid {line};border-radius:8px">
+<tr><td align="center" style="padding:12px 4px;font-family:{_FONT}">
+  <div style="font-size:26px;font-weight:bold;line-height:1.1;color:{num}">{shown}</div>
+  <div style="font-size:11px;color:{c['label']};letter-spacing:.06em;text-transform:uppercase;margin-top:4px">{html.escape(label)}</div>
+</td></tr></table></td>"""
+    return f"""<tr><td style="padding:16px 20px 0">{_section_title(title)}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>{cells}</tr></table></td></tr>"""
+
+
+def _note(title: str, text: str) -> str:
+    c = _C
+    return f"""<tr><td style="padding:16px 24px 0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:{c['tile']};border:1px solid {c['line']};border-radius:8px">
+<tr><td style="padding:12px 16px;font-family:{_FONT};font-size:14px;line-height:1.5;color:{c['ink']}">
+  <b style="color:{c['green']}">{html.escape(title)}</b><br/>{html.escape(text)}
+</td></tr></table></td></tr>"""
+
+
+def _reasons(title: str, items: Sequence[Tuple[str, int]]) -> str:
+    if not items:
+        return ""
+    c = _C
+    rows = "".join(
+        f"""<tr><td valign="top" style="padding:6px 10px 6px 0;width:1%">
+<span style="display:inline-block;min-width:22px;text-align:center;background:{c['tile']};border:1px solid {c['line']};border-radius:999px;font-family:{_FONT};font-size:12px;font-weight:bold;color:{c['green']};padding:2px 8px">{count}</span></td>
+<td style="padding:6px 0;font-family:{_FONT};font-size:13px;line-height:1.45;color:{c['ink']};border-bottom:1px solid #edf3ef">{html.escape(reason)}</td></tr>"""
+        for reason, count in items
+    )
+    return f"""<tr><td style="padding:18px 24px 0">{_section_title(title)}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">{rows}</table></td></tr>"""
+
+
+def _details(rows: Sequence[Tuple[str, str]], mono_last: bool = False) -> str:
+    c, esc = _C, html.escape
+    body = ""
+    for i, (k, v) in enumerate(rows):
+        mono = mono_last and i == len(rows) - 1
+        value_style = "font-family:Menlo,Consolas,monospace;font-size:12px" if mono else f"font-family:{_FONT};font-size:13px"
+        body += (f'<tr><td style="padding:5px 12px 5px 0;font-family:{_FONT};font-size:13px;color:{c["soft"]};'
+                 f'white-space:nowrap;vertical-align:top">{esc(k)}</td>'
+                 f'<td style="padding:5px 0;{value_style};color:{c["ink"]}">{esc(v)}</td></tr>')
+    return f"""<tr><td style="padding:18px 24px 0">{_section_title("Run details")}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0">{body}</table></td></tr>"""
+
+
+def _attachments(attached: Sequence[str]) -> str:
+    if not attached:
+        return ""
+    c, esc = _C, html.escape
+    rows = ""
+    for name in attached:
+        what = ("Summary, skipped rows and skipped local names" if name.endswith("-result.xlsx")
+                else "The file that was imported")
+        rows += f"""<tr><td valign="top" style="padding:6px 10px 6px 0;font-size:16px;width:1%">&#128206;</td>
+<td style="padding:6px 0;font-family:{_FONT}"><div style="font-size:13px;font-weight:bold;color:{c['ink']}">{esc(name)}</div>
+<div style="font-size:12px;color:{c['soft']}">{esc(what)}</div></td></tr>"""
+    return f"""<tr><td style="padding:18px 24px 6px">{_section_title("Attached")}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0">{rows}</table></td></tr>"""
+
+
 def build_body(s: dict, attached: Sequence[str]) -> Tuple[str, str]:
     """(text, html) of the run email. Every value is escaped in the HTML part."""
     rows = _figure_rows(s)
     reasons = [("Skipped rows", s["top_row_reasons"]), ("Local names not saved", s["top_name_reasons"])]
+    tone, title, line = _status_of(s)
 
-    text_lines = ["RationSmart feed sync result", ""]
+    text_lines = [f"RationSmart feed sync: {title}", line, ""]
     text_lines += [f"{k}: {v}" for k, v in rows]
-    for title, items in reasons:
+    if tone == "fail":
+        text_lines += ["", "What to do: " + _failure_hint(s)]
+    for heading, items in reasons:
         if items:
-            text_lines += ["", f"Top reasons, {title.lower()}:"]
+            text_lines += ["", f"Top reasons, {heading.lower()}:"]
             text_lines += [f"  {count} x {reason}" for reason, count in items]
     if attached:
         text_lines += ["", "Attached: " + ", ".join(attached)]
-    text_lines += ["", "Details: Admin > Feed Sync > Run History.", "", "-- RationSmart"]
+    text_lines += ["", f"Details: {_WHERE}.", "", "-- RationSmart"]
 
-    esc = html.escape
-    table = "".join(
-        f'<tr><td style="padding:4px 12px 4px 0;color:#555">{esc(k)}</td>'
-        f'<td style="padding:4px 0"><b>{esc(v)}</b></td></tr>'
-        for k, v in rows
+    when = f"{s['trigger'].capitalize()} · finished {s['finished_at']}"
+    inner = _banner(tone, title, line, when)
+    if s["status"] == "success":
+        inner += _tiles("Feeds", [
+            ("Added", s["inserted"], False), ("Updated", s["updated"], False),
+            ("Unchanged", s["unchanged"], False), ("Skipped", s["skipped"], bool(s["skipped"])),
+        ])
+        inner += _tiles("Local names", [
+            ("Added", s["names_inserted"], False), ("Changed", s["names_updated"], False),
+            ("Unchanged", s["names_unchanged"], False), ("Not saved", s["names_skipped"], bool(s["names_skipped"])),
+        ])
+    else:
+        inner += _note("What to do", _failure_hint(s))
+    for heading, items in reasons:
+        inner += _reasons(f"Top reasons: {heading.lower()}", items)
+    inner += _details([
+        ("Trigger", s["trigger"].capitalize()),
+        ("Started by", s["started_by"] or ("Scheduler" if s["trigger"] == "scheduled" else "-")),
+        ("Started", s["started_at"]),
+        ("Finished", s["finished_at"]),
+        ("Rows in the file", f"{s['total']:,}"),
+        ("Run id", s["log_id"]),
+    ], mono_last=True)
+    inner += _attachments(attached)
+    preheader = f"{title}: {s['inserted']} added, {s['updated']} updated, {s['skipped']} skipped."
+    return "\n".join(text_lines), _page(preheader, inner)
+
+
+def build_not_started_body(reason: str, now: datetime) -> Tuple[str, str]:
+    """(text, html) of the "did not run" email."""
+    hint = _NOT_STARTED_HINT.get(reason, "Open Admin › Feed Sync to check the settings.")
+    text = (
+        "RationSmart feed sync did not run\n\n"
+        f"Server: {env_label()}\nDate: {_fmt_time(now)}\nReason: {reason}\n\n"
+        f"Today is the sync day, but the scheduled sync could not start.\nWhat to do: {hint}\n\n-- RationSmart"
     )
-    reason_html = ""
-    for title, items in reasons:
-        if items:
-            lis = "".join(f"<li>{count} &times; {esc(reason)}</li>" for reason, count in items)
-            reason_html += f'<h3 style="color:#2c5aa0;margin:18px 0 6px">Top reasons: {esc(title.lower())}</h3><ul>{lis}</ul>'
-    attached_html = (
-        f'<p style="color:#555">Attached: {esc(", ".join(attached))}</p>' if attached else ""
-    )
-    body_html = f"""<!DOCTYPE html><html><body style="font-family:Arial,sans-serif;max-width:680px;margin:0 auto">
-<div style="background:#fff;border-radius:8px;padding:24px;box-shadow:0 2px 6px rgba(0,0,0,.1)">
-  <h2 style="color:#2c5aa0;margin-top:0">RationSmart feed sync result</h2>
-  <table style="border-collapse:collapse;font-size:14px">{table}</table>
-  {reason_html}
-  {attached_html}
-  <p style="color:#555">Details: Admin &gt; Feed Sync &gt; Run History.</p>
-</div>
-</body></html>"""
-    return "\n".join(text_lines), body_html
+    inner = _banner("fail", "Sync did not run", f"The scheduled sync could not start: {reason}.",
+                    f"Scheduled · {_fmt_time(now)}")
+    inner += _note("What to do", hint)
+    inner += _details([("Trigger", "Scheduled"), ("Date", _fmt_time(now)), ("Reason", reason)])
+    inner += '<tr><td style="padding:0 0 10px"></td></tr>'
+    return text, _page(f"Feed sync did not run: {reason}", inner)
 
 
 # ── Result workbook ───────────────────────────────────────────────────────────
@@ -362,22 +550,8 @@ async def notify_not_started(db, reason: str, now: Optional[datetime] = None) ->
             return 0
         if not await _claim_once(f"feed_sync_email:not_started:{now:%Y-%m-%d}"):
             return 0
-        hint = _NOT_STARTED_HINT.get(reason, "Open Admin > Feed Sync to check the settings.")
         subject = f"[{env_label()}] ❌ RationSmart feed sync did not run ({_fmt_day(now)}): {reason}"
-        text = (
-            "RationSmart feed sync did not run\n\n"
-            f"Server: {env_label()}\nDate: {_fmt_time(now)}\nReason: {reason}\n\n"
-            f"Today is the sync day, but the scheduled sync could not start.\n{hint}\n\n-- RationSmart"
-        )
-        esc = html.escape
-        body_html = f"""<!DOCTYPE html><html><body style="font-family:Arial,sans-serif;max-width:680px;margin:0 auto">
-<div style="background:#fff;border-radius:8px;padding:24px;box-shadow:0 2px 6px rgba(0,0,0,.1)">
-  <h2 style="color:#b42318;margin-top:0">RationSmart feed sync did not run</h2>
-  <p>Server: <b>{esc(env_label())}</b><br/>Date: <b>{esc(_fmt_time(now))}</b><br/>Reason: <b>{esc(reason)}</b></p>
-  <p>Today is the sync day, but the scheduled sync could not start.</p>
-  <p>{esc(hint)}</p>
-</div>
-</body></html>"""
+        text, body_html = build_not_started_body(reason, now)
         sent = await _send_all(recipients, subject, text, body_html)
         logger.info("Feed sync 'did not run' email (%s) sent to %s of %s admins", reason, sent, len(recipients))
         return sent
