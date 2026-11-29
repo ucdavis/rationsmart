@@ -55,11 +55,6 @@ _NOT_STARTED_HINT = {
     ),
 }
 
-# Excel treats a text cell starting with one of these as a formula. Cells hold
-# CLIMDES data, so they are always written as plain text.
-_FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
-
-
 # ── Small helpers ─────────────────────────────────────────────────────────────
 
 def env_label() -> str:
@@ -253,6 +248,8 @@ def build_body(s: dict, attached: Sequence[str]) -> Tuple[str, str]:
 # ── Result workbook ───────────────────────────────────────────────────────────
 
 def _text_cell(ws, row: int, col: int, value) -> None:
+    """Numbers stay numbers; any other value is written as plain text. Cells hold
+    CLIMDES data, and Excel would run a text starting with = + - @ as a formula."""
     cell = ws.cell(row=row, column=col)
     if value is None:
         return

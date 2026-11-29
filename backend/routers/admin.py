@@ -1551,6 +1551,9 @@ async def run_feed_sync(
             error_message="Failed to dispatch the sync task (Celery/Redis unavailable)",
         )
         await db.commit()
+        # No worker will run, so no worker reports it: email the admins here
+        # (never raises), then answer the same 503.
+        await feed_sync_notify.notify_run_finished(db, log.id)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Failed to dispatch the sync task — worker/broker unavailable",

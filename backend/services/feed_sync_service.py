@@ -179,6 +179,20 @@ def _db_number(value):
         return value
 
 
+def _stored_number(value):
+    """The number an import writes: rounded once to 2 decimals, half away from
+    zero, on the value as written in the file (spec rule R11: 1.235 -> 1.24).
+
+    Returned as the float nearest to that 2-decimal value, which Postgres stores
+    exactly at NUMERIC(10,2). Rounding here, not in Postgres, matters: the
+    driver converts a float exactly (1.005 is 1.00499...), which would store
+    1.00, while the comparison in feed_changes must see the same value as the
+    write. Non-numbers (NaN, inf) are returned unchanged, as before.
+    """
+    rounded = _db_number(value)
+    return float(rounded) if isinstance(rounded, Decimal) else rounded
+
+
 def _same_value(old, new) -> bool:
     """Equality for the text, id and number values an import writes. UUIDs are
     compared as text, because one side may arrive as a string."""
@@ -193,8 +207,10 @@ def feed_changes(feed, data: Dict[str, Any], country_id) -> bool:
 
     A feed whose values all match is neither written nor counted as updated, so
     "Updated" in Run History means a real change. Numbers are compared at the
-    column's scale (88.8 == 88.80); `None` equals only `None`. When in doubt the
-    answer is "changed", which writes the row as before.
+    column's scale (88.8 == 88.80); the import already rounded them with
+    _stored_number, so the comparison sees exactly what the write stores.
+    `None` equals only `None`. When in doubt the answer is "changed", which
+    writes the row as before.
     """
     if not _same_value(feed.fd_country_id, country_id):
         return True
@@ -307,6 +323,7 @@ async def _sync_locked(db, sync_repo, config, force, log_id, triggered_by) -> Di
         await db.commit()  # make the 'running' row visible to pollers
 
     log_uuid = log.id
+    source = None  # (bytes, file name) once downloaded, for the admins' email
     try:
         # ── Fetch ────────────────────────────────────────────────────────────
         # Fetch failures are the only retryable kind (D23) — the Celery task
@@ -325,18 +342,17 @@ async def _sync_locked(db, sync_repo, config, force, log_id, triggered_by) -> Di
                 "error": str(exc), "retryable": True,
             }
 
+        source = (content, f"climdes-feed-library-{datetime.now(timezone.utc):%Y-%m-%d}.xlsx")
         result = await _run_import_pipeline(db, content, log, http_status=http_status)
         await sync_repo.touch_last_run(config, success=(result.get("status") == "success"))
         await db.commit()
         # The downloaded file goes to the admins' email (feed_sync_tasks pops it:
         # bytes must never reach the Celery result backend).
-        result[SOURCE_FILE_KEY] = (
-            content, f"climdes-feed-library-{datetime.now(timezone.utc):%Y-%m-%d}.xlsx",
-        )
+        result[SOURCE_FILE_KEY] = source
         return result
     except Exception as exc:
         await close_crashed_run(db, log_uuid, exc)
-        tag_crashed_run(exc, log_uuid)
+        tag_crashed_run(exc, log_uuid, source)
         raise
 
 
@@ -356,11 +372,14 @@ async def _refuse_locked(db: AsyncSession, log_id) -> Dict[str, Any]:
 SOURCE_FILE_KEY = "_source_file"
 
 
-def tag_crashed_run(exc: BaseException, log_id) -> None:
-    """Note on the exception which run it stopped, so the caller can email the
-    admins about that run (the exception itself is re-raised unchanged)."""
+def tag_crashed_run(exc: BaseException, log_id, source=None) -> None:
+    """Note on the exception which run it stopped (and the downloaded file, if
+    any), so the caller can email the admins about that run. The exception is
+    re-raised unchanged; the caller drops `feed_sync_source` after use. Celery
+    stores only an exception's type and message, never these attributes."""
     try:
         exc.feed_sync_log_id = log_id
+        exc.feed_sync_source = source
     except Exception:  # an exception type that refuses attributes
         pass
 
@@ -512,7 +531,8 @@ async def _run_import_pipeline(
                 for col in numeric_columns:
                     ok, value = _coerce_numeric(row.get(col))
                     if ok:
-                        numeric_values[col] = value
+                        # Rounded once: the same value is compared and written.
+                        numeric_values[col] = _stored_number(value)
                     else:
                         bad_numeric.append(col)
                 if bad_numeric:

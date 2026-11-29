@@ -63,9 +63,10 @@ async def _notify(sessions, result, log_id, source, attempt):
             elif result.get("not_started"):
                 await feed_sync_notify.notify_not_started(db, result.get("reason") or "unknown reason")
             elif log_id is not None:
-                # A manual run that did not run: its row may have been closed as
-                # failed (another run held the lock). notify skips a running row.
-                await feed_sync_notify.notify_run_finished(db, log_id)
+                # A crashed run, or a manual run that did not run (its row may have
+                # been closed as failed: another run held the lock). notify skips a
+                # row that is still running.
+                await feed_sync_notify.notify_run_finished(db, log_id, source)
     except Exception:
         logger.exception("Feed sync email step failed (log %s)", result.get("log_id") or log_id)
 
@@ -91,8 +92,13 @@ async def _run_async(force, log_id, triggered_by, attempt=0):
                 except Exception:
                     logger.exception("Could not close feed sync run %s after it failed", log_id)
             crashed_log = getattr(exc, "feed_sync_log_id", None) or log_id
+            crashed_source = getattr(exc, "feed_sync_source", None)
+            try:
+                exc.feed_sync_source = None  # the file bytes leave with the email only
+            except Exception:
+                pass
             if crashed_log is not None:
-                await _notify(sessions, {"ran": False}, crashed_log, None, attempt)
+                await _notify(sessions, {"ran": False}, crashed_log, crashed_source, attempt)
             raise
         source = result.pop(feed_sync_service.SOURCE_FILE_KEY, None)
         await _notify(sessions, result, log_id, source, attempt)
