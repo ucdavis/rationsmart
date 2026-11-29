@@ -96,7 +96,9 @@ async def _run_async(force, log_id, triggered_by, attempt=0):
             try:
                 exc.feed_sync_source = None  # the file bytes leave with the email only
             except Exception:
-                pass
+                # Best-effort clean-up: an exception type that refuses attributes
+                # never got the bytes either, so there is nothing to drop.
+                logger.debug("Could not clear feed_sync_source on %r", exc, exc_info=True)
             if crashed_log is not None:
                 await _notify(sessions, {"ran": False}, crashed_log, crashed_source, attempt)
             raise
