@@ -41,6 +41,8 @@ Add these to `backend/.env` only if you need to change the default.
 | --- | --- | --- |
 | `SMTP_SERVER`, `SMTP_PORT` | `smtp.gmail.com`, `587` | your email server |
 | `FROM_NAME` | `RationSmart Feed Formulation` | sender name in emails |
+| `FEED_SYNC_EMAIL_ENABLED` | `true` | after every feed sync (scheduled, *Sync now*, file upload) each active admin gets an email with the result and the files. Set `false` to stop these emails, e.g. on a test server during automated test runs |
+| `EMAIL_ENV_LABEL` | empty (the host of `API_BASE_URL`) | server name shown at the start of every feed-sync email subject, e.g. `Test` gives `[Test] ...`. Production gets `Production` from `deploy/vm-deploy.sh` |
 | `JWT_ACCESS_TOKEN_EXPIRE_MINUTES` | `10080` (7 days) | how long a login lasts |
 | `JWT_ALGORITHM` | `HS256` | token algorithm (leave it) |
 | `WORKERS` | `3` | number of API processes. Raise on bigger servers |

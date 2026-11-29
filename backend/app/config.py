@@ -24,6 +24,14 @@ class Settings(BaseSettings):
     from_email: str
     from_name: str = "RationSmart Feed Formulation"
 
+    # ── Feed sync emails (services/feed_sync_notify.py) ───────────────────────
+    # After every feed sync (scheduled, Sync now, file upload) each active admin
+    # gets one email with the result. False = no sync emails (e.g. a Test server
+    # during automated test runs). The label starts every subject ("[Test] ...");
+    # empty = the host of api_base_url.
+    feed_sync_email_enabled: bool = True
+    email_env_label: str = ""
+
     # ── AWS S3 (Phase 5: replaced by Azure Blob Storage) ──────────────────────
     aws_access_key_id: str = ""
     aws_secret_access_key: str = ""

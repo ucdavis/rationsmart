@@ -262,11 +262,17 @@ async def import_translation_workbook(
 # ── Single-feed CRUD ──────────────────────────────────────────────────────────
 
 async def upsert_feed_translation(
-    db: AsyncSession, feed_id: str, language: str, name: str
+    db: AsyncSession, feed_id: str, language: str, name: str, skip_if_same: bool = False
 ) -> dict:
-    """UPSERT a single feed translation and return the persisted record."""
+    """UPSERT a single feed translation and return the persisted record.
+
+    skip_if_same=True (feed sync): an equal stored name is not re-written and
+    the action is 'unchanged'.
+    """
     repo = TranslationRepository(db)
-    action = await repo.upsert_feed_translation(feed_id, language, name)
+    action = await repo.upsert_feed_translation(feed_id, language, name, skip_if_same=skip_if_same)
+    if action == "unchanged":
+        return {"feed_id": feed_id, "language": language, "name": name, "action": action}
     translations = await repo.get_feed_translations(feed_id)
     for t in translations:
         if t.language == language:

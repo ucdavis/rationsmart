@@ -20,6 +20,7 @@ import logging
 import re
 import uuid
 from datetime import date, datetime, timedelta, timezone  # noqa: F401 (date used in annotations)
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import Any, Dict, Optional, Tuple
 
 import httpx
@@ -64,6 +65,9 @@ MANDATORY_COLUMNS = {
 _DECIMAL_COMMA_RE = re.compile(r"^\d+,\d+$")
 
 FETCH_TIMEOUT_SECONDS = 120.0
+
+# The feed number columns are NUMERIC(10,2): compare values at that scale.
+_TWO_PLACES = Decimal("0.01")
 
 
 class FeedSyncFetchError(Exception):
@@ -163,6 +167,63 @@ def _coerce_numeric(value) -> Tuple[bool, Optional[float]]:
         return False, None
 
 
+def _db_number(value):
+    """`value` as a NUMERIC(10,2) column stores it (Postgres rounds half away
+    from zero). Anything that is not a number is returned unchanged, so it
+    compares as different from a number."""
+    if value is None:
+        return None
+    try:
+        return Decimal(str(value)).quantize(_TWO_PLACES, rounding=ROUND_HALF_UP)
+    except (InvalidOperation, ValueError):
+        return value
+
+
+def _stored_number(value):
+    """The number an import writes: rounded once to 2 decimals, half away from
+    zero, on the value as written in the file (spec rule R11: 1.235 -> 1.24).
+
+    Returned as the float nearest to that 2-decimal value, which Postgres stores
+    exactly at NUMERIC(10,2). Rounding here, not in Postgres, matters: the
+    driver converts a float exactly (1.005 is 1.00499...), which would store
+    1.00, while the comparison in feed_changes must see the same value as the
+    write. Non-numbers (NaN, inf) are returned unchanged, as before.
+    """
+    rounded = _db_number(value)
+    return float(rounded) if isinstance(rounded, Decimal) else rounded
+
+
+def _same_value(old, new) -> bool:
+    """Equality for the text, id and number values an import writes. UUIDs are
+    compared as text, because one side may arrive as a string."""
+    if isinstance(old, uuid.UUID) or isinstance(new, uuid.UUID):
+        old = None if old is None else str(old)
+        new = None if new is None else str(new)
+    return old == new
+
+
+def feed_changes(feed, data: Dict[str, Any], country_id) -> bool:
+    """True if writing `data` (and the country link) would change the stored feed.
+
+    A feed whose values all match is neither written nor counted as updated, so
+    "Updated" in Run History means a real change. Numbers are compared at the
+    column's scale (88.8 == 88.80); the import already rounded them with
+    _stored_number, so the comparison sees exactly what the write stores.
+    `None` equals only `None`. When in doubt the answer is "changed", which
+    writes the row as before.
+    """
+    if not _same_value(feed.fd_country_id, country_id):
+        return True
+    for key, new in data.items():
+        old = getattr(feed, key, None)
+        if key in _NUMERIC_COLUMNS:
+            if _db_number(old) != _db_number(new):
+                return True
+        elif not _same_value(old, new):
+            return True
+    return False
+
+
 def next_scheduled_run(sync_day_of_week: int, today) -> "date":
     """Date of the next 00:00 tick matching the sync day, strictly after today
     (today's own tick has already fired by the time anyone can ask)."""
@@ -221,22 +282,32 @@ async def sync_feed_library(
             logger.info("Feed sync tick: not due (%s)", reason)
             return {"ran": False, "reason": reason}
 
+    # From here on a scheduled run is due today: if it cannot start, the result
+    # says so (`not_started`), and the admins are emailed (feed_sync_notify).
     if not (config.endpoint_url or "").strip():
         logger.warning("Feed sync: endpoint URL not configured — skipping")
-        return {"ran": False, "reason": "endpoint URL not configured"}
+        return _not_started({"ran": False, "reason": "endpoint URL not configured"}, force)
 
     # Overlap guard: refuse if another run is in progress (plan §8).
     running = await sync_repo.get_running_log()
     if running is not None and (log_id is None or running.id != log_id):
         logger.warning("Feed sync: another run is already in progress — skipping")
-        return {"ran": False, "reason": "another run is already in progress"}
+        return _not_started({"ran": False, "reason": "another run is already in progress"}, force)
 
     # The row check above is for the admin panel; the lock is the guarantee
     # that no other run writes feeds while this one does.
     async with hold_sync_lock(db.bind) as locked:
         if not locked:
-            return await _refuse_locked(db, log_id)
+            return _not_started(await _refuse_locked(db, log_id), force or log_id is not None)
         return await _sync_locked(db, sync_repo, config, force, log_id, triggered_by)
+
+
+def _not_started(result: Dict[str, Any], force: bool) -> Dict[str, Any]:
+    """Mark a due scheduled run that could not start (the admins get a "did not
+    run" email). A manual run is never marked: its admin sees the refusal."""
+    if not force:
+        result["not_started"] = True
+    return result
 
 
 async def _sync_locked(db, sync_repo, config, force, log_id, triggered_by) -> Dict[str, Any]:
@@ -252,6 +323,7 @@ async def _sync_locked(db, sync_repo, config, force, log_id, triggered_by) -> Di
         await db.commit()  # make the 'running' row visible to pollers
 
     log_uuid = log.id
+    source = None  # (bytes, file name) once downloaded, for the admins' email
     try:
         # ── Fetch ────────────────────────────────────────────────────────────
         # Fetch failures are the only retryable kind (D23) — the Celery task
@@ -270,12 +342,17 @@ async def _sync_locked(db, sync_repo, config, force, log_id, triggered_by) -> Di
                 "error": str(exc), "retryable": True,
             }
 
+        source = (content, f"climdes-feed-library-{datetime.now(timezone.utc):%Y-%m-%d}.xlsx")
         result = await _run_import_pipeline(db, content, log, http_status=http_status)
         await sync_repo.touch_last_run(config, success=(result.get("status") == "success"))
         await db.commit()
+        # The downloaded file goes to the admins' email (feed_sync_tasks pops it:
+        # bytes must never reach the Celery result backend).
+        result[SOURCE_FILE_KEY] = source
         return result
     except Exception as exc:
         await close_crashed_run(db, log_uuid, exc)
+        tag_crashed_run(exc, log_uuid, source)
         raise
 
 
@@ -289,6 +366,22 @@ async def _refuse_locked(db: AsyncSession, log_id) -> Dict[str, Any]:
         )
         await db.commit()
     return {"ran": False, "reason": "another run is already in progress"}
+
+
+# Result key holding (bytes, file name) of the downloaded CLIMDES file.
+SOURCE_FILE_KEY = "_source_file"
+
+
+def tag_crashed_run(exc: BaseException, log_id, source=None) -> None:
+    """Note on the exception which run it stopped (and the downloaded file, if
+    any), so the caller can email the admins about that run. The exception is
+    re-raised unchanged; the caller drops `feed_sync_source` after use. Celery
+    stores only an exception's type and message, never these attributes."""
+    try:
+        exc.feed_sync_log_id = log_id
+        exc.feed_sync_source = source
+    except Exception:  # an exception type that refuses attributes
+        pass
 
 
 # ── Shared import pipeline (bulk_upload_changes plan §8 Phase 2) ──────────────
@@ -382,8 +475,8 @@ async def _run_import_pipeline(
         return country_lang_cache[country_id]
 
     # ── Per-row pipeline (UC-4) ──────────────────────────────────────────────
-    inserted = updated = 0
-    translations_inserted = translations_updated = 0
+    inserted = updated = unchanged = 0
+    translations_inserted = translations_updated = translations_unchanged = 0
     failed_rows = []
     skipped_translations = []
     numeric_columns = [c for c in _NUMERIC_COLUMNS if c in df.columns]
@@ -395,7 +488,10 @@ async def _run_import_pipeline(
         # Each row runs in a savepoint: a database error (e.g. the unique
         # feed-name index) rolls back only this row, and the session stays
         # usable for the next one. The row's counter changes are undone with it.
-        before = (inserted, updated, translations_inserted, translations_updated)
+        before = (
+            inserted, updated, unchanged,
+            translations_inserted, translations_updated, translations_unchanged,
+        )
         skipped_before = len(skipped_translations)
         try:
             async with db.begin_nested():
@@ -435,7 +531,8 @@ async def _run_import_pipeline(
                 for col in numeric_columns:
                     ok, value = _coerce_numeric(row.get(col))
                     if ok:
-                        numeric_values[col] = value
+                        # Rounded once: the same value is compared and written.
+                        numeric_values[col] = _stored_number(value)
                     else:
                         bad_numeric.append(col)
                 if bad_numeric:
@@ -555,9 +652,16 @@ async def _run_import_pipeline(
                                 row_num, raw_fd_code, fd_code,
                             )
                             feed.fd_code = fd_code  # update() whitelist omits fd_code
-                        await feed_repo.update(feed, data)
-                        feed.fd_country_id = country.id  # update() whitelist omits the FK
-                        updated += 1
+                        # Only a real change is written and counted as updated; the
+                        # code clean-up above is a change of its own.
+                        if matched_raw_code or feed_changes(
+                            feed, {k: v for k, v in data.items() if k != "fd_code"}, country.id
+                        ):
+                            await feed_repo.update(feed, data)
+                            feed.fd_country_id = country.id  # update() whitelist omits the FK
+                            updated += 1
+                        else:
+                            unchanged += 1
                     else:
                         # U2: a new code may not reuse a name already used in its country.
                         existing_by_name = await _feed_with_name(fd_name, raw_fd_name, country.id)
@@ -656,15 +760,21 @@ async def _run_import_pipeline(
                     continue
 
                 translation_result = await translation_service.upsert_feed_translation(
-                    db, str(feed.id), code, local_name
+                    db, str(feed.id), code, local_name, skip_if_same=True
                 )
-                if translation_result.get("action") == "updated":
+                action = translation_result.get("action")
+                if action == "unchanged":
+                    translations_unchanged += 1
+                elif action == "updated":
                     translations_updated += 1
                 else:
                     translations_inserted += 1
 
         except Exception as exc:  # never let one bad row kill the run (UC-7)
-            inserted, updated, translations_inserted, translations_updated = before
+            (
+                inserted, updated, unchanged,
+                translations_inserted, translations_updated, translations_unchanged,
+            ) = before
             del skipped_translations[skipped_before:]
             for feed_id in [k for k, v in inserted_rows.items() if v == row_num]:
                 del inserted_rows[feed_id]
@@ -700,12 +810,18 @@ async def _run_import_pipeline(
     )
 
     logger.info(
-        "Feed import succeeded: %s rows — %s inserted, %s updated, %s skipped, "
-        "%s/%s translations written, %s translation skips",
-        counts["total_rows"], inserted, updated, counts["skipped"],
-        translations_inserted, translations_updated, counts["translations_skipped"],
+        "Feed import succeeded: %s rows — %s inserted, %s updated, %s unchanged, %s skipped, "
+        "%s/%s translations written, %s unchanged, %s translation skips",
+        counts["total_rows"], inserted, updated, unchanged, counts["skipped"],
+        translations_inserted, translations_updated, translations_unchanged,
+        counts["translations_skipped"],
     )
-    return {"ran": True, "log_id": str(log.id), "status": "success", **counts}
+    # The two "unchanged" counts are not stored (no column): feeds' can be worked
+    # out from the stored counts; local names' is reported in the admins' email.
+    return {
+        "ran": True, "log_id": str(log.id), "status": "success", **counts,
+        "unchanged": unchanged, "translations_unchanged": translations_unchanged,
+    }
 
 
 # ── File-upload fallback (bulk_upload_changes plan) ───────────────────────────
@@ -744,6 +860,7 @@ async def run_file_upload_import(
             return result
         except Exception as exc:
             await close_crashed_run(db, log_uuid, exc)
+            tag_crashed_run(exc, log_uuid)
             raise
 
 

@@ -7,13 +7,18 @@ import html
 import logging
 import smtplib
 from datetime import datetime, timezone
+from email import encoders
+from email.mime.base import MIMEBase
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from typing import Optional, Tuple
+from typing import Optional, Sequence, Tuple
 
 from app.config import settings
 
 logger = logging.getLogger(__name__)
+
+# (file name, bytes, MIME type), e.g. ("result.xlsx", b"...", "application/vnd...sheet")
+Attachment = Tuple[str, bytes, str]
 
 
 class EmailService:
@@ -130,13 +135,37 @@ class EmailService:
 
     # ── Send helper ───────────────────────────────────────────────────────────
 
-    def _send(self, to_email: str, subject: str, text: str, html: str) -> Tuple[bool, Optional[str]]:
-        msg = MIMEMultipart("alternative")
+    def _build_message(
+        self, to_email: str, subject: str, text: str, html: str,
+        attachments: Optional[Sequence[Attachment]] = None,
+    ) -> MIMEMultipart:
+        """Text + HTML body. With attachments the body is wrapped in a
+        multipart/mixed message; without, the message is built exactly as before."""
+        body = MIMEMultipart("alternative")
+        body.attach(MIMEText(text, "plain"))
+        body.attach(MIMEText(html, "html"))
+        if attachments:
+            msg = MIMEMultipart("mixed")
+            msg.attach(body)
+            for filename, content, mime_type in attachments:
+                maintype, _, subtype = mime_type.partition("/")
+                part = MIMEBase(maintype, subtype or "octet-stream")
+                part.set_payload(content)
+                encoders.encode_base64(part)
+                part.add_header("Content-Disposition", "attachment", filename=filename)
+                msg.attach(part)
+        else:
+            msg = body
         msg["Subject"] = subject
         msg["From"] = f"{self.from_name} <{self.from_email}>"
         msg["To"] = to_email
-        msg.attach(MIMEText(text, "plain"))
-        msg.attach(MIMEText(html, "html"))
+        return msg
+
+    def _send(
+        self, to_email: str, subject: str, text: str, html: str,
+        attachments: Optional[Sequence[Attachment]] = None,
+    ) -> Tuple[bool, Optional[str]]:
+        msg = self._build_message(to_email, subject, text, html, attachments)
 
         if not self.is_configured:
             logger.info("[SIMULATED] Email to %s | Subject: %s", to_email, subject)
@@ -211,6 +240,16 @@ class EmailService:
             subject="New RationSmart Admin granted",
             text=self._admin_notification_text(admin_name, promoted_name, promoted_email, granted_by),
             html=self._admin_notification_html(admin_name, promoted_name, promoted_email, granted_by),
+        )
+
+    async def send_feed_sync_report(
+        self, to_email: str, subject: str, text: str, html: str,
+        attachments: Optional[Sequence[Attachment]] = None,
+    ) -> Tuple[bool, Optional[str]]:
+        """Feed-sync result email (services/feed_sync_notify.py); the body is built by the caller."""
+        # smtplib blocks; in a worker thread a slow mail server doesn't stall the event loop.
+        return await asyncio.to_thread(
+            self._send, to_email, subject, text, html, attachments,
         )
 
     def get_email_config(self) -> dict:

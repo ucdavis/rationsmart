@@ -150,18 +150,26 @@ class TranslationRepository:
     # ── Feed translation CRUD ─────────────────────────────────────────────────
 
     async def upsert_feed_translation(
-        self, feed_id: str, language: str, name: str
+        self, feed_id: str, language: str, name: str, skip_if_same: bool = False
     ) -> str:
-        """UPSERT a feed translation. Returns 'inserted' or 'updated'."""
-        existing = (
-            await self.db.execute(
-                select(FeedTranslation.id).where(
-                    FeedTranslation.feed_id == feed_id,
-                    FeedTranslation.language == language,
-                )
-            )
-        ).scalar_one_or_none()
-        was_existing = existing is not None
+        """UPSERT a feed translation. Returns 'inserted' or 'updated'.
+
+        skip_if_same (feed sync only): a stored name equal to `name` is left
+        alone and 'unchanged' is returned, so a sync counts only real changes.
+        """
+        where = (FeedTranslation.feed_id == feed_id, FeedTranslation.language == language)
+        if skip_if_same:
+            stored = (
+                await self.db.execute(select(FeedTranslation.id, FeedTranslation.name).where(*where))
+            ).first()
+            if stored is not None and stored.name == name:
+                return "unchanged"
+            was_existing = stored is not None
+        else:
+            existing = (
+                await self.db.execute(select(FeedTranslation.id).where(*where))
+            ).scalar_one_or_none()
+            was_existing = existing is not None
 
         stmt = (
             pg_insert(FeedTranslation)
