@@ -206,6 +206,19 @@ class UserRepository:
         )
         return result.scalars().all()
 
+    async def list_active_admins(self) -> List[UserInformationModel]:
+        """Admins who can receive mail: enabled, email verified, not deactivated
+        (by themselves or by an admin). Used for the feed-sync report email."""
+        result = await self.db.execute(
+            select(UserInformationModel).where(
+                UserInformationModel.is_admin == True,  # noqa: E712
+                UserInformationModel.is_active == True,  # noqa: E712
+                UserInformationModel.is_email_verified == True,  # noqa: E712
+                UserInformationModel.deactivated_by.is_(None),
+            )
+        )
+        return result.scalars().all()
+
     # ── List (admin) ──────────────────────────────────────────────────────────
 
     async def list_all(

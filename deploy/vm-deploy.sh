@@ -103,6 +103,7 @@ trap 'rm -f "$env_tmp"' EXIT
   echo "SMTP_USERNAME=$(q "$SMTP_USERNAME" SMTP_USERNAME)"
   echo "SMTP_PASSWORD=$(q "$(secret smtp-password)" smtp-password)"
   echo "FROM_EMAIL=$(q "$FROM_EMAIL" FROM_EMAIL)"
+  echo "EMAIL_ENV_LABEL=Production"   # server name in feed-sync email subjects ("[Production] ...")
   echo "IMAGE_REGISTRY=rationsmart"   # only a local tag name: the images are built on this VM, there is no registry
   storage_env_lines
   [[ -z "$image_tag" ]] || echo "IMAGE_TAG=$image_tag"

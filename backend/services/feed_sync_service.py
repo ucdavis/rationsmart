@@ -266,22 +266,32 @@ async def sync_feed_library(
             logger.info("Feed sync tick: not due (%s)", reason)
             return {"ran": False, "reason": reason}
 
+    # From here on a scheduled run is due today: if it cannot start, the result
+    # says so (`not_started`), and the admins are emailed (feed_sync_notify).
     if not (config.endpoint_url or "").strip():
         logger.warning("Feed sync: endpoint URL not configured — skipping")
-        return {"ran": False, "reason": "endpoint URL not configured"}
+        return _not_started({"ran": False, "reason": "endpoint URL not configured"}, force)
 
     # Overlap guard: refuse if another run is in progress (plan §8).
     running = await sync_repo.get_running_log()
     if running is not None and (log_id is None or running.id != log_id):
         logger.warning("Feed sync: another run is already in progress — skipping")
-        return {"ran": False, "reason": "another run is already in progress"}
+        return _not_started({"ran": False, "reason": "another run is already in progress"}, force)
 
     # The row check above is for the admin panel; the lock is the guarantee
     # that no other run writes feeds while this one does.
     async with hold_sync_lock(db.bind) as locked:
         if not locked:
-            return await _refuse_locked(db, log_id)
+            return _not_started(await _refuse_locked(db, log_id), force or log_id is not None)
         return await _sync_locked(db, sync_repo, config, force, log_id, triggered_by)
+
+
+def _not_started(result: Dict[str, Any], force: bool) -> Dict[str, Any]:
+    """Mark a due scheduled run that could not start (the admins get a "did not
+    run" email). A manual run is never marked: its admin sees the refusal."""
+    if not force:
+        result["not_started"] = True
+    return result
 
 
 async def _sync_locked(db, sync_repo, config, force, log_id, triggered_by) -> Dict[str, Any]:
@@ -318,9 +328,15 @@ async def _sync_locked(db, sync_repo, config, force, log_id, triggered_by) -> Di
         result = await _run_import_pipeline(db, content, log, http_status=http_status)
         await sync_repo.touch_last_run(config, success=(result.get("status") == "success"))
         await db.commit()
+        # The downloaded file goes to the admins' email (feed_sync_tasks pops it:
+        # bytes must never reach the Celery result backend).
+        result[SOURCE_FILE_KEY] = (
+            content, f"climdes-feed-library-{datetime.now(timezone.utc):%Y-%m-%d}.xlsx",
+        )
         return result
     except Exception as exc:
         await close_crashed_run(db, log_uuid, exc)
+        tag_crashed_run(exc, log_uuid)
         raise
 
 
@@ -334,6 +350,19 @@ async def _refuse_locked(db: AsyncSession, log_id) -> Dict[str, Any]:
         )
         await db.commit()
     return {"ran": False, "reason": "another run is already in progress"}
+
+
+# Result key holding (bytes, file name) of the downloaded CLIMDES file.
+SOURCE_FILE_KEY = "_source_file"
+
+
+def tag_crashed_run(exc: BaseException, log_id) -> None:
+    """Note on the exception which run it stopped, so the caller can email the
+    admins about that run (the exception itself is re-raised unchanged)."""
+    try:
+        exc.feed_sync_log_id = log_id
+    except Exception:  # an exception type that refuses attributes
+        pass
 
 
 # ── Shared import pipeline (bulk_upload_changes plan §8 Phase 2) ──────────────
@@ -811,6 +840,7 @@ async def run_file_upload_import(
             return result
         except Exception as exc:
             await close_crashed_run(db, log_uuid, exc)
+            tag_crashed_run(exc, log_uuid)
             raise
 
 

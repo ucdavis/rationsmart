@@ -16,6 +16,12 @@ non-Excel payload) are retried — max 3 attempts, exponential backoff
 (60s, 120s, 240s), all within the same day. Retries reuse the original run's
 log row via log_id, so one run keeps one log whose final status is the last
 attempt's outcome. Content/row problems are never retried.
+
+Admin email (feed_sync_notify, plan docs/dev_docs/feed_sync_alerts/): sent here,
+after the run is committed and only when no retry follows, so one run sends one
+email. The downloaded file travels in the service result under SOURCE_FILE_KEY
+and is popped before the result is returned: the Celery result backend stores
+JSON, and bytes must never reach it.
 """
 import asyncio
 import logging
@@ -24,8 +30,9 @@ from celery.exceptions import MaxRetriesExceededError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.celery_app import celery_app
+from app.config import settings
 from app.db.session import create_task_engine
-from services import feed_sync_service
+from services import feed_sync_notify, feed_sync_service
 
 logger = logging.getLogger(__name__)
 
@@ -33,13 +40,43 @@ RETRY_MAX = 3
 RETRY_BACKOFF_SECONDS = 60
 
 
-async def _run_async(force, log_id, triggered_by):
+def _will_retry(result, attempt) -> bool:
+    """Same rule as _task_body: a retryable failure is retried while attempts remain."""
+    return (
+        result.get("status") == "failed" and bool(result.get("retryable"))
+        and attempt < RETRY_MAX
+    )
+
+
+async def _notify(sessions, result, log_id, source, attempt):
+    """Email the admins about this attempt's outcome, unless a retry follows.
+    feed_sync_notify never raises; the guard here is for the session itself."""
+    if not settings.feed_sync_email_enabled:
+        return
+    try:
+        async with sessions() as db:
+            if result.get("ran"):
+                if not _will_retry(result, attempt) and result.get("log_id"):
+                    await feed_sync_notify.notify_run_finished(
+                        db, result["log_id"], source, result.get("translations_unchanged"),
+                    )
+            elif result.get("not_started"):
+                await feed_sync_notify.notify_not_started(db, result.get("reason") or "unknown reason")
+            elif log_id is not None:
+                # A manual run that did not run: its row may have been closed as
+                # failed (another run held the lock). notify skips a running row.
+                await feed_sync_notify.notify_run_finished(db, log_id)
+    except Exception:
+        logger.exception("Feed sync email step failed (log %s)", result.get("log_id") or log_id)
+
+
+async def _run_async(force, log_id, triggered_by, attempt=0):
     engine = create_task_engine()
     sessions = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
     try:
         try:
             async with sessions() as db:
-                return await feed_sync_service.sync_feed_library(
+                result = await feed_sync_service.sync_feed_library(
                     db, force=force, log_id=log_id, triggered_by=triggered_by
                 )
         except Exception as exc:
@@ -53,18 +90,24 @@ async def _run_async(force, log_id, triggered_by):
                         await feed_sync_service.close_crashed_run(db, log_id, exc)
                 except Exception:
                     logger.exception("Could not close feed sync run %s after it failed", log_id)
+            crashed_log = getattr(exc, "feed_sync_log_id", None) or log_id
+            if crashed_log is not None:
+                await _notify(sessions, {"ran": False}, crashed_log, None, attempt)
             raise
+        source = result.pop(feed_sync_service.SOURCE_FILE_KEY, None)
+        await _notify(sessions, result, log_id, source, attempt)
+        return result
     finally:
         await engine.dispose()
 
 
-def _execute(force, log_id, triggered_by):
+def _execute(force, log_id, triggered_by, attempt=0):
     """Fresh event loop per run — safe and simple for a weekly job."""
-    return asyncio.run(_run_async(force, log_id, triggered_by))
+    return asyncio.run(_run_async(force, log_id, triggered_by, attempt))
 
 
 def _task_body(task, force, log_id, triggered_by):
-    result = _execute(force, log_id, triggered_by)
+    result = _execute(force, log_id, triggered_by, attempt=task.request.retries)
 
     if result.get("status") == "failed" and result.get("retryable"):
         countdown = RETRY_BACKOFF_SECONDS * (2 ** task.request.retries)

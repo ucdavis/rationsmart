@@ -81,8 +81,8 @@ from repositories.language_repository import LanguageRepository
 from repositories.report_repository import ReportRepository
 from repositories.user_repository import UserRepository
 from services import (
-    db_backup, email_service, feed_library_wipe, feed_service, feed_sync_service,
-    report_service, translation_service,
+    db_backup, email_service, feed_library_wipe, feed_service, feed_sync_notify,
+    feed_sync_service, report_service, translation_service,
 )
 
 logger = logging.getLogger(__name__)
@@ -1569,6 +1569,7 @@ async def run_feed_sync(
     summary="Import a Feed Library Excel file directly (admin fallback when CLIMDES is unreachable)",
 )
 async def run_feed_sync_from_file(
+    background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     admin_user: UserInformationModel = Depends(require_admin_user),
     db: AsyncSession = Depends(get_db),
@@ -1587,6 +1588,9 @@ async def run_feed_sync_from_file(
     `200`, with `status: "failed"`, `success: false` and the reason in `error_message`.
 
     Errors: `400` bad file extension · `409` a sync run is already in progress.
+
+    Every active admin is emailed the result with the uploaded file attached
+    (services/feed_sync_notify.py), after this reply.
     """
     if not file.filename or not file.filename.endswith((".xlsx", ".xls")):
         raise HTTPException(
@@ -1594,10 +1598,19 @@ async def run_feed_sync_from_file(
             detail="File must be an Excel file (.xlsx or .xls)",
         )
     content = await file.read()
+    source = (content, file.filename)
 
-    result = await feed_sync_service.run_file_upload_import(
-        db, content, triggered_by=admin_user.id
-    )
+    try:
+        result = await feed_sync_service.run_file_upload_import(
+            db, content, triggered_by=admin_user.id
+        )
+    except Exception as exc:
+        # The run's row is closed as failed; tell the admins before the error
+        # reply (background tasks do not run after an unhandled error).
+        crashed_log = getattr(exc, "feed_sync_log_id", None)
+        if crashed_log is not None:
+            await feed_sync_notify.notify_run_finished_new_session(crashed_log, source)
+        raise
 
     if not result.get("ran"):
         raise HTTPException(
@@ -1605,6 +1618,10 @@ async def run_feed_sync_from_file(
             detail=result.get("reason", "A sync run is already in progress"),
         )
 
+    background_tasks.add_task(
+        feed_sync_notify.notify_run_finished_new_session,
+        result["log_id"], source, result.get("translations_unchanged"),
+    )
     log = await FeedSyncRepository(db).get_log(result["log_id"])
     # `success` reports the import, not the request: a failed run used to come back as
     # success=true, and the PWA showed it as a green "Processed 0 rows" (W6).

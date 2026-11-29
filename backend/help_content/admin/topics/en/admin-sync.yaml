@@ -1,6 +1,6 @@
 title: "Sync feeds from CLIMDES"
 summary: "Set the weekly sync, run it now, change the connection and read the run history."
-updated: "2026-11-22"
+updated: "2026-11-29"
 video:
   youtube_id: "MHBCbJwhRWE"
   seconds: 77
@@ -23,7 +23,7 @@ steps:
   - text: "'Connection settings' holds the CLIMDES address and token. The token is never shown in full. Tap 'Edit' to change them, then 'Save changes'."
     image: admin-sync-03.webp
     video_start: 32
-  - text: "'Run History' lists every sync and file upload: when it ran, its status, and how many rows were new, updated or skipped."
+  - text: "'Run History' lists every sync and file upload: when it ran, its status, and how many rows were new, updated or skipped. 'Updated' counts only feeds whose values changed. After every sync or upload, each admin also gets an email with the result and the files."
     image: admin-sync-04.webp
     video_start: 43
   - text: "Tap a run to see each skipped row and why. You can search the rows or download them as a CSV file."
