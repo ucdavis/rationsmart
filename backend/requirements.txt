@@ -1,5 +1,5 @@
 # ── Web framework ─────────────────────────────────────────────────────────────
-fastapi>=0.163.2
+fastapi>=0.165.0
 uvicorn>=0.54.0
 uvloop==0.23.0
 httptools>=0.9.0
@@ -18,7 +18,7 @@ bcrypt>=5.0.0
 PyJWT>=2.15.1
 
 # ── Pydantic / Settings ───────────────────────────────────────────────────────
-pydantic>=2.14.3
+pydantic>=2.14.4
 pydantic-settings>=2.16.3
 python-dotenv>=1.2.4
 annotated-types==0.8.0
@@ -32,7 +32,7 @@ h11>=0.16.0
 websockets==17.4
 
 # ── Cache / Queue ─────────────────────────────────────────────────────────────
-redis[asyncio]>=8.1.0
+redis[asyncio]>=8.2.0
 celery>=5.7.0
 
 # ── Language tags (BCP 47: validate and standardise language codes) ──────────
@@ -44,7 +44,7 @@ langcodes==3.5.1
 slowapi>=0.1.10
 
 # ── AWS ───────────────────────────────────────────────────────────────────────
-boto3==1.44.4
+boto3==1.44.11
 
 # ── Azure Blob Storage (STORAGE_BACKEND=azure). azure-identity signs in with the VM's managed
 #    identity: there is no storage key. Versions checked against PyPI on 2026-11-26. ─────────
@@ -97,10 +97,10 @@ requests==2.34.2
 python-dateutil==2.9.0.post0
 pytz==2026.6
 tzdata==2026.6
-PyYAML==6.0.3
-regex==2026.11.15
-packaging==26.3
-certifi==2026.10.23
+PyYAML==6.0.4
+regex==2026.11.23
+packaging==26.4
+certifi==2026.11.20
 idna==3.20
 six==1.17.0
 wrapt==2.5.2
