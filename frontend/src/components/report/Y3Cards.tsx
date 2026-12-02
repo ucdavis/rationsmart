@@ -387,7 +387,7 @@ export function CalfMilkFeedingCard({
           fontStyle: "italic",
         }}
       >
-        {t("Plan from server. Adjust with vet guidance.")}
+        {t("The plan is a guide: adjust it with your vet.")}
       </p>
     </SCard>
   );

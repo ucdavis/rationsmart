@@ -99,6 +99,23 @@ describe("Calf milk plan — the backend's answer (W13)", () => {
     expect(screen.getByText("Cho bê uống sữa sạch, ấm (38–40°C).")).toBeInTheDocument();
   });
 
+  it("ends with the vet line: the plan is a guide (translated)", async () => {
+    const view = render(<CalfPlanPage />);
+    expect(screen.getByText("The plan is a guide: adjust it with your vet.")).toBeInTheDocument();
+    expect(screen.queryByText(/Plan from server/)).toBeNull();
+    view.unmount();
+    // The report speaks the simulation's language.
+    const hiCalf = { ...calf, simulation_language: "hi" } as CattleInfo;
+    useStore.setState({
+      cattleInfo: hiCalf,
+      reportInputs: { cattleInfo: hiCalf, feedSelections: [] },
+    });
+    render(<CalfPlanPage />);
+    expect(
+      await screen.findByText("यह योजना एक मार्गदर्शिका है: इसे अपने पशु चिकित्सक के साथ समायोजित करें।")
+    ).toBeInTheDocument();
+  });
+
   it("goes back to Cattle Info when the stored run isn't a calf answer", () => {
     useStore.setState({ reportData: { ...answer, calf_milk_feeding_plan: undefined } });
     render(<CalfPlanPage />);
