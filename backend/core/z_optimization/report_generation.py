@@ -26,7 +26,7 @@ from .animal_requirements import rsm_create_animal_requirements_dataframe, CALF_
 
 # Import from utilities
 from .report_text import NOTE_SECTION_LABELS, text_direction, translate_message, translator
-from .utilities import CALF_CARE_NOTES, CALF_WEANING_AGE_DAYS, CALF_WEANING_TEXT, milk_margin_message
+from .utilities import CALF_CARE_NOTES, milk_margin_message
 from .diet_tables import forage_concentrate_ratio_from_proportions
 from .paper_size import A4
 from .report_layout import render_report_html
@@ -1525,8 +1525,8 @@ def rsm_generate_report_v2(
             'kpis': [summary_kpi],
             'calf': {
                 'rows': calf_rows,
-                'notes': [t('Milk intake only (up to ~8 weeks of age); no solid-feed ration is formulated for a calf.'),
-                          t(CALF_WEANING_TEXT, days=CALF_WEANING_AGE_DAYS)] + [t(note) for note in CALF_CARE_NOTES],
+                'notes': [t('Milk intake only (up to ~8 weeks of age); no solid-feed ration is formulated for a calf.')]
+                         + [t(note) for note in CALF_CARE_NOTES],
             },
         })
     else:
