@@ -352,12 +352,10 @@ export default function ReportPage() {
           t={t}
         />
 
-        {/* Y3 §2.3 — Calf milk-feeding section. Only renders for animals
-            in the "Baby Calf/Heifer" state. Backend will eventually ship
-            a CalfMilkFeedingPlan block on the response; until then the card
-            shows the rule-of-thumb default (10% of body weight per day,
-            split into 2 feedings, weaning ~8 weeks) using the cattle
-            info the user already entered. */}
+        {/* Y3 §2.3 — Calf milk-feeding section, for calves only. The
+            backend's calf_milk_feeding_plan gives the daily milk (10% of
+            body weight), the per-feeding split and the care notes; the
+            weaning advice is one of those notes (CALF-1), not a tile. */}
         <CalfMilkFeedingCard
           reportCtx={reportCtx}
           reportData={reportData}

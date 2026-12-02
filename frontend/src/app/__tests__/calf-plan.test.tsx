@@ -52,7 +52,6 @@ const answer = {
     feedings_per_day: 2,
     per_feeding_l: 2.3,
     daily_milk_fed_l: 4.6,
-    estimated_weaning_age_days: 56,
     notes: ["Cho bê uống sữa sạch, ấm (38–40°C).", "Có thể thay sữa nguyên bằng sữa thay thế."],
   },
 } as unknown as RecommendationResponse;
@@ -72,14 +71,32 @@ beforeEach(() => {
 });
 
 describe("Calf milk plan — the backend's answer (W13)", () => {
-  it("shows the backend's amounts, weaning age and its translated notes as they come", () => {
+  it("shows the backend's amounts and its translated notes as they come", () => {
     render(<CalfPlanPage />);
     expect(screen.getByText("4.6")).toBeInTheDocument();
     expect(screen.getByText("2.3")).toBeInTheDocument();
-    expect(screen.getByText("56")).toBeInTheDocument();
     expect(screen.getByText("Cho bê uống sữa sạch, ấm (38–40°C).")).toBeInTheDocument();
     expect(screen.getByText("Có thể thay sữa nguyên bằng sữa thay thế.")).toBeInTheDocument();
     expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("CALF-1: no 'Wean by' tile, even while the backend still sends a weaning age", () => {
+    useStore.setState({
+      reportData: {
+        ...answer,
+        calf_milk_feeding_plan: {
+          ...answer.calf_milk_feeding_plan,
+          estimated_weaning_age_days: 56,
+        },
+      } as unknown as RecommendationResponse,
+    });
+    render(<CalfPlanPage />);
+    expect(screen.getByText("4.6")).toBeInTheDocument();
+    expect(screen.queryByText("Wean by")).toBeNull();
+    expect(screen.queryByText("56")).toBeNull();
+    expect(screen.queryByText("days")).toBeNull();
+    // The weaning advice is one of the backend's notes now.
+    expect(screen.getByText("Cho bê uống sữa sạch, ấm (38–40°C).")).toBeInTheDocument();
   });
 
   it("goes back to Cattle Info when the stored run isn't a calf answer", () => {
