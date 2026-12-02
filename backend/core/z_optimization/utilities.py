@@ -384,9 +384,17 @@ def format_value_with_unit(value, unit):
 # report. Moved here from the PWA (W13) so the nutrition content lives in one place; the
 # litres come from the engine (animal_requirements: 10% of body weight, 2 feedings).
 CALF_FEEDINGS_PER_DAY = 2
+# Only for the app's "Wean by" tile (calf_milk_feeding_plan.estimated_weaning_age_days).
+# The report no longer prints a fixed weaning age (CALF-1): read as a target next to a
+# fixed daily amount, it suggested the same milk for 56 days. Remove it together with
+# the API field once the PWA no longer shows the tile.
 CALF_WEANING_AGE_DAYS = 56
-CALF_WEANING_TEXT = "Estimated weaning age: about {days} days."
+# Shown on the app screen and in the report, in this order (CALF-1: the plan is a
+# snapshot of today's body weight, so the growth advice comes first).
 CALF_CARE_NOTES = (
+    "Update the body weight and recalculate the plan regularly as the calf grows.",
+    "Weaning can take place around eight weeks of age, depending on the calf's development "
+    "and starter intake. Reduce milk feeding gradually before weaning.",
     "Use clean, warm milk at 38–40°C; never cold from the fridge.",
     "Replace whole milk with a quality milk replacer if cost is a concern.",
 )

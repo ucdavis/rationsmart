@@ -499,7 +499,8 @@ def build_calf_recommendation_response(
 
     `calf_milk_feeding_plan` is the block the PWA's Calf Milk Feeding card reads (W13):
     the daily target before rounding, the feedings, the rounded amounts actually fed,
-    the weaning age and the care notes (translated).
+    the weaning age (for the app's "Wean by" tile only; the report no longer prints it,
+    CALF-1) and the care notes (translated), which open with the growth and weaning advice.
     """
     t = translate or translator(None)
     milk_total = float(animal_requirements.get("milk_total", 0) or 0)
