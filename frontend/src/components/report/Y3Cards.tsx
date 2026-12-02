@@ -292,12 +292,13 @@ export function CalfMilkFeedingCard({
   const perFeedingL = Number(plan?.per_feeding_l);
   if (!(dailyVolume > 0) || !(perFeedingL > 0)) return null;
   const feedings = plan?.feedings_per_day ?? 2;
-  const weaningDays = plan?.estimated_weaning_age_days;
   const notes = plan?.notes ?? [];
   return (
     <SCard title={t("Calf Milk Feeding")} icon={<IcCalfMilk />}>
-      {/* Three tiles: daily volume, per-feeding split, weaning age */}
-      <div className="grid grid-cols-3 gap-2 mb-3">
+      {/* Two tiles: daily volume, per-feeding split. CALF-1: no "Wean by" tile —
+          weaning depends on the calf's growth and starter intake, so the
+          advice is in the notes (from the backend), not a fixed day count. */}
+      <div className="grid grid-cols-2 gap-2 mb-3">
         <div
           className="rounded-xl p-2.5"
           style={{
@@ -346,30 +347,6 @@ export function CalfMilkFeedingCard({
             <p style={{ color: COLORS.darkSilver, fontSize: 11 }}>
               {t("L")} × {feedings}
             </p>
-          </div>
-        </div>
-        <div
-          className="rounded-xl p-2.5"
-          style={{
-            backgroundColor: COLORS.honeydew,
-            border: "1px solid rgba(5,188,109,0.20)",
-          }}
-        >
-          <p
-            className="font-bold uppercase mb-1"
-            style={{
-              color: COLORS.darkSilver,
-              fontSize: 10,
-              letterSpacing: 0.3,
-            }}
-          >
-            {t("Wean by")}
-          </p>
-          <div className="flex items-baseline gap-1">
-            <p className="font-bold" style={{ color: COLORS.darkAquamarineGreen, fontSize: 18 }}>
-              {weaningDays ?? "—"}
-            </p>
-            <p style={{ color: COLORS.darkSilver, fontSize: 11 }}>{t("days")}</p>
           </div>
         </div>
       </div>

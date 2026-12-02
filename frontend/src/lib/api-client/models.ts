@@ -409,7 +409,6 @@ export interface CalfMilkFeedingPlan {
   feedings_per_day?: number;
   per_feeding_l?: number;
   daily_milk_fed_l?: number;
-  estimated_weaning_age_days?: number;
   notes?: string[];
 }
 
