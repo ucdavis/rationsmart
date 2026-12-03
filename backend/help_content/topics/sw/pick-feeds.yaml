@@ -20,7 +20,7 @@ steps:
 - text: Kwenye 'Diet Evaluation', pia andika kg kwa siku unazolisha sasa. Kadi inaonyesha gharama (bei × kg).
 - text: Gusa 'Add More Feed' kwa kila chakula cha ziada; ondoa kadi kwa ikoni yake ya pipa la taka. Weka angalau malisho (forage) moja.
 - text: Gusa 'Generate Recommendation' (au 'Get Evaluation' kwenye Diet Evaluation). Ripoti hufunguka baada ya sekunde chache.
-- text: 'Si lazima: ''Custom Feed'' huongeza chakula chako mwenyewe (mada 8). ''Custom Diet Limits'' na ''Set inclusion limits'' kwenye kadi hudhibiti lishe (mada 9).'
+- text: 'Si lazima: ''Custom Feed'' huongeza chakula chako mwenyewe (mada 4). ''Custom Diet Limits'' na ''Set inclusion limits'' kwenye kadi hudhibiti lishe (mada 6).'
 problems:
 - title: '''Forage Required'''
   text: Kila lishe inahitaji angalau chakula kimoja cha aina ya Forage (malisho). Gusa 'OK, Add a Forage', ongeza kimoja na utengeneze tena.

@@ -6,17 +6,17 @@ chapters:
 - Video hii inaonyesha nini
 - Chagua 'Calves'
 - Maziwa ya kila siku
-- Milo na kuachisha maziwa
+- Milo
 - Mfano
-- Ushauri wa matunzo
+- Ukuaji, kuachisha maziwa na matunzo
 - Hifadhi na PDF
 steps:
 - text: Kwenye Cattle Info chagua Physiological State 'Calves'. Andika uzito wa mwili wa ndama kwa kg na uguse 'Continue'.
 - text: 'Mpango wa ''Calf Milk Feeding'' hufunguka. ''Daily milk'' ni lita za maziwa kwa siku: sehemu moja ya kumi ya uzito wa mwili wa ndama.'
-- text: '''Per feeding'' hugawa maziwa ya siku katika milo 2 kwa siku. ''Wean by'' inatoa umri kwa siku ambapo unapaswa kuacha kumnywesha maziwa (siku 56).'
-- text: 'Mfano: ndama wa kg 40 anapata lita 4.0 kwa siku, zinazotolewa kama lita 2.0 mara mbili kwa siku.'
-- text: 'Soma ushauri wa matunzo chini ya mpango. Mpango ni mwongozo tu: urekebishe pamoja na daktari wako wa mifugo.'
-- text: Gusa 'Save Report' ili kuhifadhi mpango, kisha 'Get PDF' kupata nakala yenye ratiba kamili ya kunywesha maziwa (mada 10).
+- text: '''Per feeding'' ni maziwa ya kila mlo: maziwa ya siku, yakigawanywa katika milo 2 kwa siku.'
+- text: 'Mfano: ndama wa kg 40 anapata lita 4.0 kwa siku, zinazotolewa kama lita 2.0 mara mbili kwa siku. Ndama anapokua, sasisha uzito wake na utengeneze mpango mpya.'
+- text: 'Soma maelezo chini ya mpango. Kuachisha maziwa kunaweza kufanyika karibu na umri wa wiki nane, kulingana na ukuaji wa ndama na kiasi cha chakula cha kuanzia (starter) anachokula; punguza maziwa polepole kabla ya kuachisha. Mpango ni mwongozo tu: urekebishe pamoja na daktari wako wa mifugo.'
+- text: Gusa 'Save Report' ili kuhifadhi mpango, kisha 'Get PDF' kupata nakala yenye ratiba kamili ya kunywesha maziwa (mada 9).
 problems:
 - title: Uzito wa mwili unakataliwa
   text: Kwa ndama, uzito wa mwili lazima uwe kati ya kg 30 na 100. Kiwango kinachoruhusiwa kinaonyeshwa chini ya sehemu hiyo.

@@ -7,7 +7,7 @@ chapters:
 - Hifadhi ripoti
 - Pata, tazama, shiriki PDF
 - Feed Reports
-- PDF Pending
+- PDF bado haijawa tayari
 - Ripoti nyingi
 - Tumia tena kesi iliyohifadhiwa
 - Ripoti ambazo hazijahifadhiwa
@@ -15,8 +15,8 @@ steps:
 - text: Kwenye ripoti gusa 'Save Report'. Programu inasema 'Report saved successfully'. Kuhifadhi ripoti ileile tena hakutengenezi nakala ya pili.
 - text: Gusa 'Get PDF' ili kutengeneza PDF. Ikiwa tayari, 'View PDF' huifungua na 'Share Report' huituma kwa njia za kushiriki za simu yako (au hunakili kiungo cha PDF).
 - text: Fungua menyu na uguse 'Feed Reports' kuona ripoti zako zilizohifadhiwa, mpya kwanza. 'View Report' hufungua PDF; gusa ukanda chini ya ripoti kuona Report ID, Report Type (aina ya ripoti) na Date (tarehe) yake.
-- text: Ripoti mpya inaweza kuonyesha 'PDF Pending' kwa dakika moja wakati PDF yake inatengenezwa. Fungua 'Feed Reports' tena baada ya muda mfupi.
-- text: Ukiwa na ripoti zaidi ya 20 zilizohifadhiwa, tumia vitufe vya ukurasa unaofuata na uliotangulia vilivyo chini.
+- text: Kadi ya ripoti kwenye 'Feed Reports' ikionyesha 'Get PDF', PDF yake bado haijatengenezwa. Igusa ili kuitengeneza sasa; ikiwa tayari, kadi inaonyesha 'View Report'.
+- text: Kila ukurasa unaonyesha ripoti 5. Ukiwa na ripoti zaidi ya 5 zilizohifadhiwa, tumia vitufe vya mishale vilivyo chini kuona za zamani.
 - text: Ili kutumia tena kesi iliyohifadhiwa, fungua Cattle Info na uguse ikoni ya historia kando ya 'Simulation Details'. Ripoti zilizohifadhiwa tu ndizo zinaorodheshwa hapo.
 - text: Ripoti ambayo hukuihifadhi inabaki kwenye simu hii kwa saa 24, kisha inapotea. Hifadhi zile unazozihitaji.
 problems:

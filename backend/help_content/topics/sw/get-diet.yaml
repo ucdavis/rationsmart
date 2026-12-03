@@ -6,21 +6,21 @@ chapters:
 - Video hii inaonyesha nini
 - Tengeneza lishe
 - Taarifa za ripoti
-- Lishe ya gharama nafuu
-- Muhtasari wa matokeo
 - Bei ya maziwa dhidi ya gharama
+- Muhtasari wa matokeo
+- Lishe ya gharama nafuu
 - Vikomo ulivyoweka
-- Maelezo na methane
+- Methane na maelezo
 - Hifadhi, PDF, kesi inayofuata
 steps:
 - text: Kwenye Feed Selection gusa 'Generate Recommendation'. 'Generating your report' huonekana kwa sekunde chache, kisha 'Recommendation Report' hufunguka.
 - text: '''Report Details'' juu kabisa inaonyesha Report ID (namba ya ripoti), Simulation ID, jina lako na wakati ripoti ilipotengenezwa. ''Animal Characteristics'' inarudia taarifa za mnyama ulizoandika, ili uweze kuzikagua.'
-- text: '''Cost-Effective Diet'' ndilo jibu: kwa kila chakula, kg ngapi za kutoa kwa siku kama kinavyolishwa (as fed: uzito unaouweka mbele ya ng’ombe), bei yake kwa kg na gharama yake kwa siku. Mstari wa mwisho ni Total Diet Cost (jumla ya gharama ya lishe) kwa siku.'
-- text: '''Solution Summary'' inaonyesha Daily Cost (gharama ya siku), maziwa ambayo lishe imepangwa kwa ajili yake, Dry Matter Intake (ulaji wa kiini kikavu: chakula bila maji yake, kg kwa siku) na uwiano wa Forage : Concentrate (malisho : chakula cha nyongeza).'
 - text: '''Milk Cost Margin'' huonekana kwa ng’ombe wanaokamuliwa ukiwa umeandika bei ya maziwa. ''Diet Cost / L'' ni gharama ya chakula kwa kila lita ya maziwa, ''Milk Price / L'' ni bei yako ya maziwa, na tofauti ni kile maziwa yanachopata juu ya gharama ya chakula peke yake. Gharama za kazi, huduma ya daktari wa mifugo na gharama nyingine hazimo.'
-- text: '''Limits You Set'' huonekana ukiwa umeweka vikomo vya chakula au vya lishe: inaorodhesha kila kikomo na kiasi cha chakula hicho ambacho lishe ilitumia (mada 9).'
+- text: '''Solution Summary'' inaonyesha Daily Cost (gharama ya siku), maziwa ambayo lishe imepangwa kwa ajili yake, Dry Matter Intake (ulaji wa kiini kikavu: chakula bila maji yake, kg kwa siku) na uwiano wa Forage : Concentrate (malisho : chakula cha nyongeza).'
+- text: '''Cost-Effective Diet'' ndilo jibu: kwa kila chakula, kg ngapi za kutoa kwa siku kama kinavyolishwa (as fed: uzito unaouweka mbele ya ng’ombe), bei yake kwa kg na gharama yake kwa siku. Mstari wa mwisho ni Total Diet Cost (jumla ya gharama ya lishe) kwa siku.'
+- text: '''Limits You Set'' huonekana ukiwa umeweka vikomo vya chakula au vya lishe: inaorodhesha kila kikomo na kiasi cha chakula hicho ambacho lishe ilitumia (mada 6).'
 - text: '''Notes'' huonekana tu wakati kuna kitu kinachohitaji uangalifu wako, kwa mfano kirutubisho kilicho chini ya lengo lake, pamoja na ushauri wa nini cha kubadilisha. ''Environmental Impact'' inaonyesha methane ambayo ng’ombe hutoa kwa lishe hii.'
-- text: Gusa 'Save Report' ili kuihifadhi; kisha 'Get PDF', 'View PDF' au 'Share Report' (mada 10). 'New Case' huanzisha mnyama anayefuata kwa taarifa zilezile. Mshale wa kurudi nyuma unakurudisha kwenye Feed Selection, ambapo unaweza kubadilisha vyakula au bei na kutengeneza tena.
+- text: Gusa 'Save Report' ili kuihifadhi; kisha 'Get PDF', 'View PDF' au 'Share Report' (mada 9). 'New Case' huanzisha mnyama anayefuata kwa taarifa zilezile. Mshale wa kurudi nyuma unakurudisha kwenye Feed Selection, ambapo unaweza kubadilisha vyakula au bei na kutengeneza tena.
 problems:
 - title: '''No optimized solution found'''
   text: Hakuna mchanganyiko wa vyakula vyako unaokidhi mahitaji ya mnyama huyu. Notes (maelezo) zinaorodhesha kinachokosekana na nini cha kubadilisha. Tazama mada 12.

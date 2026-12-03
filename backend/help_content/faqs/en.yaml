@@ -18,7 +18,7 @@ eval-cost-per-litre:
   answer: "Use 'Cost/Litre Milk' under Cost Analysis. It divides the diet cost by the milk the ration can really support ('Actual Milk'), which may be less than your target."
 calf-milk:
   question: "How much milk should my calf get?"
-  answer: "Choose 'Calves' on Cattle Info and type the body weight. The plan gives one tenth of the body weight in litres a day, in 2 feedings, and weaning by 56 days. Adjust it with your vet."
+  answer: "Choose 'Calves' on Cattle Info and type the body weight. The plan gives one tenth of the body weight in litres a day, in 2 feedings. As the calf grows, update its weight and make a new plan; weaning can take place around eight weeks of age. Adjust it with your vet."
 limit-feed:
   question: "How do I stop the diet using too much of one feed?"
   answer: "On that feed's card turn on 'Set inclusion limits' and type a Max in kg per day. The report's 'Limits You Set' card shows how much the diet used."
@@ -26,8 +26,8 @@ saved-reports:
   question: "Where are my saved reports?"
   answer: "Open the menu and tap 'Feed Reports'. 'View Report' opens the PDF. Reports you did not save are not listed there."
 pdf-pending:
-  question: "My report shows 'PDF Pending'."
-  answer: "The PDF is made in the background after you save. Open 'Feed Reports' again after a minute."
+  question: "My saved report shows 'Get PDF'."
+  answer: "Its PDF is not made yet (it is made in the background after you save). Tap 'Get PDF' to make it now; then the card shows 'View Report'."
 forgot-pin:
   question: "I forgot my PIN. What do I do?"
   answer: "On the Login screen tap 'Forgot PIN? Tap here' and type your email address. Open the email, tap 'Reset my PIN' and choose a new 6-digit PIN. Your old PIN works until you do."

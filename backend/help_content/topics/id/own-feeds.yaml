@@ -15,7 +15,7 @@ steps:
 - text: Aplikasi menampilkan 'Pakan yang disesuaikan (custom) disimpan! Akan muncul di daftar pakan.' Pilih pakan itu di kartu pakan mana saja, di bawah jenis dan kategorinya, atau cari namanya.
 - text: Kolom yang diminta tergantung kategori. Mineral hanya meminta Bahan Kering, Abu, Kalsium, dan Fosfor; Aditif juga meminta NPN.
 - text: 'Untuk memakai nilai Anda sendiri untuk pakan dari daftar: pilih pakan itu di kartu dan ketuk ikon pensil. Formulir terbuka dengan nilai pakan itu; ubah nilainya lalu ketuk ''Kirim''. Ini menyimpan salinan milik Anda sendiri (namanya diawali nama depan Anda) dan kartu memakai salinan itu. Pakan bersama tidak berubah.'
-- text: Ketuk pensil pada salah satu pakan custom milik Anda untuk mengubahnya; aplikasi menampilkan 'Pakan yang disesuaikan (custom) telah diperbarui!'.
+- text: Ketuk pensil pada salah satu pakan custom milik Anda untuk mengubahnya; aplikasi menampilkan 'Nilai nutrisi diperbarui'.
 - text: 'Pakan custom Anda bersifat pribadi: pengguna lain tidak pernah melihatnya. Pakan itu ikut bersama Anda ke setiap negara yang Anda pilih di Info Sapi.'
 problems:
 - title: '''Nama dan jenis pakan diperlukan'''

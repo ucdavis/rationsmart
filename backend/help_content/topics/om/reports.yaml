@@ -7,7 +7,7 @@ chapters:
 - Gabaasa olkaa'i
 - PDF argadhu, ilaali, qoodi
 - Gabaasaalee Nyaataa
-- PDF eeggamaa jira
+- PDF'n ammallee hin qophoofne
 - Gabaasaalee baay'ee
 - Dhimma olkaa'ame irra deebi'ii fayyadami
 - Gabaasaalee hin olkaa'amne
@@ -15,8 +15,8 @@ steps:
 - text: Gabaasa irratti 'Gabaasa Olkaahi' tuqi. Aplikeeshiinichi 'Report saved successfully' jedha. Gabaasa wal fakkaataa irra deebi'ii olkaa'uun garagalcha lammaffaa hin uumu.
 - text: PDF uumuuf 'PDF argadhu' tuqi. Yeroo qophaa'u, 'PDF Ilaali' ni bana, 'Gabaasa Qoodi' immoo filannoo qooduu bilbila keetiitiin erga (ykn hidhaa PDF garagalcha).
 - text: Gabaasaalee kee olkaa'aman ilaaluuf menyuu banii 'Gabaasaalee Nyaataa' tuqi; kan haaraan dursa. 'Gabaasa Ilaali' PDF bana; Lakkoofsa Eenyummaa Gabaasaa, Gosa Gabaasaa fi Guyyaa isaa ilaaluuf sarara gabaasa jalaa tuqi.
-- text: Gabaasni haaraan yeroo PDF isaa hojjetamu daqiiqaa tokkoof 'PDF’n Eeggamaa Jira' agarsiisuu danda'a. Xiqqoo booda 'Gabaasaalee Nyaataa' irra deebi'ii bani.
-- text: Gabaasaalee olkaa'aman 20 ol yoo qabaatte, qabduuwwan fuula itti aanuu fi fuula duraa kan gadi jiran fayyadami.
+- text: Kaardiin gabaasaa 'Gabaasaalee Nyaataa' keessaa 'PDF argadhu' yoo agarsiise, PDF isaa ammallee hin hojjetamne. Amma hojjechuuf isa tuqi; yoo qophaa'e kaardiin 'Gabaasa Ilaali' agarsiisa.
+- text: Fuulli tokko gabaasa 5 agarsiisa. Gabaasaalee olkaa'aman 5 ol yoo qabaatte, kanneen duraanii ilaaluuf qabduuwwan xiyyaa gadi jiran fayyadami.
 - text: Dhimma olkaa'ame irra deebi'ii fayyadamuuf, Odeeffannoo Loonii banii mallattoo seenaa kan 'Odeeffannoo dabalataa Walfakkii' cinaa jiru tuqi. Achitti gabaasaalee olkaa'aman qofatu tarreeffama.
 - text: Gabaasni ati hin olkaa'in bilbila kana irra sa'aatii 24 tura, sana booda ni bada. Kan barbaaddu olkaa'i.
 problems:

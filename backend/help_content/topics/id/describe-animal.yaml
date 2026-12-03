@@ -15,8 +15,8 @@ chapters:
 steps:
 - text: Di bagian 'Detail Simulasi', ketik Nama Simulasi (misalnya nama sapi dan tanggal), pilih Negara dan Bahasa laporan. Negara menentukan pakan yang bisa Anda pilih dan mata uangnya.
 - text: 'Pilih ''Status Fisiologis'': Sapi laktasi, Sapi kering, Sapi dara, atau Anak sapi. Formulir lalu hanya menampilkan kolom untuk status itu, dengan nilai yang biasa sudah terisi.'
-- text: Di bagian 'Karakteristik Ternak', pilih ras dan masukkan Berat Badan (kg), Skor Kondisi Tubuh, Paritas (jumlah beranak), dan Pertambahan Bobot Badan (kg per hari).
-- text: Di bagian 'Data Reproduksi', masukkan Hari Kebuntingan, dan untuk sapi laktasi Jumlah Hari Laktasi.
+- text: Di bagian 'Karakteristik Ternak', pilih ras dan masukkan Berat Badan (kg), Pertambahan Bobot Badan (kg per hari) dan Skor Kondisi Tubuh, dan untuk sapi laktasi Jumlah Hari Laktasi.
+- text: Di bagian 'Data Reproduksi', masukkan Hari Kebuntingan dan pilih Paritas (jumlah beranak).
 - text: 'Untuk sapi laktasi, di bagian ''Produksi Susu'' masukkan susu per hari (liter), Lemak Susu %, dan Protein Susu %. Harga Susu boleh diisi atau tidak: jika diisi, laporan membandingkan pendapatan susu dengan biaya pakan.'
 - text: Di bagian 'Lingkungan', masukkan suhu rata-rata (°C). Jika ternak berjalan untuk merumput, nyalakan 'Penggembalaan Aktif' dan masukkan Topografi serta jarak yang ditempuh (km).
 - text: Ketuk 'Lanjutkan ke Pakan'. Tombol menjadi hijau jika semua kolom wajib sudah terisi dan berada dalam rentangnya. Untuk anak sapi, ketuk 'Lanjutkan' untuk melihat rencana pemberian susu.

@@ -6,17 +6,17 @@ chapters:
 - Nội dung video này
 - Chọn 'Bê'
 - Lượng sữa mỗi ngày
-- Số lần uống và cai sữa
+- Các lần uống
 - Một ví dụ
-- Lời khuyên chăm sóc
+- Tăng trưởng, cai sữa và chăm sóc
 - Lưu và PDF
 steps:
 - text: Tại Thông tin gia súc, chọn Trạng thái sinh lý 'Bê'. Nhập khối lượng cơ thể của bê theo kg và nhấn 'Tiếp tục'.
 - text: 'Kế hoạch ''Cho bê uống sữa'' mở ra. ''Lượng sữa mỗi ngày'' là số lít sữa mỗi ngày: bằng một phần mười khối lượng cơ thể của bê.'
-- text: '''Mỗi lần uống'' chia lượng sữa mỗi ngày thành 2 lần uống. ''Thời điểm cai sữa'' cho biết tuổi (tính theo ngày) cần ngừng cho uống sữa (56 ngày).'
-- text: 'Ví dụ: bê nặng 40 kg được uống 4.0 lít mỗi ngày, chia làm 2 lần, mỗi lần 2.0 lít.'
-- text: 'Đọc các lời khuyên chăm sóc bên dưới kế hoạch. Kế hoạch chỉ là hướng dẫn: hãy điều chỉnh cùng bác sĩ thú y của bạn.'
-- text: Nhấn 'Lưu báo cáo' để lưu kế hoạch, rồi 'Lấy PDF' để có bản sao kèm lịch cho uống sữa đầy đủ (chủ đề 10).
+- text: '''Mỗi lần uống'' là lượng sữa cho mỗi lần: lượng sữa mỗi ngày, chia làm 2 lần uống.'
+- text: 'Ví dụ: bê nặng 40 kg được uống 4.0 lít mỗi ngày, chia làm 2 lần, mỗi lần 2.0 lít. Khi bê lớn lên, hãy cập nhật khối lượng và lập kế hoạch mới.'
+- text: 'Đọc các ghi chú bên dưới kế hoạch. Có thể cai sữa khi bê khoảng tám tuần tuổi, tùy theo sự phát triển của bê và lượng thức ăn tập ăn (starter) bê ăn được; giảm dần sữa trước khi cai. Kế hoạch chỉ là hướng dẫn: hãy điều chỉnh cùng bác sĩ thú y của bạn.'
+- text: Nhấn 'Lưu báo cáo' để lưu kế hoạch, rồi 'Lấy PDF' để có bản sao kèm lịch cho uống sữa đầy đủ (chủ đề 9).
 problems:
 - title: Khối lượng cơ thể không được chấp nhận
   text: Với bê, khối lượng cơ thể phải từ 30 đến 100 kg. Khoảng cho phép hiển thị dưới ô nhập.

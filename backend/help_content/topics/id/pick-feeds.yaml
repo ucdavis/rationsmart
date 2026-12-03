@@ -20,7 +20,7 @@ steps:
 - text: Di 'Evaluasi Ransum', ketik juga berapa kg per hari yang Anda berikan sekarang. Kartu menampilkan biayanya (harga × kg).
 - text: Ketuk 'Tambah Pakan Lagi' untuk setiap pakan tambahan; hapus kartu dengan ikon tempat sampahnya. Masukkan paling sedikit satu hijauan.
 - text: Ketuk 'Hasilkan Rekomendasi' (atau 'Dapatkan Evaluasi' di Evaluasi Ransum). Laporan terbuka setelah beberapa detik.
-- text: 'Pilihan tambahan: ''Pakan yang disesuaikan (custom)'' menambah pakan milik Anda sendiri (topik 8). ''Batas Ransum yang disesuaikan (custom)'' dan ''Tentukan batas inklusi'' pada kartu mengatur ransum (topik 9).'
+- text: 'Pilihan tambahan: ''Pakan yang disesuaikan (custom)'' menambah pakan milik Anda sendiri (topik 4). ''Batas Ransum yang disesuaikan (custom)'' dan ''Tentukan batas inklusi'' pada kartu mengatur ransum (topik 6).'
 problems:
 - title: '''Hijauan yang diperlukan'''
   text: Setiap ransum memerlukan paling sedikit satu pakan berjenis Hijauan. Ketuk 'OK, Tambahkan Hijauan', tambahkan satu, lalu hasilkan lagi.

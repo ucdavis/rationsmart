@@ -12,7 +12,7 @@ chapters:
 - Naka-save kasama ng ulat
 steps:
 - text: 'Limitasyon ng pakain: sa card ng pakain, pagkatapos piliin ang pakain, i-on ang ''Itakda ang mga limitasyon ng pagsama''. Mag-type ng Min at/o Max sa kg bawat araw nang as fed. Iwanang walang laman ang kahon kung walang limitasyon.'
-- text: 'Halimbawa: ang Soybean meal na may Max 2 kg ay nagbibigay ng diyeta na may 1.88 kg nito. Maaaring mas mahal ang diyeta kaysa kung walang limitasyon, dahil kailangang gumamit ang app ng ibang pakain.'
+- text: 'Halimbawa: ang Soybean meal na may Max 2 kg ay nagbibigay ng diyeta na may 2.00 kg nito. Maaaring mas mahal ang diyeta kaysa kung walang limitasyon, dahil kailangang gumamit ang app ng ibang pakain.'
 - text: 'Mga limitasyon ng diyeta: i-tap ang ''Custom na Mga Limitasyon ng Diyeta''. Ipinapakita ng bawat limitasyon ang pinapayagang saklaw nito at ang default para sa Pisyolohikal na Kalagayan, halimbawa ''NDF max'' o ''Starch max''. Palitan lang ang kailangan mo at i-tap ang ''Mag-apply ng Mga Limitasyon''.'
 - text: Bumuo ng diyeta. Inililista ng card na 'Mga Limitasyong Itinakda Mo' sa ulat ang bawat limitasyong itinakda mo at kung gaano karami ng bawat nilimitahang pakain ang ginamit ng diyeta. May parehong seksyon ang naka-save na PDF.
 - text: 'Maluwag (soft) ang mga limitasyon sa taba, hibla (fibre) at almirol (starch): sinisikap itong abutin ng app, at ipinapakita ng ulat ang ''Mga Tala sa Limitasyon ng Diyeta'' kapag lumampas ang diyeta sa isa nang higit sa 2.5 % ng limitasyon.'

@@ -15,8 +15,8 @@ chapters:
 steps:
 - text: Sa ilalim ng 'Mga Detalye ng Simulation', mag-type ng Pangalan ng Simulation (halimbawa, ang pangalan ng baka at ang petsa), piliin ang Bansa at ang Wika ng ulat. Ang bansa ang nagpapasya kung aling mga pakain ang mapipili mo at ang pera (currency).
 - text: 'Piliin ang ''Pisyolohikal na Kalagayan'': Mga nagpapasusong baka, Mga tuyong baka, Mga heifer o Mga guya. Ipapakita lang ng form ang mga field para sa kalagayang iyon, na may mga karaniwang halaga nang nakalagay.'
-- text: Sa ilalim ng 'Mga Katangian ng Hayop', piliin ang lahi at ilagay ang Timbang ng Katawan (kg), Iskor ng Kondisyon ng Katawan, Bilang ng Pag-aanak (ilang beses nang nanganak) at BW Tubo (dagdag na timbang, kg bawat araw).
-- text: Sa ilalim ng 'Datos ng Pag-aanak', ilagay ang Mga Araw ng Pagbubuntis, at para sa mga nagpapasusong baka, ang Mga Araw sa Gatas.
+- text: Sa ilalim ng 'Mga Katangian ng Hayop', piliin ang lahi at ilagay ang Timbang ng Katawan (kg), BW Tubo (dagdag na timbang, kg bawat araw) at Iskor ng Kondisyon ng Katawan, at para sa mga nagpapasusong baka, ang Mga Araw sa Gatas.
+- text: Sa ilalim ng 'Datos ng Pag-aanak', ilagay ang Mga Araw ng Pagbubuntis at piliin ang Bilang ng Pag-aanak (ilang beses nang nanganak).
 - text: 'Para sa mga nagpapasusong baka, sa ilalim ng ''Produksyon ng Gatas'' ilagay ang gatas bawat araw (litro), Taba ng Gatas % at Protina ng Gatas %. Opsyonal ang Presyo ng Gatas: kapag mayroon nito, ikinukumpara ng ulat ang kita sa gatas at ang gastos sa pakain.'
 - text: Sa ilalim ng 'Kapaligiran', ilagay ang karaniwang temperatura (°C). Kung naglalakad ang hayop para manginain, i-on ang 'Aktibong Pastol' at ilagay ang Topograpiya at ang distansyang nilakad (km).
 - text: I-tap ang 'Magpatuloy sa Pakain'. Nagiging berde ito kapag napunan ang bawat kailangang field at nasa loob ng saklaw nito. Para sa guya, i-tap ang 'Magpatuloy' para makita ang plano sa pagpapakain ng gatas.

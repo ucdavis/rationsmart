@@ -23,7 +23,7 @@ problems:
 - title: '''Please verify your email address'''
   text: PIN yako ni sahihi, lakini akaunti bado haijathibitishwa. Fungua barua pepe ya uthibitisho na uguse kiungo chake, kisha uingie tena.
 - title: '''Email or PIN is incorrect.'''
-  text: Angalia anwani ya barua pepe na tarakimu 6. Umesahau PIN yako? Gusa 'Forgot PIN? Tap here' (mada 2).
+  text: Angalia anwani ya barua pepe na tarakimu 6. Umesahau PIN yako? Gusa 'Forgot PIN? Tap here' (mada 11).
 - title: Kuingia kumesimamishwa baada ya majaribio mengi
   text: Baada ya majaribio mengi yasiyo sahihi kwa muda mfupi, programu inaacha kupokea maombi ya kuingia kwa muda. Subiri dakika moja na ujaribu tena.
 - title: '''This account was deleted'''

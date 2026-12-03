@@ -15,7 +15,7 @@ steps:
 - text: Ứng dụng báo 'Đã lưu thức ăn tùy chỉnh. Thức ăn sẽ xuất hiện trong danh sách.' Chọn thức ăn này trong bất kỳ thẻ thức ăn nào, theo loại và nhóm của nó, hoặc tìm theo tên.
 - text: Các ô cần điền tùy theo nhóm. Nhóm Khoáng chỉ yêu cầu Vật chất khô, Tro, Canxi và Phốt pho; nhóm Phụ gia còn yêu cầu thêm NPN.
 - text: 'Để dùng giá trị riêng của bạn cho một thức ăn trong danh sách: chọn thức ăn đó trong thẻ và nhấn biểu tượng bút chì. Biểu mẫu mở ra với các giá trị của thức ăn đó; sửa chúng và nhấn ''Xác nhận''. Thao tác này lưu một bản sao riêng của bạn (tên bản sao bắt đầu bằng tên của bạn) và thẻ sẽ dùng bản sao đó. Thức ăn dùng chung không thay đổi.'
-- text: Nhấn biểu tượng bút chì trên một thức ăn tùy chỉnh của bạn để sửa; ứng dụng báo 'Đã cập nhật thức ăn tùy chỉnh!'.
+- text: Nhấn biểu tượng bút chì trên một thức ăn tùy chỉnh của bạn để sửa; ứng dụng báo 'Đã cập nhật giá trị dinh dưỡng.'
 - text: 'Thức ăn tùy chỉnh của bạn là riêng tư: người dùng khác không bao giờ thấy được. Chúng đi theo bạn đến mọi quốc gia bạn chọn ở Thông tin gia súc.'
 problems:
 - title: '''Vui lòng nhập tên và chọn loại thức ăn.'''

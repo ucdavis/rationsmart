@@ -19,7 +19,7 @@ eval-cost-per-litre:
   answer: Tumia 'Cost/Litre Milk' chini ya Cost Analysis. Inagawanya gharama ya lishe kwa maziwa ambayo mgao unaweza kuwezesha kweli ('Actual Milk'), ambayo yanaweza kuwa chini ya lengo lako.
 calf-milk:
   question: Ndama wangu apewe maziwa kiasi gani?
-  answer: Chagua 'Calves' kwenye Cattle Info na uandike uzito wa mwili. Mpango unatoa lita kwa siku sawa na sehemu moja ya kumi ya uzito wa mwili, katika milo 2, na kuachisha maziwa kufikia siku 56. Urekebishe pamoja na daktari wako wa mifugo.
+  answer: Chagua 'Calves' kwenye Cattle Info na uandike uzito wa mwili. Mpango unatoa lita kwa siku sawa na sehemu moja ya kumi ya uzito wa mwili, katika milo 2. Ndama anapokua, sasisha uzito wake na utengeneze mpango mpya; kuachisha maziwa kunaweza kufanyika karibu na umri wa wiki nane. Urekebishe pamoja na daktari wako wa mifugo.
 limit-feed:
   question: Nifanyeje ili lishe isitumie chakula kimoja kupita kiasi?
   answer: Kwenye kadi ya chakula hicho washa 'Set inclusion limits' na uandike Max kwa kg kwa siku. Kadi ya 'Limits You Set' kwenye ripoti inaonyesha kiasi ambacho lishe ilitumia.
@@ -27,8 +27,8 @@ saved-reports:
   question: Ripoti zangu zilizohifadhiwa ziko wapi?
   answer: Fungua menyu na uguse 'Feed Reports'. 'View Report' hufungua PDF. Ripoti ambazo hukuzihifadhi haziorodheshwi hapo.
 pdf-pending:
-  question: Ripoti yangu inaonyesha 'PDF Pending'.
-  answer: PDF hutengenezwa chinichini baada ya kuhifadhi. Fungua 'Feed Reports' tena baada ya dakika moja.
+  question: Ripoti yangu iliyohifadhiwa inaonyesha 'Get PDF'.
+  answer: PDF yake bado haijatengenezwa (hutengenezwa chinichini baada ya kuhifadhi). Gusa 'Get PDF' ili kuitengeneza sasa; kisha kadi inaonyesha 'View Report'.
 forgot-pin:
   question: Nimesahau PIN yangu. Nifanye nini?
   answer: Kwenye skrini ya Login gusa 'Forgot PIN? Tap here' na uandike anwani yako ya barua pepe. Fungua barua pepe, gusa 'Reset my PIN' na uchague PIN mpya ya tarakimu 6. PIN yako ya zamani inafanya kazi hadi utakapofanya hivyo.

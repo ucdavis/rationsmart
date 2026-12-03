@@ -15,8 +15,8 @@ chapters:
 steps:
 - text: Trong 'Thông tin mô phỏng', nhập Tên mô phỏng (ví dụ tên con bò và ngày), chọn Quốc gia và Ngôn ngữ của báo cáo. Quốc gia quyết định những thức ăn bạn có thể chọn và đơn vị tiền tệ.
 - text: 'Chọn ''Trạng thái sinh lý'': Bò đang cho sữa, Bò cạn sữa, Bò tơ hoặc Bê. Sau đó biểu mẫu chỉ hiển thị các ô cho trạng thái đó, với các giá trị thường gặp đã được điền sẵn.'
-- text: Trong 'Đặc điểm vật nuôi', chọn giống và nhập Khối lượng cơ thể (kg), Điểm thể trạng (BCS), Số lứa đẻ (số lần đẻ) và Tăng khối lượng cơ thể (kg mỗi ngày).
-- text: Trong 'Thông tin sinh sản', nhập Số ngày mang thai, và với bò đang cho sữa thì nhập thêm Số ngày cho sữa.
+- text: Trong 'Đặc điểm vật nuôi', chọn giống và nhập Khối lượng cơ thể (kg), Tăng khối lượng cơ thể (kg mỗi ngày) và Điểm thể trạng (BCS), và với bò đang cho sữa thì nhập thêm Số ngày cho sữa.
+- text: Trong 'Thông tin sinh sản', nhập Số ngày mang thai và chọn Số lứa đẻ (số lần đẻ).
 - text: 'Với bò đang cho sữa, trong ''Sản lượng sữa'' nhập lượng sữa mỗi ngày (lít), Chất béo sữa (%) và Protein sữa (%). Giá sữa không bắt buộc: nếu có, báo cáo sẽ so sánh thu nhập từ sữa với chi phí thức ăn.'
 - text: Trong 'Điều kiện môi trường', nhập nhiệt độ trung bình (°C). Nếu con vật phải đi bộ để chăn thả, bật 'Đang chăn thả' và nhập Địa hình cùng quãng đường đi bộ (km).
 - text: Nhấn 'Tiếp tục đến phần Thức ăn'. Nút chuyển sang màu xanh khi mọi ô bắt buộc đã được điền và nằm trong khoảng cho phép. Với bê, nhấn 'Tiếp tục' để xem kế hoạch cho uống sữa.

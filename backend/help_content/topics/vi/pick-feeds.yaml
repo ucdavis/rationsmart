@@ -20,7 +20,7 @@ steps:
 - text: Trong 'Đánh giá khẩu phần', nhập thêm số kg mỗi ngày bạn đang cho ăn. Thẻ sẽ hiện chi phí (giá × kg).
 - text: Nhấn 'Thêm thức ăn' cho mỗi loại thức ăn thêm; xóa một thẻ bằng biểu tượng thùng rác. Phải có ít nhất một loại thức ăn thô.
 - text: Nhấn 'Tạo khẩu phần khuyến nghị' (hoặc 'Đánh giá khẩu phần' trong chế độ Đánh giá khẩu phần). Báo cáo mở ra sau vài giây.
-- text: 'Tùy chọn: ''Thức ăn tùy chỉnh'' thêm một thức ăn của riêng bạn (chủ đề 8). ''Giới hạn khẩu phần tùy chỉnh'' và ''Đặt giới hạn phối trộn'' trên mỗi thẻ dùng để kiểm soát khẩu phần (chủ đề 9).'
+- text: 'Tùy chọn: ''Thức ăn tùy chỉnh'' thêm một thức ăn của riêng bạn (chủ đề 4). ''Giới hạn khẩu phần tùy chỉnh'' và ''Đặt giới hạn phối trộn'' trên mỗi thẻ dùng để kiểm soát khẩu phần (chủ đề 6).'
 problems:
 - title: '''Cần có thức ăn thô'''
   text: Mọi khẩu phần cần ít nhất một thức ăn thuộc loại Thức ăn thô. Nhấn 'Đồng ý, thêm thức ăn thô', thêm một loại rồi tạo lại khẩu phần.

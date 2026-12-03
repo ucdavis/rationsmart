@@ -5,22 +5,22 @@ screen_label: Báo cáo đánh giá khẩu phần
 chapters:
 - Nội dung video này
 - Chạy đánh giá
+- Biên chi phí sữa
 - Tóm tắt đánh giá
+- Phân tích chi phí
 - Lượng vật chất khô thu nhận
 - Sản lượng sữa
 - Cân bằng dinh dưỡng
-- Phân tích chi phí
-- Biên chi phí sữa
 - Nhận khuyến nghị
 steps:
 - text: Tại Chọn thức ăn, chọn 'Đánh giá khẩu phần'. Chọn từng thức ăn bạn đang cho ăn, nhập giá và số kg mỗi ngày bạn cho ăn (dạng cho ăn). Nhấn 'Đánh giá khẩu phần'. 'Báo cáo đánh giá khẩu phần' sẽ mở ra.
+- text: '''Biên chi phí sữa'' so sánh chi phí thức ăn mỗi lít với giá sữa của bạn. Khi đánh giá khẩu phần, chi phí cần xem là ''Chi phí/Lít sữa'' trong Phân tích chi phí, vì chỉ số này dựa trên lượng sữa khẩu phần thực sự có thể đáp ứng.'
 - text: '''Tóm tắt đánh giá'' cho biết Đánh giá chung của khẩu phần (ví dụ Marginal) và Yếu tố hạn chế: chất dinh dưỡng đang kìm hãm con bò.'
+- text: '''Phân tích chi phí'' hiển thị Tổng chi phí khẩu phần mỗi ngày, chi phí từng thức ăn trong ''Chi tiết các loại thức ăn'', và ''Chi phí/Lít sữa'': chi phí khẩu phần chia cho lượng sữa khẩu phần này có thể đáp ứng (Sản lượng sữa thực tế).'
 - text: '''Lượng vật chất khô thu nhận (DMI)'' so sánh Lượng thu nhận thực tế từ thức ăn của bạn với Lượng thu nhận mục tiêu mà con bò có thể ăn. ''Below target'' nghĩa là khẩu phần cung cấp ít thức ăn hơn mức con bò có thể ăn.'
 - text: '''Phân tích sản lượng sữa'': ''Sản lượng sữa thực tế'' là lượng sữa khẩu phần này có thể đáp ứng, bên cạnh Mục tiêu của bạn. ''Giới hạn theo năng lượng'' và ''Giới hạn theo protein'' cho biết lượng sữa mà mỗi chất dinh dưỡng cho phép; giá trị thấp hơn là Dưỡng chất hạn chế.'
 - text: '''Cân bằng dinh dưỡng'' hiển thị từng chất dinh dưỡng là thừa (+) hay thiếu (−) so với nhu cầu của con bò.'
-- text: '''Phân tích chi phí'' hiển thị Tổng chi phí khẩu phần mỗi ngày, chi phí từng thức ăn trong ''Chi tiết các loại thức ăn'', và ''Chi phí/Lít sữa'': chi phí khẩu phần chia cho lượng sữa khẩu phần này có thể đáp ứng (Sản lượng sữa thực tế).'
-- text: '''Biên chi phí sữa'' so sánh chi phí thức ăn mỗi lít với giá sữa của bạn. Khi đánh giá khẩu phần, chi phí cần xem là ''Chi phí/Lít sữa'' trong Phân tích chi phí, vì chỉ số này dựa trên lượng sữa khẩu phần thực sự có thể đáp ứng.'
-- text: Nhấn 'Tạo khẩu phần khuyến nghị' để có khẩu phần rẻ nhất từ cùng các thức ăn cho cùng con vật. Lưu và chia sẻ bản đánh giá giống như với khuyến nghị (chủ đề 10).
+- text: Nhấn 'Tạo khẩu phần khuyến nghị' để có khẩu phần rẻ nhất từ cùng các thức ăn cho cùng con vật. Lưu và chia sẻ bản đánh giá giống như với khuyến nghị (chủ đề 9).
 problems:
 - title: '''Sản lượng sữa thực tế'' thấp hơn mục tiêu của tôi'
   text: Khẩu phần đang thiếu Dưỡng chất hạn chế. Hãy thêm một thức ăn giàu chất đó (ví dụ khô dầu giàu protein khi protein là yếu tố hạn chế), hoặc nhấn 'Tạo khẩu phần khuyến nghị'.
@@ -31,4 +31,4 @@ problems:
 - title: '''… of the selected feeds are no longer available'''
   text: Một thức ăn đã bị xóa khỏi thư viện kể từ lần cuối bạn dùng. Hãy bỏ nó khỏi danh sách đã chọn và chọn lại thức ăn.
 - title: Không có 'Đánh giá khẩu phần' cho bê của tôi
-  text: Bê được nhận kế hoạch cho uống sữa thay vì khẩu phần thức ăn (chủ đề 7).
+  text: Bê được nhận kế hoạch cho uống sữa thay vì khẩu phần thức ăn (chủ đề 8).
