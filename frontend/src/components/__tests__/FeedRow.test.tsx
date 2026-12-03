@@ -475,7 +475,7 @@ describe("edit dialog — update path", () => {
     // and locks the name field; under a loaded CI run reading it at once raced.
     const nameInput = await waitFor(() => {
       const input = container.querySelector('input[type="text"]') as HTMLInputElement | null;
-      expect(input?.value).toBe("MyFeed");
+      expect(input?.value).toBe("John-MyFeed");
       return input as HTMLInputElement;
     });
     // Current code disables the name field whenever editIsInsert is false
@@ -483,7 +483,6 @@ describe("edit dialog — update path", () => {
     // from the update path via this UI. See final report: this contradicts
     // CLAUDE.md §6's "if the feed name changed, also patch..." framing.
     expect(nameInput).toBeDisabled();
-    expect(nameInput.value).toBe("MyFeed");
 
     fireEvent.click(screen.getByRole("button", { name: "Submit" }));
 
@@ -500,44 +499,63 @@ describe("edit dialog — update path", () => {
   });
 });
 
-// --- 8. Feed-name prefix logic --------------------------------------------
-describe("edit dialog — feed name prefix logic", () => {
-  it("!isInsert + name containing '-' splits prefix/value at the FIRST dash", async () => {
-    const item = makeItem({
-      feed_type_name: "Forage",
-      category_name: "Green Fodder",
-      feed_uuid: "u1",
-    });
-    checkInsertOrUpdate.mockResolvedValueOnce({ data: { action: "update", feed_id: "u1" } });
-    // Name now prefills from getFeedDetails (fd_name), not the check response.
-    getFeedDetails.mockResolvedValueOnce({ data: { fd_name: "John-MyFeed-Extra" } });
-    const { container } = render(
-      <FeedRow item={item} index={1} showQuantity={false} onUpdate={vi.fn()} onDelete={vi.fn()} />
-    );
-    // Edit is disabled while the row's own cascade is still resolving
-    // (rowLoading) — wait for it to settle before interacting.
-    await waitFor(() =>
-      expect(
-        screen.getByRole("button", { name: "Edit feed nutritional values" })
-      ).not.toBeDisabled()
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Edit feed nutritional values" }));
-    await screen.findByText("Edit Nutritional Information");
+// --- 8. Feed-name prefix logic (N22) ---------------------------------------
+// The user's own feed keeps its stored name on every edit; only a copy of a
+// library feed gets the "<first name>-" prefix.
+async function saveOwnFeedEdit(storedName: string) {
+  const item = makeItem({
+    feed_type_name: "Forage",
+    category_name: "Green Fodder",
+    feed_uuid: "u1",
+    sub_category_name: storedName,
+  });
+  checkInsertOrUpdate.mockResolvedValueOnce({ data: { action: "update", feed_id: "u1" } });
+  // Name prefills from getFeedDetails (fd_name), not the check response.
+  getFeedDetails.mockResolvedValueOnce({ data: { fd_name: storedName, fd_cp: 30 } });
+  const { container } = render(
+    <FeedRow item={item} index={1} showQuantity={false} onUpdate={vi.fn()} onDelete={vi.fn()} />
+  );
+  // Edit is disabled while the row's own cascade is still resolving
+  // (rowLoading) — wait for it to settle before interacting.
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: "Edit feed nutritional values" })).not.toBeDisabled()
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Edit feed nutritional values" }));
+  await screen.findByText("Edit Nutritional Information");
+  const nameInput = await waitFor(() => {
+    const input = container.querySelector('input[type="text"]') as HTMLInputElement | null;
+    expect(input?.value).toBe(storedName);
+    return input as HTMLInputElement;
+  });
+  expect(nameInput).toBeDisabled();
+  // No prefix chip in front of the user's own feed.
+  expect(screen.queryByText("Aiyappa-")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+  await waitFor(() => expect(updateCustomFeed).toHaveBeenCalledTimes(1));
+  return updateCustomFeed.mock.calls[0][0].feed_details.feed_name as string;
+}
 
-    expect(screen.getByText("John-")).toBeInTheDocument();
-    const nameInput = container.querySelector('input[type="text"]') as HTMLInputElement;
-    expect(nameInput.value).toBe("MyFeed-Extra");
+describe("edit dialog — feed name prefix logic (N22)", () => {
+  it.each([
+    ["a prefixed name", "Aiyappa-Protein cake"],
+    ["a name with several dashes", "John-MyFeed-Extra"],
+    ["an older name without a dash", "PlainName"],
+    ["an older name with ' - '", "Maize - local"],
+  ])("an edit of %s keeps the stored name", async (_case, storedName) => {
+    expect(await saveOwnFeedEdit(storedName)).toBe(storedName);
   });
 
-  it("!isInsert + name without '-' falls back to `${userFirstName}-`", async () => {
+  it("a copy of a library feed is saved under the user's prefix", async () => {
     const item = makeItem({
-      feed_type_name: "Forage",
-      category_name: "Green Fodder",
-      feed_uuid: "u1",
+      feed_type_name: "Concentrate",
+      category_name: "Grain",
+      feed_uuid: "lib-uuid",
+      sub_category_name: "Wheat - Bran",
     });
-    checkInsertOrUpdate.mockResolvedValueOnce({ data: { action: "update", feed_id: "u1" } });
-    getFeedDetails.mockResolvedValueOnce({ data: { fd_name: "PlainName" } });
-    const { container } = render(
+    checkInsertOrUpdate.mockResolvedValueOnce({ data: { action: "insert", feed_id: "lib-uuid" } });
+    getFeedDetails.mockResolvedValueOnce({ data: { fd_name: "Wheat - Bran" } });
+    insertCustomFeed.mockResolvedValueOnce({ data: { success: true, feed_id: "copy-uuid" } });
+    render(
       <FeedRow item={item} index={1} showQuantity={false} onUpdate={vi.fn()} onDelete={vi.fn()} />
     );
     await waitFor(() =>
@@ -546,12 +564,12 @@ describe("edit dialog — feed name prefix logic", () => {
       ).not.toBeDisabled()
     );
     fireEvent.click(screen.getByRole("button", { name: "Edit feed nutritional values" }));
-    await screen.findByText("Edit Nutritional Information");
-
+    await screen.findByText("Add Custom Feed");
     // seeded user.name = "Aiyappa Test" -> first word + "-"
-    expect(screen.getByText("Aiyappa-")).toBeInTheDocument();
-    const nameInput = container.querySelector('input[type="text"]') as HTMLInputElement;
-    expect(nameInput.value).toBe("PlainName");
+    expect(await screen.findByText("Aiyappa-")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    await waitFor(() => expect(insertCustomFeed).toHaveBeenCalledTimes(1));
+    expect(insertCustomFeed.mock.calls[0][0].feed_details.feed_name).toBe("Aiyappa-Wheat - Bran");
   });
 });
 

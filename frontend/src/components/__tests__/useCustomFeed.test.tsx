@@ -1,15 +1,30 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 
-const { getCatalogCategoriesForType, getFeedCategories, getFeedTypes } = vi.hoisted(() => ({
+const {
+  checkInsertOrUpdate,
+  getCatalogCategoriesForType,
+  getFeedCategories,
+  getFeedTypes,
+  insertCustomFeed,
+} = vi.hoisted(() => ({
+  checkInsertOrUpdate: vi.fn(),
   getCatalogCategoriesForType: vi.fn(),
   getFeedCategories: vi.fn(),
   getFeedTypes: vi.fn(),
+  insertCustomFeed: vi.fn(),
 }));
 
 vi.mock("@/lib/api", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api")>("@/lib/api");
-  return { ...actual, getCatalogCategoriesForType, getFeedCategories, getFeedTypes };
+  return {
+    ...actual,
+    checkInsertOrUpdate,
+    getCatalogCategoriesForType,
+    getFeedCategories,
+    getFeedTypes,
+    insertCustomFeed,
+  };
 });
 
 import { useCustomFeed } from "@/components/feed-selection/useCustomFeed";
@@ -56,5 +71,28 @@ describe("Custom Feed categories (N6)", () => {
     expect(getFeedCategories).toHaveBeenCalledWith("Concentrate", "1", "u-1");
     expect(categories).toEqual(["Energy Source"]);
     expect(showSnackbar).not.toHaveBeenCalled();
+  });
+});
+
+describe("Custom Feed save (N22)", () => {
+  it("saves the name under the prefix the sheet shows", async () => {
+    checkInsertOrUpdate.mockResolvedValue({ data: { action: "insert" } });
+    insertCustomFeed.mockResolvedValue({ data: { success: true, feed_id: "new" } });
+    const farmer = { ...user, name: "Demo Farmer" } as User;
+    const { result } = renderHook(() => useCustomFeed(farmer, (s) => s, vi.fn()));
+    act(() => {
+      result.current.sheetProps.setCustomFeedForm((p) => ({
+        ...p,
+        feed_name: "  Protein cake ",
+        feed_type: "Concentrate",
+        feed_category: "Plant Protein",
+        fd_cp: "30",
+      }));
+    });
+    await act(async () => {
+      await result.current.sheetProps.handleSaveCustomFeed();
+    });
+    expect(insertCustomFeed).toHaveBeenCalledTimes(1);
+    expect(insertCustomFeed.mock.calls[0][0].feed_details.feed_name).toBe("Demo-Protein cake");
   });
 });

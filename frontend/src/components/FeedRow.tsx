@@ -599,8 +599,8 @@ export default function FeedRow({
       {/* Edit Feed bottom sheet — matches Android DialogFeedDetails (isAdd=false).
           On open, /check-insert-or-update determines isInsert:
             isInsert=true  → title "Add Custom Feed", name editable with user prefix
-            isInsert=false → title "Edit Nutritional Information", name disabled,
-                             prefix derived from "-" split of existing feed name. */}
+            isInsert=false → title "Edit Nutritional Information", name disabled
+                             and saved exactly as stored (N22). */}
       {showEditModal && <FeedEditDialog {...dialogProps} t={t} />}
     </div>
   );
