@@ -17,7 +17,7 @@ steps:
 - text: 'Ongeza chakula kinachotoa kile kinachokosekana: chakula cha madini kwa kalsiamu au fosforasi, mashudu yenye protini kwa protini, nafaka kwa nishati. Mgao wa vyakula kimoja au viwili tu mara nyingi hauwezi kukidhi kila hitaji.'
 - text: Kama uliweka vikomo ('Set inclusion limits' au 'Custom Diet Limits'), vilegeze au viondoe. Kadi ya 'Limits You Set' kwenye ripoti inaonyesha vile ulivyoweka.
 - text: 'Kagua mnyama: lengo la maziwa lililo juu sana kwa vyakula ulivyo navyo haliwezi kufikiwa. Punguza maziwa, au ongeza vyakula bora zaidi.'
-- text: Ili kuona ni kirutubisho gani kinachopungua katika mgao unaouchagua mwenyewe, tumia 'Diet Evaluation' (mada 6).
+- text: Ili kuona ni kirutubisho gani kinachopungua katika mgao unaouchagua mwenyewe, tumia 'Diet Evaluation' (mada 7).
 - text: Kisha gusa mshale wa kurudi nyuma hadi Feed Selection, fanya badiliko na uguse 'Generate Recommendation' tena.
 problems:
 - title: '''Forage Required'''

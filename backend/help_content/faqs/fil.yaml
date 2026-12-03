@@ -19,7 +19,7 @@ eval-cost-per-litre:
   answer: Gamitin ang 'Gastos/Litro ng Gatas' sa ilalim ng Pagsusuri sa Gastos. Hinahati nito ang gastos ng diyeta sa gatas na talagang kayang suportahan ng rasyon ('Aktwal na Gatas'), na maaaring mas mababa kaysa sa iyong target.
 calf-milk:
   question: Gaano karaming gatas ang dapat makuha ng guya ko?
-  answer: Piliin ang 'Mga guya' sa Impormasyon ng Baka at i-type ang timbang ng katawan. Nagbibigay ang plano ng ikasampung bahagi ng timbang ng katawan sa litro bawat araw, sa 2 pagpapakain, at pag-awat bago mag-56 na araw. Iayon ito kasama ang iyong beterinaryo.
+  answer: Piliin ang 'Mga guya' sa Impormasyon ng Baka at i-type ang timbang ng katawan. Nagbibigay ang plano ng ikasampung bahagi ng timbang ng katawan sa litro bawat araw, sa 2 pagpapakain. Habang lumalaki ang guya, i-update ang timbang at gumawa ng bagong plano; maaaring awatin ito sa edad na mga walong linggo. Iayon ito kasama ang iyong beterinaryo.
 limit-feed:
   question: Paano ko pipigilan ang diyeta na gumamit ng sobrang dami ng isang pakain?
   answer: Sa card ng pakaing iyon, i-on ang 'Itakda ang mga limitasyon ng pagsama' at mag-type ng Max sa kg bawat araw. Ipinapakita ng card na 'Mga Limitasyong Itinakda Mo' sa ulat kung gaano karami ang ginamit ng diyeta.
@@ -27,8 +27,8 @@ saved-reports:
   question: Nasaan ang mga naka-save kong ulat?
   answer: Buksan ang menu at i-tap ang 'Mga Ulat ng Pakain'. Binubuksan ng 'Tingnan ang Ulat' ang PDF. Hindi nakalista roon ang mga ulat na hindi mo na-save.
 pdf-pending:
-  question: Nagpapakita ang ulat ko ng 'PDF Pending'.
-  answer: Ginagawa ang PDF sa background pagkatapos mong mag-save. Buksan muli ang 'Mga Ulat ng Pakain' pagkalipas ng isang minuto.
+  question: Nagpapakita ang naka-save kong ulat ng 'Kunin ang PDF'.
+  answer: Hindi pa nagagawa ang PDF nito (ginagawa ito sa background pagkatapos mong mag-save). I-tap ang 'Kunin ang PDF' para gawin ngayon; pagkatapos, 'Tingnan ang Ulat' ang lalabas sa card.
 forgot-pin:
   question: Nakalimutan ko ang PIN ko. Ano ang gagawin ko?
   answer: Sa screen ng Pag-login, i-tap ang 'Forgot PIN? Tap here' at i-type ang iyong email address. Buksan ang email, i-tap ang 'Reset my PIN' at pumili ng bagong 6-digit na PIN. Gumagana ang luma mong PIN hangga't hindi mo ito ginagawa.

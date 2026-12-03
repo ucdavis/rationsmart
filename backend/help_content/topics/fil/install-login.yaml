@@ -23,7 +23,7 @@ problems:
 - title: '''Please verify your email address'''
   text: Tama ang iyong PIN, pero hindi pa verified ang account. Buksan ang verification email at i-tap ang link nito, pagkatapos ay mag-login muli.
 - title: '''Mali ang email o PIN.'''
-  text: Suriin ang email address at ang 6 na digit. Nakalimutan ang PIN? I-tap ang 'Forgot PIN? Tap here' (paksa 2).
+  text: Suriin ang email address at ang 6 na digit. Nakalimutan ang PIN? I-tap ang 'Forgot PIN? Tap here' (paksa 11).
 - title: Huminto ang pag-login pagkatapos ng maraming subok
   text: Pagkatapos ng maraming maling subok sa maikling oras, hihinto muna ang app sa pagtanggap ng login nang ilang sandali. Maghintay ng isang minuto at subukang muli.
 - title: '''This account was deleted'''

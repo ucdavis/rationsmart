@@ -19,7 +19,7 @@ eval-cost-per-litre:
   answer: Pakai 'Biaya/Liter Susu' di Analisis Biaya. Nilai ini membagi biaya ransum dengan susu yang benar-benar bisa didukung ransum ('Susu Aktual'), yang mungkin lebih sedikit dari target Anda.
 calf-milk:
   question: Berapa banyak susu yang harus diberikan kepada anak sapi saya?
-  answer: Pilih 'Anak sapi' di Info Sapi dan ketik berat badannya. Rencana memberikan sepersepuluh berat badan dalam liter per hari, dalam 2 kali pemberian, dan penyapihan paling lambat umur 56 hari. Sesuaikan bersama dokter hewan Anda.
+  answer: Pilih 'Anak sapi' di Info Sapi dan ketik berat badannya. Rencana memberikan sepersepuluh berat badan dalam liter per hari, dalam 2 kali pemberian. Saat anak sapi tumbuh, perbarui berat badannya dan buat rencana baru; penyapihan dapat dilakukan sekitar umur delapan minggu. Sesuaikan bersama dokter hewan Anda.
 limit-feed:
   question: Bagaimana agar ransum tidak memakai terlalu banyak satu pakan?
   answer: Di kartu pakan itu nyalakan 'Tentukan batas inklusi' dan ketik Maks dalam kg per hari. Kartu 'Batas yang Anda Tetapkan' di laporan menunjukkan berapa banyak yang dipakai ransum.
@@ -27,8 +27,8 @@ saved-reports:
   question: Di mana laporan saya yang tersimpan?
   answer: Buka menu dan ketuk 'Laporan Pakan'. 'Lihat Laporan' membuka PDF. Laporan yang tidak Anda simpan tidak tercantum di sana.
 pdf-pending:
-  question: Laporan saya menampilkan 'PDF Sedang Diproses'.
-  answer: PDF dibuat di latar belakang setelah Anda menyimpan. Buka 'Laporan Pakan' lagi setelah satu menit.
+  question: Laporan tersimpan saya menampilkan 'Dapatkan PDF'.
+  answer: PDF-nya belum dibuat (dibuat di latar belakang setelah Anda menyimpan). Ketuk 'Dapatkan PDF' untuk membuatnya sekarang; lalu kartu menampilkan 'Lihat Laporan'.
 forgot-pin:
   question: Saya lupa PIN. Apa yang harus saya lakukan?
   answer: Di layar Login ketuk 'Lupa PIN? Ketuk di sini' dan ketik alamat email Anda. Buka email itu, ketuk 'Reset my PIN', dan pilih PIN baru 6 digit. PIN lama Anda tetap berlaku sampai Anda melakukannya.

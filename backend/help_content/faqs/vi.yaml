@@ -19,7 +19,7 @@ eval-cost-per-litre:
   answer: Dùng 'Chi phí/Lít sữa' trong Phân tích chi phí. Chỉ số này lấy chi phí khẩu phần chia cho lượng sữa khẩu phần thực sự có thể đáp ứng ('Sản lượng sữa thực tế'), có thể thấp hơn mục tiêu của bạn.
 calf-milk:
   question: Bê của tôi nên uống bao nhiêu sữa?
-  answer: Chọn 'Bê' ở Thông tin gia súc và nhập khối lượng cơ thể. Kế hoạch cho bê uống mỗi ngày số lít sữa bằng một phần mười khối lượng cơ thể, chia làm 2 lần, và cai sữa trước 56 ngày tuổi. Hãy điều chỉnh cùng bác sĩ thú y.
+  answer: Chọn 'Bê' ở Thông tin gia súc và nhập khối lượng cơ thể. Kế hoạch cho bê uống mỗi ngày số lít sữa bằng một phần mười khối lượng cơ thể, chia làm 2 lần. Khi bê lớn lên, hãy cập nhật khối lượng và lập kế hoạch mới; có thể cai sữa khi bê khoảng tám tuần tuổi. Hãy điều chỉnh cùng bác sĩ thú y.
 limit-feed:
   question: Làm sao để khẩu phần không dùng quá nhiều một loại thức ăn?
   answer: Trên thẻ của thức ăn đó, bật 'Đặt giới hạn phối trộn' và nhập mức Tối đa theo kg mỗi ngày. Thẻ 'Giới hạn bạn đã đặt' trong báo cáo cho biết khẩu phần đã dùng bao nhiêu.
@@ -27,8 +27,8 @@ saved-reports:
   question: Các báo cáo đã lưu của tôi ở đâu?
   answer: Mở menu và nhấn 'Báo cáo khẩu phần'. 'Xem báo cáo' mở file PDF. Các báo cáo bạn chưa lưu không có trong danh sách này.
 pdf-pending:
-  question: Báo cáo của tôi hiện 'Đang tạo PDF'.
-  answer: File PDF được tạo ngầm sau khi bạn lưu. Hãy mở lại 'Báo cáo khẩu phần' sau một phút.
+  question: Báo cáo đã lưu của tôi hiện 'Lấy PDF'.
+  answer: File PDF của báo cáo chưa được tạo (nó được tạo ngầm sau khi bạn lưu). Chạm 'Lấy PDF' để tạo ngay; sau đó thẻ hiện 'Xem báo cáo'.
 forgot-pin:
   question: Tôi quên mã PIN. Tôi phải làm gì?
   answer: Ở màn hình Đăng nhập, nhấn 'Quên mã PIN? Nhấn vào đây' và nhập địa chỉ email. Mở email, nhấn 'Reset my PIN' và chọn mã PIN 6 chữ số mới. Mã PIN cũ vẫn dùng được cho đến khi bạn đổi.

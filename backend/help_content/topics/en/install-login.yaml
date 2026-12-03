@@ -35,7 +35,7 @@ problems:
   - title: "'Please verify your email address'"
     text: "Your PIN is right, but the account is not verified yet. Open the verification email and tap its link, then log in again."
   - title: "'Email or PIN is incorrect.'"
-    text: "Check the email address and the 6 digits. Forgot your PIN? Tap 'Forgot PIN? Tap here' (topic 2)."
+    text: "Check the email address and the 6 digits. Forgot your PIN? Tap 'Forgot PIN? Tap here' (topic 11)."
   - title: "Login is paused after many tries"
     text: "After many wrong tries in a short time, the app stops accepting logins for a while. Wait a minute and try again."
   - title: "'This account was deleted'"

@@ -19,7 +19,7 @@ eval-cost-per-litre:
   answer: '''Baasii/Aannan Litira tokkotti'' kan Xiinxala Baasii jala jiru fayyadami. Inni baasii nyaataa aannan nyaanni kun dhugumaan deeggaruu danda''uun (''Aannan Qabatamaan'') qooda, kunis galma kee gadi ta''uu danda''a.'
 calf-milk:
   question: Jabbiin koo aannan hammam argachuu qabdi?
-  answer: Odeeffannoo Loonii irratti 'Jiboota' filadhuutii ulfaatina qaamaa barreessi. Karoorichi guyyaatti liitira ulfaatina qaamaa harka kudhan keessaa harka tokko, hoosisa 2n, fi guusisuu hanga guyyaa 56tti kenna. Ogeessa fayyaa horii kee waliin sirreessi.
+  answer: Odeeffannoo Loonii irratti 'Jiboota' filadhuutii ulfaatina qaamaa barreessi. Karoorichi guyyaatti liitira ulfaatina qaamaa harka kudhan keessaa harka tokko, hoosisa 2n kenna. Jabbiin yoo guddatu ulfaatina haaromsiitii karoora haaraa hojjedhu; guusisuun umurii torban saddeet naannootti ta'uu danda'a. Ogeessa fayyaa horii kee waliin sirreessi.
 limit-feed:
   question: Nyaanni nyaata tokko baay'ee akka hin fayyadamne akkamitti dhorka?
   answer: Kaardii nyaata sanaa irratti 'Daangaa hammatamu kaahi' baniitii Ol'aanaa (Max) kg guyyaatti barreessi. Kaardiin 'Daangaa Ati Kaawwatte' gabaasa keessaa nyaanni hammam akka fayyadame agarsiisa.
@@ -27,8 +27,8 @@ saved-reports:
   question: Gabaasaaleen koo olkaa'aman eessa jiru?
   answer: Menyuu banii 'Gabaasaalee Nyaataa' tuqi. 'Gabaasa Ilaali' PDF bana. Gabaasaaleen ati hin olkaa'in achitti hin tarreeffaman.
 pdf-pending:
-  question: Gabaasni koo 'PDF’n Eeggamaa Jira' agarsiisa.
-  answer: PDF erga olkaa'attee booda duuba keessatti (background) hojjetama. Daqiiqaa tokko booda 'Gabaasaalee Nyaataa' irra deebi'ii bani.
+  question: Gabaasni koo olkaa'ame 'PDF argadhu' agarsiisa.
+  answer: PDF isaa ammallee hin hojjetamne (erga olkaa'attee booda duuba keessatti hojjetama). Amma hojjechuuf 'PDF argadhu' tuqi; achi booda kaardiin 'Gabaasa Ilaali' agarsiisa.
 forgot-pin:
   question: PIN koo dagadhe. Maal gochuun qaba?
   answer: Fuula Seensaa irratti 'Forgot PIN? Tap here' tuqiitii teessoo imeelii kee barreessi. Imeelii banii 'Reset my PIN' tuqi, PIN dijiitii 6 haaraa filadhu. Hanga kana gootutti PIN kee moofaan ni hojjeta.

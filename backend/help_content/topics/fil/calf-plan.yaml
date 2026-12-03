@@ -6,17 +6,17 @@ chapters:
 - Ano ang ipinapakita ng video na ito
 - Piliin ang 'Mga guya'
 - Gatas bawat araw
-- Pagpapakain at pag-awat
+- Pagpapakain
 - Isang halimbawa
-- Mga payo sa pag-aalaga
+- Paglaki, pag-awat at pag-aalaga
 - I-save at PDF
 steps:
 - text: Sa Impormasyon ng Baka, piliin ang Pisyolohikal na Kalagayan na 'Mga guya'. I-type ang timbang ng katawan ng guya sa kg at i-tap ang 'Magpatuloy'.
 - text: 'Magbubukas ang planong ''Pagpapakain ng Gatas sa Guya''. Ang ''Araw-araw na gatas'' ay ang litro ng gatas bawat araw: ikasampung bahagi ng timbang ng katawan ng guya.'
-- text: Hinahati ng 'Bawat pagpapakain' ang gatas sa isang araw sa 2 pagpapakain bawat araw. Ibinibigay ng 'I-wean sa' ang edad sa araw kung kailan dapat itigil ang pagpapakain ng gatas o awatin (wean) ang guya (56 na araw).
-- text: 'Halimbawa: ang guyang 40 kg ay nakakakuha ng 4.0 litro bawat araw, ibinibigay bilang 2.0 litro nang dalawang beses sa isang araw.'
-- text: 'Basahin ang mga payo sa pag-aalaga sa ilalim ng plano. Gabay lang ang plano: iayon ito kasama ang iyong beterinaryo.'
-- text: I-tap ang 'I-save ang Ulat' para itago ang plano, pagkatapos ang 'Kunin ang PDF' para sa kopya na may buong iskedyul ng pagpapakain ng gatas (paksa 10).
+- text: 'Ang ''Bawat pagpapakain'' ay ang gatas sa bawat pagpapakain: ang gatas sa isang araw, hinati sa 2 pagpapakain bawat araw.'
+- text: 'Halimbawa: ang guyang 40 kg ay nakakakuha ng 4.0 litro bawat araw, ibinibigay bilang 2.0 litro nang dalawang beses sa isang araw. Habang lumalaki ang guya, i-update ang timbang nito at gumawa ng bagong plano.'
+- text: 'Basahin ang mga tala sa ilalim ng plano. Maaaring awatin ang guya sa edad na mga walong linggo, depende sa paglaki nito at sa dami ng starter na kinakain; unti-unting bawasan ang gatas bago ang pag-awat. Gabay lang ang plano: iayon ito kasama ang iyong beterinaryo.'
+- text: I-tap ang 'I-save ang Ulat' para itago ang plano, pagkatapos ang 'Kunin ang PDF' para sa kopya na may buong iskedyul ng pagpapakain ng gatas (paksa 9).
 problems:
 - title: Hindi tinatanggap ang timbang ng katawan
   text: Para sa mga guya, dapat nasa pagitan ng 30 at 100 kg ang timbang ng katawan. Makikita ang pinapayagang saklaw sa ilalim ng field.

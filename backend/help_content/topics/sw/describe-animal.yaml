@@ -15,8 +15,8 @@ chapters:
 steps:
 - text: Chini ya 'Simulation Details', andika Simulation Name (jina la kesi; kwa mfano jina la ng’ombe na tarehe), chagua Country (nchi) na Language (lugha) ya ripoti. Nchi huamua vyakula unavyoweza kuchagua na sarafu.
 - text: 'Chagua ''Physiological State'' (hali ya mnyama): Lactating cows (ng’ombe wanaokamuliwa), Dry cows (ng’ombe waliokaushwa), Heifers (mitamba) au Calves (ndama). Fomu kisha inaonyesha sehemu za hali hiyo tu, na thamani za kawaida zikiwa tayari zimejazwa.'
-- text: Chini ya 'Animal Characteristics', chagua aina (breed) na uandike Body Weight (uzito wa mwili, kg), Body Condition Score (alama ya hali ya mwili), Parity (idadi ya mara alizozaa) na BW Gain (ongezeko la uzito, kg kwa siku).
-- text: Chini ya 'Reproductive Data', andika Days of Pregnancy (siku za mimba), na kwa ng’ombe wanaokamuliwa Days in Milk (siku za kukamuliwa tangu kuzaa).
+- text: Chini ya 'Animal Characteristics', chagua aina (breed) na uandike Body Weight (uzito wa mwili, kg), BW Gain (ongezeko la uzito, kg kwa siku) na Body Condition Score (alama ya hali ya mwili), na kwa ng’ombe wanaokamuliwa Days in Milk (siku za kukamuliwa tangu kuzaa).
+- text: Chini ya 'Reproductive Data', andika Days of Pregnancy (siku za mimba) na uchague Parity (idadi ya mara alizozaa).
 - text: 'Kwa ng’ombe wanaokamuliwa, chini ya ''Milk Production'' andika maziwa kwa siku (lita), Milk Fat % (mafuta ya maziwa) na Milk Protein % (protini ya maziwa). Milk Price (bei ya maziwa) si lazima: ukiiweka, ripoti inalinganisha mapato ya maziwa na gharama ya chakula.'
 - text: Chini ya 'Environment', andika wastani wa joto (°C). Kama mnyama hutembea kwenda malishoni, washa 'Active Grazing' na uandike Topography (hali ya ardhi) na umbali anaotembea (km).
 - text: Gusa 'Continue to Feed'. Kitufe kinakuwa kijani wakati kila sehemu ya lazima imejazwa na iko ndani ya kiwango chake. Kwa ndama, gusa 'Continue' ili kuona mpango wa kunywesha maziwa.

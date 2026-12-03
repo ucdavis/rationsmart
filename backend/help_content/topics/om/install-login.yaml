@@ -23,7 +23,7 @@ problems:
 - title: '''Please verify your email address'''
   text: PIN kee sirrii dha, garuu herregni kee ammallee hin mirkanoofne. Imeelii mirkaneeffannaa banii hidhaa isaa tuqi, sana booda irra deebi'ii seeni.
 - title: '''Imeeliin ykn PIN dogoggora.'''
-  text: Teessoo imeelii fi lakkoofsota 6 sana mirkaneeffadhu. PIN kee dagattee? 'Forgot PIN? Tap here' tuqi (mata-duree 2).
+  text: Teessoo imeelii fi lakkoofsota 6 sana mirkaneeffadhu. PIN kee dagattee? 'Forgot PIN? Tap here' tuqi (mata-duree 11).
 - title: Yaalii baay'ee booda seensi ni dhaabbata
   text: Yeroo gabaabaa keessatti yaalii dogoggoraa baay'ee booda, aplikeeshiinichi yeroo muraasaaf seensa hin fudhatu. Daqiiqaa tokko eegiitii irra deebi'ii yaali.
 - title: '''This account was deleted'''

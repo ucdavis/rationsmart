@@ -17,7 +17,7 @@ steps:
 - text: 'Tambahkan pakan yang menyediakan apa yang kurang: pakan mineral untuk kalsium atau fosfor, bungkil sumber protein untuk protein, biji-bijian untuk energi. Ransum yang hanya berisi satu atau dua pakan sering tidak bisa memenuhi semua kebutuhan.'
 - text: Jika Anda menetapkan batas ('Tentukan batas inklusi' atau 'Batas Ransum yang disesuaikan (custom)'), longgarkan atau hapus batas itu. Kartu 'Batas yang Anda Tetapkan' di laporan menunjukkan batas mana yang Anda tetapkan.
 - text: 'Periksa ternak: target susu yang sangat tinggi untuk pakan yang Anda punya tidak bisa dipenuhi. Turunkan target susu, atau tambahkan pakan yang lebih baik.'
-- text: Untuk melihat nutrien mana yang kurang dalam ransum yang Anda pilih sendiri, pakai 'Evaluasi Ransum' (topik 6).
+- text: Untuk melihat nutrien mana yang kurang dalam ransum yang Anda pilih sendiri, pakai 'Evaluasi Ransum' (topik 7).
 - text: Lalu ketuk panah kembali ke Pemilihan Pakan, buat perubahan, dan ketuk 'Hasilkan Rekomendasi' lagi.
 problems:
 - title: '''Hijauan yang diperlukan'''

@@ -20,7 +20,7 @@ steps:
 - text: Sa 'Pagsusuri ng Diyeta', i-type din ang kg bawat araw na ipinapakain mo ngayon. Ipinapakita ng card ang gastos (presyo × kg).
 - text: I-tap ang 'Magdagdag ng Iba pang Pakain' para sa bawat dagdag na pakain; alisin ang card gamit ang icon ng basurahan nito. Magsama ng kahit isang forage.
 - text: I-tap ang 'Bumuo ng Rekomendasyon' (o 'Kumuha ng Pagsusuri' sa Pagsusuri ng Diyeta). Magbubukas ang ulat pagkalipas ng ilang segundo.
-- text: 'Opsyonal: nagdadagdag ang ''Custom na Pakain'' ng sarili mong pakain (paksa 8). Kinokontrol ng ''Custom na Mga Limitasyon ng Diyeta'' at ng ''Itakda ang mga limitasyon ng pagsama'' sa card ang diyeta (paksa 9).'
+- text: 'Opsyonal: nagdadagdag ang ''Custom na Pakain'' ng sarili mong pakain (paksa 4). Kinokontrol ng ''Custom na Mga Limitasyon ng Diyeta'' at ng ''Itakda ang mga limitasyon ng pagsama'' sa card ang diyeta (paksa 6).'
 problems:
 - title: '''Kailangan ng Forage'''
   text: Kailangan ng bawat diyeta ng kahit isang pakain na uri na Forage. I-tap ang 'OK, Magdagdag ng Forage', magdagdag ng isa at bumuo muli.

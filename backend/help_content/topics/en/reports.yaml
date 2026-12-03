@@ -2,18 +2,18 @@ title: "Save, share and find your reports"
 summary: "Keep a report, get its PDF, share it and open it again later."
 updated: "2026-11-19"
 video:
-  youtube_id: "8l2MtUBlEYc"
-  seconds: 85
-  poster: reports-video-9x16.webp
+  youtube_id: "2m1NgrF4ztM"
+  seconds: 147
+  poster: reports-video-9x16-v3.webp
   chapters:
     - {start: 0, label: "What this video shows"}
     - {start: 10, label: "Save the report"}
     - {start: 21, label: "Get, view, share the PDF"}
-    - {start: 32, label: "Feed Reports"}
-    - {start: 43, label: "PDF Pending"}
-    - {start: 54, label: "Many reports"}
-    - {start: 64, label: "Reuse a saved case"}
-    - {start: 75, label: "Unsaved reports"}
+    - {start: 46, label: "Feed Reports"}
+    - {start: 79, label: "PDF not ready yet"}
+    - {start: 96, label: "Many reports"}
+    - {start: 109, label: "Reuse a saved case"}
+    - {start: 129, label: "Unsaved reports"}
 steps:
   - text: "On a report tap 'Save Report'. The app says 'Report saved successfully'. Saving the same report again does not make a second copy."
     video_start: 10
@@ -22,15 +22,15 @@ steps:
     video_start: 21
   - text: "Open the menu and tap 'Feed Reports' to see your saved reports, newest first. 'View Report' opens the PDF; tap the bar under a report to see its Report ID, Report Type and Date."
     image: reports-03.webp
-    video_start: 32
-  - text: "A new report may show 'PDF Pending' for a minute while its PDF is made. Open 'Feed Reports' again a little later."
-    video_start: 43
-  - text: "With more than 20 saved reports, use the next and previous page buttons at the bottom."
-    video_start: 54
+    video_start: 46
+  - text: "If a report card in 'Feed Reports' shows 'Get PDF', its PDF is not made yet. Tap it to make it now; when it is ready, the card shows 'View Report'."
+    video_start: 79
+  - text: "Each page shows 5 reports. With more than 5 saved reports, use the arrow buttons at the bottom to see older ones."
+    video_start: 96
   - text: "To reuse a saved case, open Cattle Info and tap the history icon next to 'Simulation Details'. Only saved reports are listed there."
-    video_start: 64
+    video_start: 109
   - text: "A report you did not save stays on this phone for 24 hours, then it is gone. Save the ones you need."
-    video_start: 75
+    video_start: 129
 problems:
   - title: "'No saved reports'"
     text: "You have not saved a report yet. Tap 'Create Report', make a diet and tap 'Save Report'."

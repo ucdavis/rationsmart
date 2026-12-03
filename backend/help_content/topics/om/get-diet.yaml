@@ -6,21 +6,21 @@ chapters:
 - Wanta viidiyoon kun agarsiisu
 - Nyaata maddisiisi
 - Bal'ina gabaasaa
-- Nyaata baasii madaalawaa
-- Furmaata gabaabinaan
 - Daangaa baasii aannanii
+- Furmaata gabaabinaan
+- Nyaata baasii madaalawaa
 - Daangaa ati kaawwatte
-- Yaadannoo fi mitteenii
+- Mitteenii fi yaadannoo
 - Olkaa'i, PDF, dhimma itti aanu
 steps:
 - text: Filannoo Nyaataa irratti 'Yaada Furmaataa Maddisiisi' tuqi. 'Gabaasaa kee maddisiisaa jira' sekondii muraasaaf mul'ata, sana booda 'Gabaasa Yaada Furmaataa' bana.
 - text: Gubbaa irratti 'Bal'ina Gabaasaa' Lakkoofsa Eenyummaa Gabaasaa (Report ID), Lak. Eenyummaa Walfakkii (Simulation ID), maqaa kee fi yeroo gabaasni hojjetame agarsiisa. 'Amaloota Horii' odeeffannoo horii ati barreessite irra deebi'ee agarsiisa, akka ati mirkaneeffattuuf.
-- text: '''Nyaata Baasiin isaa Madaalawaa ta''e'' deebii dha: nyaata tokkoon tokkoon isaatiif guyyaatti kg meeqa akka kennamutti (as fed: ulfaatina saawwan duratti keessu) kennitu, gatii kiilo tokkoo fi baasii guyyaa isaa. Sararri dhumaa Baasii Nyaataa kan Waliigalaa guyyaatti agarsiisa.'
-- text: '''Furmaata gabaabinaan'' Baasii Guyyaa, aannan nyaanni kun itti karoorfame, Dry Matter Intake (qabiyyee gogaa nyaatamu: nyaata bishaan isaa malee, guyyaatti kg) fi hammamtaa Fooreejii : Konsantireetii agarsiisa.'
 - text: '''Daangaa Baasii Aannanii'' saawwan elmamaniif, yeroo gatii aannanii barreessite mul''ata. ''Baasii Nyaataa / Litiri''aan (L)'' baasii nyaataa liitira aannanii tokkoof, ''Gatii Aannanii / L'' gatii aannanii keeti, garaagarummaan isaanii immoo waan aannan baasii nyaataa qofa irra caalaa argamsiisuu dha. Baasiin humna hojii, yaala horii fi baasiiwwan biroo isa keessa hin jiran.'
-- text: '''Daangaa Ati Kaawwatte'' yeroo daangaa nyaata tokkoo ykn daangaa nyaata guutuu kaa''atte mul''ata: daangaa hunda fi nyaanni sun hammam akka fayyadame tarreessa (mata-duree 9).'
+- text: '''Furmaata gabaabinaan'' Baasii Guyyaa, aannan nyaanni kun itti karoorfame, Dry Matter Intake (qabiyyee gogaa nyaatamu: nyaata bishaan isaa malee, guyyaatti kg) fi hammamtaa Fooreejii : Konsantireetii agarsiisa.'
+- text: '''Nyaata Baasiin isaa Madaalawaa ta''e'' deebii dha: nyaata tokkoon tokkoon isaatiif guyyaatti kg meeqa akka kennamutti (as fed: ulfaatina saawwan duratti keessu) kennitu, gatii kiilo tokkoo fi baasii guyyaa isaa. Sararri dhumaa Baasii Nyaataa kan Waliigalaa guyyaatti agarsiisa.'
+- text: '''Daangaa Ati Kaawwatte'' yeroo daangaa nyaata tokkoo ykn daangaa nyaata guutuu kaa''atte mul''ata: daangaa hunda fi nyaanni sun hammam akka fayyadame tarreessa (mata-duree 6).'
 - text: '''Yaadannoowwan'' yeroo wanti tokko xiyyeeffannaa kee barbaadu qofa mul''ata, fakkeenyaaf qabiyyeen nyaataa tokko galma isaa gadi yoo ta''e, gorsa waan jijjiiruu qabdu waliin. ''Dhiibbaa Naannoo irraatti dhufu'' mitteenii saawwan nyaata kana irratti oomishtu agarsiisa.'
-- text: Olkaa'uuf 'Gabaasa Olkaahi' tuqi; sana booda 'PDF argadhu', 'PDF Ilaali' ykn 'Gabaasa Qoodi' (mata-duree 10). 'Dhimma Haaraa' galtee wal fakkaatuun horii itti aanu jalqaba. Xiyyi duubaa gara Filannoo Nyaataatti deebisa, achitti nyaata ykn gatii jijjiirtee irra deebi'ii maddisiisuu dandeessa.
+- text: Olkaa'uuf 'Gabaasa Olkaahi' tuqi; sana booda 'PDF argadhu', 'PDF Ilaali' ykn 'Gabaasa Qoodi' (mata-duree 9). 'Dhimma Haaraa' galtee wal fakkaatuun horii itti aanu jalqaba. Xiyyi duubaa gara Filannoo Nyaataatti deebisa, achitti nyaata ykn gatii jijjiirtee irra deebi'ii maddisiisuu dandeessa.
 problems:
 - title: '''Furmaatni madaalawaan hin argamne'''
   text: Walmakaan nyaata kee kamiyyuu fedhii horii kanaa hin guutu. Yaadannoowwan waan dhabame fi waan jijjiiramuu qabu tarreessu. Mata-duree 12 ilaali.

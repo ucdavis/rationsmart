@@ -17,7 +17,7 @@ steps:
 - text: 'Magdagdag ng pakaing nagbibigay ng kulang: pakaing mineral para sa calcium o phosphorus, protein meal para sa protina, butil para sa enerhiya. Kadalasan, hindi matutugunan ng rasyong may isa o dalawang pakain lang ang bawat pangangailangan.'
 - text: Kung nagtakda ka ng mga limitasyon ('Itakda ang mga limitasyon ng pagsama' o 'Custom na Mga Limitasyon ng Diyeta'), luwagan o alisin ang mga ito. Ipinapakita ng card na 'Mga Limitasyong Itinakda Mo' sa ulat kung alin ang itinakda mo.
 - text: 'Suriin ang hayop: hindi maaabot ang target na gatas na napakataas para sa mga pakaing mayroon ka. Babaan ang gatas, o magdagdag ng mas mahusay na pakain.'
-- text: Para makita kung aling sustansya ang kulang sa rasyong ikaw mismo ang pumili, gamitin ang 'Pagsusuri ng Diyeta' (paksa 6).
+- text: Para makita kung aling sustansya ang kulang sa rasyong ikaw mismo ang pumili, gamitin ang 'Pagsusuri ng Diyeta' (paksa 7).
 - text: Pagkatapos, i-tap ang back arrow pabalik sa Pagpili ng Pakain, gawin ang pagbabago at i-tap muli ang 'Bumuo ng Rekomendasyon'.
 problems:
 - title: '''Kailangan ng Forage'''

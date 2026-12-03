@@ -15,7 +15,7 @@ steps:
 - text: Sasabihin ng app ang 'Na-save ang custom na pakain! Lalabas ito sa listahan ng pakain.' Piliin ito sa kahit anong card ng pakain sa ilalim ng uri at kategorya nito, o hanapin ang pangalan nito.
 - text: Nakadepende ang mga field sa kategorya. Ang Minerals ay humihingi lang ng Dry Matter, Ash, Calcium at Phosphorus; humihingi rin ng NPN ang Additive.
 - text: 'Para gamitin ang sarili mong mga halaga para sa pakain mula sa listahan: piliin ito sa card at i-tap ang icon ng lapis. Magbubukas ang form na may mga halaga ng pakain; palitan ang mga ito at i-tap ang ''Isumite''. Nagse-save ito ng sarili mong kopya (nagsisimula ang pangalan nito sa iyong unang pangalan) at ito ang gagamitin ng card. Hindi nagbabago ang pakaing ginagamit ng lahat.'
-- text: I-tap ang lapis sa isa sa sarili mong custom na pakain para baguhin ito; sasabihin ng app ang 'Na-update ang custom na pakain!'.
+- text: I-tap ang lapis sa isa sa sarili mong custom na pakain para baguhin ito; sasabihin ng app ang 'Na-update ang mga nutritional value'.
 - text: 'Pribado ang iyong mga custom na pakain: hindi kailanman nakikita ng ibang user ang mga ito. Kasama mo ang mga ito sa bawat bansang pipiliin mo sa Impormasyon ng Baka.'
 problems:
 - title: '''Kinakailangan ang pangalan at uri ng pakain'''

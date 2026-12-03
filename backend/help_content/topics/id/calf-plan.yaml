@@ -6,17 +6,17 @@ chapters:
 - Isi video ini
 - Pilih 'Anak sapi'
 - Susu harian
-- Pemberian dan penyapihan
+- Pemberian
 - Contoh
-- Tips perawatan
+- Pertumbuhan, penyapihan, dan perawatan
 - Simpan dan PDF
 steps:
 - text: Di Info Sapi pilih Status Fisiologis 'Anak sapi'. Ketik berat badan anak sapi dalam kg, lalu ketuk 'Lanjutkan'.
 - text: 'Rencana ''Pemberian Susu pada Anak Sapi'' terbuka. ''Susu harian'' adalah jumlah liter susu per hari: sepersepuluh dari berat badan anak sapi.'
-- text: '''Per pemberian pakan'' membagi susu harian menjadi 2 kali pemberian sehari. ''Sapih pada'' memberikan umur dalam hari saat pemberian susu harus dihentikan (56 hari).'
-- text: 'Contoh: anak sapi 40 kg mendapat 4.0 liter sehari, diberikan 2.0 liter dua kali sehari.'
-- text: 'Baca tips perawatan di bawah rencana. Rencana ini adalah panduan: sesuaikan bersama dokter hewan Anda.'
-- text: Ketuk 'Simpan Laporan' untuk menyimpan rencana, lalu 'Dapatkan PDF' untuk salinan dengan jadwal pemberian susu lengkap (topik 10).
+- text: '''Per pemberian pakan'' adalah susu untuk setiap pemberian: susu harian, dibagi menjadi 2 kali pemberian sehari.'
+- text: 'Contoh: anak sapi 40 kg mendapat 4.0 liter sehari, diberikan 2.0 liter dua kali sehari. Saat anak sapi tumbuh, perbarui berat badannya dan buat rencana baru.'
+- text: 'Baca catatan di bawah rencana. Penyapihan dapat dilakukan sekitar umur delapan minggu, tergantung perkembangan anak sapi dan asupan pakan starternya; kurangi susu secara bertahap sebelum disapih. Rencana ini adalah panduan: sesuaikan bersama dokter hewan Anda.'
+- text: Ketuk 'Simpan Laporan' untuk menyimpan rencana, lalu 'Dapatkan PDF' untuk salinan dengan jadwal pemberian susu lengkap (topik 9).
 problems:
 - title: Berat badan ditolak
   text: Untuk anak sapi, berat badan harus antara 30 dan 100 kg. Rentang yang diizinkan terlihat di bawah kolom.

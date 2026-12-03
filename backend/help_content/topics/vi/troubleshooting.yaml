@@ -17,7 +17,7 @@ steps:
 - text: 'Thêm một thức ăn cung cấp phần còn thiếu: thức ăn khoáng cho canxi hoặc phốt pho, khô dầu giàu protein cho protein, hạt ngũ cốc cho năng lượng. Khẩu phần chỉ có một hoặc hai loại thức ăn thường không đáp ứng được mọi nhu cầu.'
 - text: Nếu bạn đã đặt giới hạn ('Đặt giới hạn phối trộn' hoặc 'Giới hạn khẩu phần tùy chỉnh'), hãy nới lỏng hoặc bỏ chúng. Thẻ 'Giới hạn bạn đã đặt' trong báo cáo cho biết bạn đã đặt những giới hạn nào.
 - text: 'Kiểm tra con vật: mục tiêu sữa quá cao so với các thức ăn bạn có thì không thể đạt được. Hãy giảm lượng sữa mục tiêu, hoặc thêm thức ăn tốt hơn.'
-- text: Để xem chất dinh dưỡng nào bị thiếu trong khẩu phần do bạn tự chọn, hãy dùng 'Đánh giá khẩu phần' (chủ đề 6).
+- text: Để xem chất dinh dưỡng nào bị thiếu trong khẩu phần do bạn tự chọn, hãy dùng 'Đánh giá khẩu phần' (chủ đề 7).
 - text: Sau đó nhấn mũi tên quay lại để về Chọn thức ăn, thay đổi và nhấn lại 'Tạo khẩu phần khuyến nghị'.
 problems:
 - title: '''Cần có thức ăn thô'''

@@ -23,7 +23,7 @@ problems:
 - title: '''Please verify your email address'' (verifikasi alamat email Anda)'
   text: PIN Anda benar, tetapi akun belum diverifikasi. Buka email verifikasi dan ketuk tautannya, lalu login lagi.
 - title: '''Email atau PIN salah.'''
-  text: Periksa alamat email dan 6 digit PIN. Lupa PIN? Ketuk 'Lupa PIN? Ketuk di sini' (topik 2).
+  text: Periksa alamat email dan 6 digit PIN. Lupa PIN? Ketuk 'Lupa PIN? Ketuk di sini' (topik 11).
 - title: Login dihentikan sementara setelah banyak percobaan
   text: Setelah banyak percobaan yang salah dalam waktu singkat, aplikasi berhenti menerima login untuk sementara. Tunggu satu menit dan coba lagi.
 - title: '''This account was deleted'' (akun ini sudah dihapus)'

@@ -15,7 +15,7 @@ steps:
 - text: Programu inasema 'Custom feed saved! It will appear in the feed list.' Kichague kwenye kadi yoyote ya chakula chini ya aina na kundi lake, au tafuta jina lake.
 - text: Sehemu zinategemea kundi (category). Minerals (madini) zinaomba tu Dry Matter (kiini kikavu), Ash (majivu), Calcium (kalsiamu) na Phosphorus (fosforasi); Additive (viongezeo) pia inaomba NPN.
 - text: 'Ili kutumia thamani zako kwa chakula kilichopo kwenye orodha: kichague kwenye kadi na uguse ikoni ya penseli. Fomu hufunguka ikiwa na thamani za chakula hicho; zibadilishe na uguse ''Submit''. Hii huhifadhi nakala yako mwenyewe (jina lake linaanza na jina lako la kwanza) na kadi inaitumia. Chakula cha pamoja hakibadiliki.'
-- text: Gusa penseli kwenye mojawapo ya vyakula vyako maalum ili kukibadilisha; programu inasema 'Custom feed updated!'.
+- text: Gusa penseli kwenye mojawapo ya vyakula vyako maalum ili kukibadilisha; programu inasema 'Nutritional values updated'.
 - text: 'Vyakula vyako maalum ni vya siri: watumiaji wengine hawavioni kamwe. Vinakufuata kwenye kila nchi unayochagua kwenye Cattle Info.'
 problems:
 - title: '''Feed name and type are required'''

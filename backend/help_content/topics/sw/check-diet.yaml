@@ -5,22 +5,22 @@ screen_label: Evaluation Report
 chapters:
 - Video hii inaonyesha nini
 - Fanya tathmini
+- Bei ya maziwa dhidi ya gharama
 - Muhtasari wa tathmini
+- Uchambuzi wa gharama
 - Ulaji wa kiini kikavu
 - Uzalishaji wa maziwa
 - Mizani ya virutubisho
-- Uchambuzi wa gharama
-- Bei ya maziwa dhidi ya gharama
 - Pata pendekezo la lishe
 steps:
 - text: 'Kwenye Feed Selection chagua ''Diet Evaluation''. Chagua kila chakula unachotoa sasa, andika bei yake na kg kwa siku unazolisha (as fed: kama kinavyolishwa). Gusa ''Get Evaluation''. ''Evaluation Report'' hufunguka.'
+- text: '''Milk Cost Margin'' inalinganisha gharama ya chakula kwa lita na bei yako ya maziwa. Kwa tathmini, gharama inayohesabika ni ''Cost/Litre Milk'' kwenye Cost Analysis, kwa sababu inategemea maziwa ambayo mgao huu unaweza kuwezesha kweli.'
 - text: '''Evaluation Summary'' inatoa Overall Status (hali ya jumla) ya mgao (kwa mfano Marginal) na Limiting Factor: kirutubisho kinachomzuia ng’ombe kufanya vizuri zaidi.'
+- text: '''Cost Analysis'' inaonyesha Total Diet Cost kwa siku, gharama ya kila chakula kwenye ''Feed Breakdown'', na ''Cost/Litre Milk'': gharama ya lishe ikigawanywa kwa maziwa ambayo mgao huu unaweza kuwezesha (Actual Milk).'
 - text: '''Dry Matter Intake'' inalinganisha Actual Intake (ulaji halisi) ambao vyakula vyako vinatoa na Target Intake (ulaji lengwa) ambao ng’ombe anaweza kula. ''Below target'' inamaanisha mgao unatoa chakula kidogo kuliko ng’ombe angeweza kula.'
 - text: '''Milk Production Analysis'': ''Actual Milk'' ni maziwa ambayo mgao huu unaweza kuwezesha, kando ya Target (lengo) lako. ''Energy-Supported'' na ''Protein-Supported'' zinaonyesha maziwa ambayo kila kirutubisho kinaruhusu; kilicho chini zaidi ndicho Limiting Nutrient (kirutubisho kinachozuia).'
 - text: '''Nutrient Balance'' inaonyesha kila kirutubisho kama ziada (+) au upungufu (−) ukilinganisha na mahitaji ya ng’ombe.'
-- text: '''Cost Analysis'' inaonyesha Total Diet Cost kwa siku, gharama ya kila chakula kwenye ''Feed Breakdown'', na ''Cost/Litre Milk'': gharama ya lishe ikigawanywa kwa maziwa ambayo mgao huu unaweza kuwezesha (Actual Milk).'
-- text: '''Milk Cost Margin'' inalinganisha gharama ya chakula kwa lita na bei yako ya maziwa. Kwa tathmini, gharama inayohesabika ni ''Cost/Litre Milk'' kwenye Cost Analysis, kwa sababu inategemea maziwa ambayo mgao huu unaweza kuwezesha kweli.'
-- text: Gusa 'Generate Diet Recommendation' ili kupata lishe ya gharama nafuu zaidi kutoka vyakula vilevile kwa mnyama yuleyule. Hifadhi na shiriki tathmini kwa njia ileile kama pendekezo (mada 10).
+- text: Gusa 'Generate Diet Recommendation' ili kupata lishe ya gharama nafuu zaidi kutoka vyakula vilevile kwa mnyama yuleyule. Hifadhi na shiriki tathmini kwa njia ileile kama pendekezo (mada 9).
 problems:
 - title: '''Actual Milk'' iko chini ya lengo langu'
   text: Mgao una upungufu wa Limiting Nutrient (kirutubisho kinachozuia). Ongeza chakula chenye kirutubisho hicho kwa wingi (kwa mfano mashudu yenye protini wakati protini ndiyo inayozuia), au gusa 'Generate Diet Recommendation'.
@@ -31,4 +31,4 @@ problems:
 - title: '''… of the selected feeds are no longer available'''
   text: Chakula kiliondolewa kwenye maktaba ya vyakula tangu ulipokitumia mara ya mwisho. Kiondoe kwenye uteuzi na uchague vyakula tena.
 - title: Hakuna 'Diet Evaluation' kwa ndama wangu
-  text: Ndama hupata mpango wa kunywesha maziwa badala ya lishe ya vyakula (mada 7).
+  text: Ndama hupata mpango wa kunywesha maziwa badala ya lishe ya vyakula (mada 8).

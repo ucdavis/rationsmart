@@ -7,7 +7,7 @@ chapters:
 - Simpan laporan
 - Dapatkan, lihat, bagikan PDF
 - Laporan Pakan
-- PDF Sedang Diproses
+- PDF belum siap
 - Banyak laporan
 - Pakai ulang kasus tersimpan
 - Laporan yang tidak disimpan
@@ -15,8 +15,8 @@ steps:
 - text: Di laporan ketuk 'Simpan Laporan'. Aplikasi menampilkan 'Report saved successfully' (laporan berhasil disimpan). Menyimpan laporan yang sama lagi tidak membuat salinan kedua.
 - text: Ketuk 'Dapatkan PDF' untuk membuat PDF. Jika sudah siap, 'Lihat PDF' membukanya dan 'Bagikan Laporan' mengirimnya lewat pilihan berbagi di ponsel Anda (atau menyalin tautan PDF).
 - text: Buka menu dan ketuk 'Laporan Pakan' untuk melihat laporan yang tersimpan, yang terbaru di atas. 'Lihat Laporan' membuka PDF; ketuk bilah di bawah laporan untuk melihat ID Laporan, Jenis Laporan, dan Tanggal.
-- text: Laporan baru mungkin menampilkan 'PDF Sedang Diproses' selama satu menit saat PDF-nya dibuat. Buka 'Laporan Pakan' lagi sebentar kemudian.
-- text: Jika ada lebih dari 20 laporan tersimpan, pakai tombol halaman berikutnya dan sebelumnya di bagian bawah.
+- text: Jika kartu laporan di 'Laporan Pakan' menampilkan 'Dapatkan PDF', PDF-nya belum dibuat. Ketuk untuk membuatnya sekarang; setelah siap, kartu menampilkan 'Lihat Laporan'.
+- text: Setiap halaman menampilkan 5 laporan. Jika ada lebih dari 5 laporan tersimpan, pakai tombol panah di bagian bawah untuk melihat yang lebih lama.
 - text: Untuk memakai ulang kasus yang tersimpan, buka Info Sapi dan ketuk ikon riwayat di samping 'Detail Simulasi'. Hanya laporan yang tersimpan yang tercantum di sana.
 - text: Laporan yang tidak Anda simpan tetap ada di ponsel ini selama 24 jam, lalu hilang. Simpan laporan yang Anda perlukan.
 problems:

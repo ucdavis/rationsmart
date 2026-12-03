@@ -2,7 +2,7 @@
 status: ai_draft
 from: 2026-11-19.1
 hashes:
-  faq:calf-milk/answer: 4720346d44
+  faq:calf-milk/answer: 255e8237c6
   faq:calf-milk/question: c078e835fc
   faq:change-language/answer: 85ad0acd3a
   faq:change-language/question: 0eec42b60a
@@ -24,8 +24,8 @@ hashes:
   faq:no-diet-found/question: 1d24eb6fed
   faq:own-values/answer: d335af86e9
   faq:own-values/question: ab51d70606
-  faq:pdf-pending/answer: 1496afb2be
-  faq:pdf-pending/question: a613497e8b
+  faq:pdf-pending/answer: f91ba07fa6
+  faq:pdf-pending/question: d8bfd08571
   faq:saved-reports/answer: 184270f310
   faq:saved-reports/question: 993e879683
   guide:ai_note: ebd9659671
@@ -102,9 +102,9 @@ hashes:
   topic:calf-plan/chapters/0: fecb1cead3
   topic:calf-plan/chapters/1: defbc21919
   topic:calf-plan/chapters/2: d5314191f1
-  topic:calf-plan/chapters/3: dfd45cb8c2
+  topic:calf-plan/chapters/3: 87fd36b9b2
   topic:calf-plan/chapters/4: 9ea26de556
-  topic:calf-plan/chapters/5: 6a5dd45bcf
+  topic:calf-plan/chapters/5: c846282ef0
   topic:calf-plan/chapters/6: 7ae219f73a
   topic:calf-plan/problems/0/text: e687a32f62
   topic:calf-plan/problems/0/title: '2321894449'
@@ -115,20 +115,20 @@ hashes:
   topic:calf-plan/screen_label: b25b7b1915
   topic:calf-plan/steps/0: efba136b45
   topic:calf-plan/steps/1: 4a94416dd2
-  topic:calf-plan/steps/2: b4431126e1
-  topic:calf-plan/steps/3: 03f01562d6
-  topic:calf-plan/steps/4: f2eac74cb9
-  topic:calf-plan/steps/5: 6b4c30cffb
+  topic:calf-plan/steps/2: 1f9bab3926
+  topic:calf-plan/steps/3: 2bacdab4f9
+  topic:calf-plan/steps/4: 86f060ddfc
+  topic:calf-plan/steps/5: f1a67e386e
   topic:calf-plan/summary: 17c59faeb7
   topic:calf-plan/title: 4ba4fd88e6
   topic:check-diet/chapters/0: fecb1cead3
   topic:check-diet/chapters/1: 3982044d06
-  topic:check-diet/chapters/2: 50a73a34e7
-  topic:check-diet/chapters/3: 41285765f1
-  topic:check-diet/chapters/4: 2d26e92d60
-  topic:check-diet/chapters/5: ad40fd7304
-  topic:check-diet/chapters/6: c9dfe53511
-  topic:check-diet/chapters/7: aa92dcfc95
+  topic:check-diet/chapters/2: aa92dcfc95
+  topic:check-diet/chapters/3: 50a73a34e7
+  topic:check-diet/chapters/4: c9dfe53511
+  topic:check-diet/chapters/5: 41285765f1
+  topic:check-diet/chapters/6: 2d26e92d60
+  topic:check-diet/chapters/7: ad40fd7304
   topic:check-diet/chapters/8: eaf3735bc1
   topic:check-diet/problems/0/text: df15ad3275
   topic:check-diet/problems/0/title: cf704f0da6
@@ -138,17 +138,17 @@ hashes:
   topic:check-diet/problems/2/title: 09ac22a6c3
   topic:check-diet/problems/3/text: b96b7bb086
   topic:check-diet/problems/3/title: 9f05827742
-  topic:check-diet/problems/4/text: 81388775cc
+  topic:check-diet/problems/4/text: 32d5ba4c57
   topic:check-diet/problems/4/title: 73933a9cad
   topic:check-diet/screen_label: 46b1de3d5b
   topic:check-diet/steps/0: 21160a1e8d
-  topic:check-diet/steps/1: 58b553e706
-  topic:check-diet/steps/2: 5f2a976cbd
-  topic:check-diet/steps/3: 4f6d8bb926
-  topic:check-diet/steps/4: c66893ae62
-  topic:check-diet/steps/5: cf491cb823
-  topic:check-diet/steps/6: 541a5cf041
-  topic:check-diet/steps/7: 69d8720eb7
+  topic:check-diet/steps/1: 541a5cf041
+  topic:check-diet/steps/2: 58b553e706
+  topic:check-diet/steps/3: cf491cb823
+  topic:check-diet/steps/4: 5f2a976cbd
+  topic:check-diet/steps/5: 4f6d8bb926
+  topic:check-diet/steps/6: c66893ae62
+  topic:check-diet/steps/7: 8c956ee060
   topic:check-diet/summary: 56ab21bfe8
   topic:check-diet/title: cb46485b48
   topic:describe-animal/chapters/0: fecb1cead3
@@ -171,8 +171,8 @@ hashes:
   topic:describe-animal/screen_label: b487af32f4
   topic:describe-animal/steps/0: d59441697f
   topic:describe-animal/steps/1: 057014b8fa
-  topic:describe-animal/steps/2: c6bafb5d47
-  topic:describe-animal/steps/3: 4802efdb5e
+  topic:describe-animal/steps/2: c5c242470f
+  topic:describe-animal/steps/3: 6f4e08d99b
   topic:describe-animal/steps/4: 750385ec58
   topic:describe-animal/steps/5: a2e157f647
   topic:describe-animal/steps/6: fa7a70c0bb
@@ -182,11 +182,11 @@ hashes:
   topic:get-diet/chapters/0: fecb1cead3
   topic:get-diet/chapters/1: c076a8bbaf
   topic:get-diet/chapters/2: 387f34d9d3
-  topic:get-diet/chapters/3: fff5c88a01
+  topic:get-diet/chapters/3: aa92dcfc95
   topic:get-diet/chapters/4: 1917c60635
-  topic:get-diet/chapters/5: aa92dcfc95
+  topic:get-diet/chapters/5: fff5c88a01
   topic:get-diet/chapters/6: a91efd85ad
-  topic:get-diet/chapters/7: e716ffe06a
+  topic:get-diet/chapters/7: 41437278ca
   topic:get-diet/chapters/8: fd3a70d2b6
   topic:get-diet/problems/0/text: 62e578a5bc
   topic:get-diet/problems/0/title: fa96352113
@@ -201,12 +201,12 @@ hashes:
   topic:get-diet/screen_label: cf891bb88c
   topic:get-diet/steps/0: 0f7f5bbcf9
   topic:get-diet/steps/1: d6f869e673
-  topic:get-diet/steps/2: 293406dffb
+  topic:get-diet/steps/2: 7eb158d96b
   topic:get-diet/steps/3: 28fabbb2eb
-  topic:get-diet/steps/4: 7eb158d96b
-  topic:get-diet/steps/5: d52bc59278
+  topic:get-diet/steps/4: 293406dffb
+  topic:get-diet/steps/5: 74f2fb7a18
   topic:get-diet/steps/6: ce3ef33a78
-  topic:get-diet/steps/7: 0ca4d64cf6
+  topic:get-diet/steps/7: 43cb426bf4
   topic:get-diet/summary: 8d326399f3
   topic:get-diet/title: cdda197e60
   topic:install-login/chapters/0: fecb1cead3
@@ -220,7 +220,7 @@ hashes:
   topic:install-login/problems/0/title: b76b2f9613
   topic:install-login/problems/1/text: 52ca660aa7
   topic:install-login/problems/1/title: ce575191fe
-  topic:install-login/problems/2/text: f47ba92ebd
+  topic:install-login/problems/2/text: 83ec944c40
   topic:install-login/problems/2/title: ce69e38c0f
   topic:install-login/problems/3/text: 6091f7d2e5
   topic:install-login/problems/3/title: 00f482ffa4
@@ -282,7 +282,7 @@ hashes:
   topic:limits/problems/5/title: 59567cf916
   topic:limits/screen_label: d08f5140d2
   topic:limits/steps/0: 6011034a28
-  topic:limits/steps/1: 32b09bc5b6
+  topic:limits/steps/1: d303987568
   topic:limits/steps/2: 916ed0560e
   topic:limits/steps/3: 34cfbe1778
   topic:limits/steps/4: 2e1530ae15
@@ -309,7 +309,7 @@ hashes:
   topic:own-feeds/steps/1: 81665f2387
   topic:own-feeds/steps/2: fe8aed6ddb
   topic:own-feeds/steps/3: 47b1af694a
-  topic:own-feeds/steps/4: 12741ba243
+  topic:own-feeds/steps/4: 50e3beeb3c
   topic:own-feeds/steps/5: 7bc6bc4394
   topic:own-feeds/summary: 82e6f94ae9
   topic:own-feeds/title: 0ebc916622
@@ -342,7 +342,7 @@ hashes:
   topic:pick-feeds/steps/4: c6f33bc050
   topic:pick-feeds/steps/5: 662856ba2c
   topic:pick-feeds/steps/6: 1a31771d6c
-  topic:pick-feeds/steps/7: 4c4a650006
+  topic:pick-feeds/steps/7: 69192a7e91
   topic:pick-feeds/summary: 592fa5d995
   topic:pick-feeds/title: ed8f2d480c
   topic:pin-account/chapters/0: fecb1cead3
@@ -397,7 +397,7 @@ hashes:
   topic:reports/chapters/1: 6415012c40
   topic:reports/chapters/2: 65c0b90f81
   topic:reports/chapters/3: 6ca7989266
-  topic:reports/chapters/4: c2107f2941
+  topic:reports/chapters/4: b6b02cfc44
   topic:reports/chapters/5: 056a929b48
   topic:reports/chapters/6: 9c8fda71c9
   topic:reports/chapters/7: 4224c4b9ca
@@ -413,8 +413,8 @@ hashes:
   topic:reports/steps/0: a3debc7580
   topic:reports/steps/1: 6d3962cef7
   topic:reports/steps/2: 875c684a1b
-  topic:reports/steps/3: 87bec3e335
-  topic:reports/steps/4: 8bfb81c361
+  topic:reports/steps/3: e549f5b99f
+  topic:reports/steps/4: e27d364aea
   topic:reports/steps/5: 18971f9eb3
   topic:reports/steps/6: 00ef5cc58b
   topic:reports/summary: 615d01c76a
@@ -441,7 +441,7 @@ hashes:
   topic:troubleshooting/steps/2: 0defe18437
   topic:troubleshooting/steps/3: fb9a8ab6e3
   topic:troubleshooting/steps/4: 573e44772f
-  topic:troubleshooting/steps/5: 8c1ffd9d7a
+  topic:troubleshooting/steps/5: ba7e6f7d40
   topic:troubleshooting/steps/6: 37b8d4ce6c
   topic:troubleshooting/summary: b05996f390
   topic:troubleshooting/title: e180dd8d21

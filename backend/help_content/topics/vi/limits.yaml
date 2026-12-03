@@ -12,7 +12,7 @@ chapters:
 - Lưu cùng báo cáo
 steps:
 - text: 'Giới hạn thức ăn: trên một thẻ thức ăn, sau khi chọn thức ăn, bật ''Đặt giới hạn phối trộn''. Nhập mức Tối thiểu và/hoặc Tối đa theo kg mỗi ngày ở dạng cho ăn. Để trống một ô nếu không muốn giới hạn.'
-- text: 'Ví dụ: Khô dầu đậu tương với mức Tối đa 2 kg cho ra khẩu phần có 1.88 kg khô dầu đậu tương. Khẩu phần có thể đắt hơn so với khi không đặt giới hạn, vì ứng dụng phải dùng các thức ăn khác.'
+- text: 'Ví dụ: Khô dầu đậu tương với mức Tối đa 2 kg cho ra khẩu phần có 2.00 kg khô dầu đậu tương. Khẩu phần có thể đắt hơn so với khi không đặt giới hạn, vì ứng dụng phải dùng các thức ăn khác.'
 - text: 'Giới hạn khẩu phần: nhấn ''Giới hạn khẩu phần tùy chỉnh''. Mỗi giới hạn hiển thị khoảng cho phép và giá trị mặc định cho Trạng thái sinh lý, ví dụ ''Xơ (NDF) tối đa'' hoặc ''Tinh bột tối đa''. Chỉ thay đổi những gì cần và nhấn ''Áp dụng giới hạn''.'
 - text: Tạo khẩu phần. Thẻ 'Giới hạn bạn đã đặt' trong báo cáo liệt kê mọi giới hạn bạn đã đặt và lượng mỗi thức ăn bị giới hạn mà khẩu phần đã dùng. File PDF đã lưu cũng có phần này.
 - text: 'Giới hạn chất béo, xơ và tinh bột là giới hạn mềm: ứng dụng cố gắng đạt các giới hạn này, và báo cáo sẽ hiện ''Ghi chú giới hạn khẩu phần'' khi khẩu phần vượt một giới hạn quá 2.5 % của giới hạn đó.'
