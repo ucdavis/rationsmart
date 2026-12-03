@@ -687,8 +687,12 @@ async def generate_pdf_report(
     if not ok:
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="PDF generation failed")
 
-    refreshed = await report_repo.get_by_report_id(body.report_id, str(current_user.id))
-    return SaveReportResponse(success=True, message="PDF generated", bucket_url=refreshed.bucket_url)
+    # The generator stores bucket_url with a raw UPDATE + commit. Sessions are made with
+    # expire_on_commit=False, so selecting the row again returned this same in-memory object with
+    # bucket_url still None: the first 'Get PDF' made the PDF but answered null ("The PDF isn't ready
+    # yet"). Reload the row's columns from the database instead.
+    await db.refresh(report)
+    return SaveReportResponse(success=True, message="PDF generated", bucket_url=report.bucket_url)
 
 
 @router.get("/reports", summary="List saved reports for the authenticated user")
