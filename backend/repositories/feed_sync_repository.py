@@ -126,10 +126,13 @@ class FeedSyncRepository:
     async def touch_last_run(
         self, config: FeedSyncConfig, success: bool
     ) -> FeedSyncConfig:
-        """Record that a run happened now; also bump last_success_at on success."""
-        config.last_run_at = func.now()
+        """Record that a run happened now; also bump last_success_at on success.
+
+        Wall clock, not now(): this runs at the end of the run's long import
+        transaction (see finalize_log)."""
+        config.last_run_at = func.clock_timestamp()
         if success:
-            config.last_success_at = func.now()
+            config.last_success_at = func.clock_timestamp()
         await self.db.flush()
         return config
 
@@ -151,9 +154,14 @@ class FeedSyncRepository:
     async def finalize_log(
         self, log: FeedSyncLog, status: str, **fields
     ) -> FeedSyncLog:
-        """Close a run: set final status, finished_at, and any count/detail fields."""
+        """Close a run: set final status, finished_at, and any count/detail fields.
+
+        finished_at uses clock_timestamp() (the time this statement runs), not
+        now(): Postgres now() is the start of the current transaction, and the
+        whole import runs in one transaction, so now() would record the moment
+        the import began and every run would show a duration of about 0 s."""
         log.status = status
-        log.finished_at = func.now()
+        log.finished_at = func.clock_timestamp()
         for field, value in fields.items():
             setattr(log, field, value)
         await self.db.flush()
