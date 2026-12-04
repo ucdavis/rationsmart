@@ -1,37 +1,37 @@
 title: "Manage shared feeds"
 summary: "Add, change or delete a feed in the shared library, and see the feed types and categories."
-updated: "2026-11-22"
+updated: "2026-12-04"
 video:
-  youtube_id: "8b5W0ek3Osg"
-  seconds: 86
-  poster: admin-feeds-video-9x16.webp
+  youtube_id: "MlNcN1SDyKs"
+  seconds: 149
+  poster: admin-feeds-video-9x16-v3.webp
   chapters:
     - {start: 0, label: "Shared feeds"}
     - {start: 11, label: "Find a feed"}
-    - {start: 21, label: "Add a feed"}
-    - {start: 34, label: "Nutrient values"}
-    - {start: 47, label: "Change a feed"}
-    - {start: 58, label: "Delete a feed"}
-    - {start: 69, label: "Types and categories"}
+    - {start: 32, label: "Add a feed"}
+    - {start: 54, label: "Nutrient values"}
+    - {start: 74, label: "Change a feed"}
+    - {start: 97, label: "Delete a feed"}
+    - {start: 115, label: "Types and categories"}
 steps:
   - text: "Open 'Feed Management' and tap 'Feed'. Search by name to find a feed. Each row shows its category, type and country."
     image: admin-feeds-01.webp
     video_start: 11
   - text: "Tap 'Add feed'. Choose the country first, then the feed type and the category, and type the feed name. Names must be unique within a country."
     image: admin-feeds-02.webp
-    video_start: 21
+    video_start: 32
   - text: "Type the feed's nutrient values, such as dry matter, crude protein and NDF, then tap 'Submit'. Users of that country can pick the feed straight away."
     image: admin-feeds-03.webp
-    video_start: 34
+    video_start: 54
   - text: "To change a feed, find it and tap its edit button. Fix the value, for example the crude protein, and tap 'Submit'."
     image: admin-feeds-04.webp
-    video_start: 47
+    video_start: 74
   - text: "To remove a feed, tap its delete button and confirm with 'Yes'. Users can no longer pick it."
     image: admin-feeds-05.webp
-    video_start: 58
+    video_start: 97
   - text: "'Feed Type' and 'Feed Category' list the groups that feeds belong to. You can add or delete a group, but you can't rename it."
     image: admin-feeds-06.webp
-    video_start: 69
+    video_start: 115
 problems:
   - title: "'Country is required'"
     text: "Every shared feed belongs to one country. Choose the country before you submit."

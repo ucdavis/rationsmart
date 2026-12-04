@@ -1,37 +1,37 @@
 title: "Sync feeds from CLIMDES"
 summary: "Set the weekly sync, run it now, change the connection and read the run history."
-updated: "2026-11-29"
+updated: "2026-12-04"
 video:
-  youtube_id: "MHBCbJwhRWE"
-  seconds: 77
-  poster: admin-sync-video-9x16.webp
+  youtube_id: "WlwYbpTkuIM"
+  seconds: 148
+  poster: admin-sync-video-9x16-v3.webp
   chapters:
     - {start: 0, label: "What the sync does"}
-    - {start: 10, label: "Weekly sync"}
-    - {start: 22, label: "Sync now"}
-    - {start: 32, label: "Connection settings"}
-    - {start: 43, label: "Run history"}
-    - {start: 54, label: "Skipped rows"}
-    - {start: 66, label: "How feeds are matched"}
+    - {start: 12, label: "Weekly sync"}
+    - {start: 37, label: "Sync now"}
+    - {start: 55, label: "Connection settings"}
+    - {start: 84, label: "Run history"}
+    - {start: 118, label: "Skipped rows"}
+    - {start: 138, label: "How feeds are matched"}
 steps:
   - text: "Open 'Feed Library Sync'. Under 'Automatic sync', switch the scheduler on and pick the day of the week. The sync runs at midnight UTC on that day."
     image: admin-sync-01.webp
-    video_start: 10
+    video_start: 12
   - text: "'Sync now' starts a run straight away. It takes a few minutes. Only one sync or upload can run at a time."
     image: admin-sync-02.webp
-    video_start: 22
+    video_start: 37
   - text: "'Connection settings' holds the CLIMDES address and token. The token is never shown in full. Tap 'Edit' to change them, then 'Save changes'."
     image: admin-sync-03.webp
-    video_start: 32
+    video_start: 55
   - text: "'Run History' lists every sync and file upload: when it ran, its status, and how many rows were new, updated or skipped. 'Updated' counts only feeds whose values changed. After every sync or upload, each admin also gets an email with the result and the files."
     image: admin-sync-04.webp
-    video_start: 43
+    video_start: 84
   - text: "Tap a run to see each skipped row and why. You can search the rows or download them as a CSV file."
     image: admin-sync-05.webp
-    video_start: 54
+    video_start: 118
   - text: "A feed is matched by its feed code. A new code with a name already used in that country is skipped, and a sync never renames a feed."
     image: admin-sync-06.webp
-    video_start: 66
+    video_start: 138
 problems:
   - title: "I can't switch the scheduler on"
     text: "Save the CLIMDES address in 'Connection settings' first."
