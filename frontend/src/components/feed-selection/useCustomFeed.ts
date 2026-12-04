@@ -17,6 +17,7 @@ import {
 import type { User } from "@/lib/store";
 import { anyNutrientInvalid, NUTRIENT_RANGE_MESSAGE } from "@/lib/validators";
 import { useEscapeKey } from "@/lib/use-escape";
+import { userFeedNamePrefix } from "@/lib/feed-name";
 import { EMPTY_CUSTOM, type CustomFeedSheetProps } from "./CustomFeedSheet";
 
 type Snackbar = (message: string, type?: "success" | "error" | "info") => void;
@@ -102,8 +103,10 @@ export function useCustomFeed(user: User | null, t: (s: string) => string, showS
       // default to 0.0 (toDoubleOrZero) for any nutrient the chosen layout
       // does not surface. We mirror that — empty inputs become 0.
       const toNum = (v: string) => (v ? Number(v) : 0);
+      // N22: save under the prefix the sheet shows before the name box.
+      const feedName = `${userFeedNamePrefix(user.name)}${customFeedForm.feed_name.trim()}`;
       const feedDetails = {
-        feed_name: customFeedForm.feed_name.trim(),
+        feed_name: feedName,
         feed_type: customFeedForm.feed_type,
         feed_category: customFeedForm.feed_category,
         // v1 backend requires fd_type/fd_category (or the *_id variants) on
@@ -135,11 +138,7 @@ export function useCustomFeed(user: User | null, t: (s: string) => string, showS
       let isUpdate = false;
       let existingFeedId = "";
       try {
-        const checkRes = await checkInsertOrUpdate(
-          user.country_id,
-          customFeedForm.feed_name.trim(),
-          user.id
-        );
+        const checkRes = await checkInsertOrUpdate(user.country_id, feedName, user.id);
         // v1 check endpoint returns { action: "insert"|"update", feed_id }.
         // It's UUID-based, so a name string (what we pass here) always yields
         // "insert" — the sheet is an add-flow, so that's the intended path.

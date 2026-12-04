@@ -198,8 +198,8 @@ export default function FeedEditDialog({
                     {item.category_name || "—"}
                   </div>
 
-                  {/* Feed Name — prefix + editable suffix (or fully disabled when
-                    isInsert=false and the original name already contains "-"). */}
+                  {/* Feed Name — user prefix + editable name on a copy; the user's own
+                    feed shows its stored name whole, disabled (N22). */}
                   <p
                     className="text-xs font-bold uppercase mb-1"
                     style={{ color: COLORS.darkSilver }}

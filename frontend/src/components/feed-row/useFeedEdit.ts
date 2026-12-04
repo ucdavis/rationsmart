@@ -10,6 +10,7 @@ import type { FeedItem } from "@/lib/api";
 import type { User } from "@/lib/store";
 import { anyNutrientInvalid, NUTRIENT_RANGE_MESSAGE } from "@/lib/validators";
 import { useEscapeKey } from "@/lib/use-escape";
+import { userFeedNamePrefix } from "@/lib/feed-name";
 import { type NutrientKey } from "@/lib/nutrients";
 import type { FeedSubCategoryItem } from "./useFeedCascade";
 
@@ -45,8 +46,8 @@ export function useFeedEdit({
   // Edit feed bottom sheet — matches Android DialogFeedDetails with isAdd=false.
   // On open, calls /check-insert-or-update with countryId + feed_uuid:
   //   isInsert=true  → "Add Custom Feed" title, name editable with user prefix
-  //   isInsert=false → "Edit Nutritional Information" title, name disabled,
-  //                    prefix is the part before "-" in feedName (if present)
+  //   isInsert=false → "Edit Nutritional Information" title, name disabled
+  //                    and saved exactly as stored (N22)
   // Nutrient layout (Additive/Mineral/General) is chosen by category.
   const [showEditModal, setShowEditModal] = useState(false);
   const [isSavingEdit, setIsSavingEdit] = useState(false);
@@ -133,25 +134,17 @@ export function useFeedEdit({
         fd_ca: fmtNum(details.fd_ca),
         fd_p: fmtNum(details.fd_p),
       });
-      // Name prefix logic from Android DialogFeedDetails:
-      // isInsert=false + name contains "-" → prefix = "firstPart-", value = secondPart
-      // else → prefix = user name prefix (first word of full name)
       const fullName =
         (details.fd_name as string) ??
         (details.feed_name as string) ??
         item.sub_category_name ??
         "";
-      const userPrefix = user.name ? `${user.name.split(" ")[0]}-` : "";
-      if (!isInsert && fullName.includes("-")) {
-        const idx = fullName.indexOf("-");
-        const firstPart = fullName.substring(0, idx + 1);
-        const secondPart = fullName.substring(idx + 1);
-        setEditNamePrefix(firstPart);
-        setEditFeedName(secondPart);
-      } else {
-        setEditNamePrefix(userPrefix);
-        setEditFeedName(fullName);
-      }
+      // A copy of a library feed is saved under the user's prefix. The user's
+      // own feed keeps its stored name whole: Android split it at the first
+      // "-" (or added the prefix when there was none), so the first edit
+      // renamed "Protein cake" to "Demo-Protein cake" (N22).
+      setEditNamePrefix(isInsert ? userFeedNamePrefix(user.name) : "");
+      setEditFeedName(fullName);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : t("Could not load feed details");
       showSnackbar(msg, "error");
@@ -171,8 +164,9 @@ export function useFeedEdit({
     try {
       // Mirror Android FeedDetailsViewModel: empty → 0.0 (toDoubleOrZero).
       const toNum = (v: string) => (v ? Number(v) : 0);
+      const feedName = editIsInsert ? `${editNamePrefix}${editFeedName.trim()}` : editFeedName;
       const feed_details: Record<string, unknown> = {
-        feed_name: `${editNamePrefix}${editFeedName.trim()}`,
+        feed_name: feedName,
         feed_type: item.feed_type_name ?? "",
         feed_category: item.category_name ?? "",
         // v1 backend requires fd_type/fd_category (or *_id) on custom-feed
@@ -206,7 +200,7 @@ export function useFeedEdit({
         // The reply is flat: { success, feed_id, fd_name } (N2). Reading the
         // old `feed_details` envelope left the card on the shared feed, so
         // the run used the unedited values.
-        const newName = res.data?.fd_name || `${editNamePrefix}${editFeedName.trim()}`;
+        const newName = res.data?.fd_name || feedName;
         const newId = res.data?.feed_id;
         if (!newId) {
           // Saved, but the response didn't say which feed_id it got. Don't
@@ -248,15 +242,6 @@ export function useFeedEdit({
           feed_insert: false,
           feed_details,
         });
-        // Reflect any feed-name edit in the dropdown label without
-        // waiting for a cascade refetch.
-        const updatedName = `${editNamePrefix}${editFeedName.trim()}`;
-        if (updatedName && updatedName !== item.sub_category_name) {
-          setSubCategories((prev) =>
-            prev.map((s) => (s.feed_uuid === item.feed_uuid ? { ...s, feed_name: updatedName } : s))
-          );
-          onUpdate(item.id, { sub_category_name: updatedName });
-        }
         showSnackbar(t("Nutritional values updated"), "success");
       }
       setShowEditModal(false);

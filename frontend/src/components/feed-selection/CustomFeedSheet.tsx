@@ -10,6 +10,7 @@ import CustomSelect from "@/components/CustomSelect";
 import Spinner from "@/components/ui/Spinner";
 import { COLORS } from "@/lib/colors";
 import { COLUMN_LEFT, COLUMN_WIDTH } from "@/lib/column";
+import { userFeedNamePrefix } from "@/lib/feed-name";
 import { nutrientFieldsFor } from "@/lib/nutrients";
 
 export const EMPTY_CUSTOM = {
@@ -277,7 +278,7 @@ export default function CustomFeedSheet({
               }}
             >
               <span className="pl-4 pr-1 text-sm" style={{ color: COLORS.darkSilver }}>
-                {user?.name ? `${user.name.split(" ")[0]}-` : ""}
+                {userFeedNamePrefix(user?.name)}
               </span>
               <input
                 aria-label={t("Feed Name")}
