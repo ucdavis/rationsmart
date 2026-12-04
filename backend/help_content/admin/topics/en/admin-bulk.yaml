@@ -1,37 +1,37 @@
 title: "Upload, download and delete feeds in bulk"
 summary: "Add or update many feeds with an Excel file, download the library, or delete it."
-updated: "2026-11-22"
+updated: "2026-12-04"
 video:
-  youtube_id: "JUU9pN2KhFc"
-  seconds: 77
-  poster: admin-bulk-video-9x16.webp
+  youtube_id: "EI3sRjkHREg"
+  seconds: 124
+  poster: admin-bulk-video-9x16-v3.webp
   chapters:
     - {start: 0, label: "Many feeds at once"}
-    - {start: 10, label: "Get the template"}
-    - {start: 21, label: "Fill the file"}
-    - {start: 32, label: "Upload the file"}
-    - {start: 42, label: "Skipped rows"}
-    - {start: 53, label: "Download the library"}
-    - {start: 64, label: "Delete the library"}
+    - {start: 12, label: "Get the template"}
+    - {start: 26, label: "Fill the file"}
+    - {start: 44, label: "Upload the file"}
+    - {start: 59, label: "Skipped rows"}
+    - {start: 79, label: "Download the library"}
+    - {start: 91, label: "Delete the library"}
 steps:
   - text: "Open 'Bulk Upload / Download / Delete'. Tap 'Download Template' to get an empty Excel file with the right columns."
     image: admin-bulk-01.webp
-    video_start: 10
+    video_start: 12
   - text: "Fill one row per feed. A row whose feed code is already known updates that feed. A row with no feed code adds a new feed."
     image: admin-bulk-02.webp
-    video_start: 21
+    video_start: 26
   - text: "Tap 'Upload feeds', pick your Excel file and confirm. The result shows how many rows were added, updated or skipped."
     image: admin-bulk-03.webp
-    video_start: 32
+    video_start: 44
   - text: "The reasons for skipped rows are in 'Feed Library Sync', under 'Run History' (topic 4). Only one upload or sync can run at a time."
     image: admin-bulk-04.webp
-    video_start: 42
+    video_start: 59
   - text: "Under 'Download', 'Feeds' gives the whole shared library as Excel. 'Custom Feeds' gives the feeds that users made for themselves."
     image: admin-bulk-05.webp
-    video_start: 53
+    video_start: 79
   - text: "'Delete feed library' removes every shared feed and its local names. It shows the counts first and asks you to type DELETE ALL FEEDS. A backup is taken before anything is deleted."
     image: admin-bulk-06.webp
-    video_start: 64
+    video_start: 91
 problems:
   - title: "My file is refused"
     text: "Only Excel files (.xlsx) are accepted, even if the file picker offers .csv. Keep the template's headers in row 1 of the first sheet."

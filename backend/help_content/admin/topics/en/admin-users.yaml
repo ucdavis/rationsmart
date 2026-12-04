@@ -1,33 +1,34 @@
 title: "Manage users"
 summary: "Find a user, turn their account off or on, and give or take admin rights."
-updated: "2026-11-22"
+updated: "2026-12-04"
 video:
-  youtube_id: "Ci14DHqLEiY"
-  seconds: 69
-  poster: admin-users-video-9x16.webp
+  youtube_id: "cT2GwIKCfUg"
+  seconds: 150
+  poster: admin-users-video-9x16-v3.webp
   chapters:
     - {start: 0, label: "What this video shows"}
-    - {start: 10, label: "Find a user"}
-    - {start: 22, label: "Open a user"}
-    - {start: 32, label: "Turn an account off"}
-    - {start: 46, label: "Turn it on again"}
-    - {start: 56, label: "Make an admin"}
+    - {start: 11, label: "Find a user"}
+    - {start: 42, label: "Open a user"}
+    - {start: 57, label: "Turn an account off"}
+    - {start: 77, label: "Turn it on again"}
+    - {start: 99, label: "Make an admin"}
+    - {start: 129, label: "Your own account"}
 steps:
   - text: "Open 'User Management'. Pick a country, then search by name or email. Use 'All', 'Active' or 'Inactive' to filter the list."
     image: admin-users-01.webp
-    video_start: 10
+    video_start: 11
   - text: "Tap a user to see their email address, country, account status and admin access."
     image: admin-users-02.webp
-    video_start: 22
+    video_start: 42
   - text: "To stop someone logging in, switch off 'Account Activation', tap 'Save' and confirm. They are logged out at once."
     image: admin-users-03.webp
-    video_start: 32
+    video_start: 57
   - text: "To let them back in, open the user again, switch 'Account Activation' on and tap 'Save'."
     image: admin-users-04.webp
-    video_start: 46
+    video_start: 77
   - text: "To make someone an admin, switch on 'Administrator Access' and confirm with 'Make Admin'. Switch it off again to take the role away."
     image: admin-users-05.webp
-    video_start: 56
+    video_start: 99
 problems:
   - title: "'You can't deactivate your own account'"
     text: "This stops an admin from locking themselves out. Ask another admin if your account must be turned off."

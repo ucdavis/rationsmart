@@ -1,37 +1,37 @@
 title: "Local feed names"
 summary: "Give feeds their names in local languages, one at a time or with a workbook, and check coverage."
-updated: "2026-11-22"
+updated: "2026-12-04"
 video:
-  youtube_id: "3iVsD8b_67w"
-  seconds: 80
-  poster: admin-local-names-video-9x16.webp
+  youtube_id: "XcSTJtwFd6c"
+  seconds: 129
+  poster: admin-local-names-video-9x16-v3.webp
   chapters:
     - {start: 0, label: "Feed names in local languages"}
-    - {start: 10, label: "Pick country and language"}
-    - {start: 23, label: "Name one feed"}
-    - {start: 34, label: "Change or delete a name"}
-    - {start: 45, label: "Workbook for many names"}
-    - {start: 59, label: "Workbook rules"}
-    - {start: 69, label: "Check coverage"}
+    - {start: 12, label: "Pick country and language"}
+    - {start: 39, label: "Name one feed"}
+    - {start: 60, label: "Change or delete a name"}
+    - {start: 75, label: "Workbook for many names"}
+    - {start: 100, label: "Workbook rules"}
+    - {start: 113, label: "Check coverage"}
 steps:
   - text: "Open 'Country / Language' and tap 'Local Feed Names'. Pick the country, then the language."
     image: admin-local-names-01.webp
-    video_start: 10
+    video_start: 12
   - text: "Tap a feed, type its name in that language and tap 'Save name'. A name that another feed in that country already uses is refused."
     image: admin-local-names-02.webp
-    video_start: 23
+    video_start: 39
   - text: "To change or remove a name, tap the feed again and use 'Update name' or 'Delete this name'."
     image: admin-local-names-03.webp
-    video_start: 34
+    video_start: 60
   - text: "For many names at once, use the workbook. 'Download' gives one Excel file for the country with feeds, feed types and categories. Fill the language columns and upload it."
     image: admin-local-names-04.webp
-    video_start: 45
+    video_start: 75
   - text: "Empty cells are skipped, so the workbook can't delete a name. Names of feed types and categories are translated only in the workbook."
     image: admin-local-names-05.webp
-    video_start: 59
+    video_start: 100
   - text: "'Check Coverage' shows how many feeds, feed types and categories have a name in the language."
     image: admin-local-names-06.webp
-    video_start: 69
+    video_start: 113
 problems:
   - title: "'Save name' is refused"
     text: "Another feed in that country already has this name in this language. Choose a different name."
