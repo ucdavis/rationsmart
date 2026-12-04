@@ -25,13 +25,13 @@ howto_topics_lead: Các chủ đề đi theo ứng dụng.
 howto_topics: Mỗi chủ đề là một việc, theo thứ tự bạn dùng ứng dụng. Số thứ tự giống với màn hình 'Trợ giúp và hỗ trợ' trong ứng dụng, nên bạn có thể chỉ cho nông dân đúng chủ đề đó trên điện thoại của họ.
 howto_scan_lead: Quét mã QR để xem video.
 howto_scan: Mở camera điện thoại và hướng vào mã. Video ngắn của chủ đề sẽ mở trên YouTube. Dưới mỗi mã có đường liên kết, nếu bạn muốn tự nhập.
-videos_english: Các video bằng tiếng Anh.
+videos_english: 'Video nói tiếng Anh và có phụ đề bằng ngôn ngữ của bạn: hãy bật phụ đề (captions) trên YouTube.'
 howto_time_lead: ▶ 0:21 nghĩa là “bước này nằm ở phút 0 giây 21 trong video”.
 howto_time: Dùng mốc này để chuyển ngay đến một bước khi tập huấn.
 howto_problems_lead: “Nếu gặp sự cố”
 howto_problems: ở cuối mỗi chủ đề liệt kê các thông báo thường gặp nhất và cách xử lý.
 tip_lead: 'Mẹo cho người tập huấn:'
-tip: hãy bắt đầu với chủ đề {number}, {title}, và video của chủ đề này. Video giới thiệu toàn bộ ứng dụng trong chưa đầy hai phút. Hình ảnh được chụp từ ứng dụng; màn hình của bạn có thể hơi khác.
+tip: hãy bắt đầu với chủ đề {number}, {title}, và video của chủ đề này. Video giới thiệu toàn bộ ứng dụng trong chưa đầy ba phút. Hình ảnh được chụp từ ứng dụng; màn hình của bạn có thể hơi khác.
 contents_title: Mục lục
 faqs_title: Câu hỏi thường gặp
 more_title: Nhận thêm trợ giúp ở đâu
