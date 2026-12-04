@@ -1,6 +1,6 @@
 # Written by scripts_2/help_translations.py from a translation workbook; edit through the workbook.
 status: ai_draft
-from: 2026-11-19.1
+from: 2026-12-04.2
 hashes:
   faq:calf-milk/answer: 255e8237c6
   faq:calf-milk/question: c078e835fc
@@ -94,11 +94,11 @@ hashes:
   guide:problems_title: a5fa707560
   guide:scan_to_watch: 35061531d7
   guide:screen_chip: 5157e423ee
-  guide:tip: e8d273da47
+  guide:tip: 6aa349cb3b
   guide:tip_lead: 06819d09f5
   guide:translated_from: dc37a637e8
   guide:video_length: ec95c26e69
-  guide:videos_english: 838f46eb09
+  guide:videos_english: 00fc4a3587
   topic:calf-plan/chapters/0: fecb1cead3
   topic:calf-plan/chapters/1: defbc21919
   topic:calf-plan/chapters/2: d5314191f1

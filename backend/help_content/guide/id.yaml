@@ -25,13 +25,13 @@ howto_topics_lead: Topik mengikuti urutan aplikasi.
 howto_topics: Setiap topik adalah satu tugas, sesuai urutan Anda memakai aplikasi. Nomornya sama dengan layar 'Bantuan & Dukungan' di aplikasi, jadi Anda bisa menunjukkan topik yang sama kepada peternak di ponsel mereka.
 howto_scan_lead: Pindai kode QR untuk menonton.
 howto_scan: Buka kamera ponsel dan arahkan ke kode. Video pendek topik itu terbuka di YouTube. Di bawah setiap kode ada tautannya, jika Anda lebih suka mengetiknya.
-videos_english: Video dalam bahasa Inggris.
+videos_english: 'Video berbahasa Inggris dan memiliki subtitel dalam bahasa Anda: aktifkan teks (captions) di YouTube.'
 howto_time_lead: ▶ 0:21 artinya “langkah ini ada di video pada menit 0 detik 21”.
 howto_time: Pakai ini untuk langsung ke satu langkah saat Anda melatih.
 howto_problems_lead: “Jika ada masalah”
 howto_problems: di akhir setiap topik berisi pesan yang paling sering muncul dan apa yang harus dilakukan.
 tip_lead: 'Tips untuk pelatih:'
-tip: mulailah dengan topik {number}, {title}, dan videonya. Video itu menunjukkan seluruh aplikasi dalam waktu kurang dari dua menit. Gambar diambil dari aplikasi; layar Anda mungkin sedikit berbeda.
+tip: mulailah dengan topik {number}, {title}, dan videonya. Video itu menunjukkan seluruh aplikasi dalam waktu kurang dari tiga menit. Gambar diambil dari aplikasi; layar Anda mungkin sedikit berbeda.
 contents_title: Daftar isi
 faqs_title: Pertanyaan yang sering diajukan
 more_title: Tempat mendapat bantuan lebih lanjut

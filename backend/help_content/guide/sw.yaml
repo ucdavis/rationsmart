@@ -25,13 +25,13 @@ howto_topics_lead: Mada zinafuata programu.
 howto_topics: Kila mada ni kazi moja, kwa mpangilio unaotumia programu. Namba ni zilezile za skrini ya 'Help & Support' kwenye programu, hivyo unaweza kuwaelekeza wakulima kwenye mada hiyohiyo kwenye simu zao.
 howto_scan_lead: Changanua msimbo wa QR ili kutazama.
 howto_scan: Fungua kamera ya simu na uielekeze kwenye msimbo. Video fupi ya mada itafunguka kwenye YouTube. Chini ya kila msimbo kuna kiungo, ukipenda kukiandika.
-videos_english: Video ziko kwa Kiingereza.
+videos_english: 'Video zinazungumza Kiingereza na zina manukuu kwa lugha yako: washa manukuu (captions) kwenye YouTube.'
 howto_time_lead: ▶ 0:21 inamaanisha “hatua hii iko kwenye video katika dakika 0 sekunde 21”.
 howto_time: Itumie kuruka moja kwa moja hadi hatua moja unapofundisha.
 howto_problems_lead: “Kama kuna tatizo”
 howto_problems: mwishoni mwa kila mada huorodhesha jumbe ambazo watu huziona mara nyingi na nini cha kufanya.
 tip_lead: 'Ushauri kwa wakufunzi:'
-tip: anza na mada {number}, {title}, pamoja na video yake. Inaonyesha programu nzima kwa chini ya dakika mbili. Picha zimetoka kwenye programu; skrini yako inaweza kuonekana tofauti kidogo.
+tip: anza na mada {number}, {title}, pamoja na video yake. Inaonyesha programu nzima kwa chini ya dakika tatu. Picha zimetoka kwenye programu; skrini yako inaweza kuonekana tofauti kidogo.
 contents_title: Yaliyomo
 faqs_title: Maswali yanayoulizwa mara kwa mara
 more_title: Mahali pa kupata msaada zaidi
