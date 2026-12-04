@@ -89,7 +89,6 @@ function SetNewPinInner() {
       className="relative flex flex-col min-h-screen"
       style={{ backgroundColor: COLORS.authenticWhite }}
     >
-      <HelpButton screen="set-new-pin" floating />
       {/* Toolbar */}
       <div
         className="flex items-center px-3 py-3 gap-3"
@@ -120,7 +119,9 @@ function SetNewPinInner() {
         >
           {t("Upgrade Your PIN")}
         </h1>
-        <div style={{ width: 40 }} />
+        {/* N23: the ❓ goes IN the top bar — floated above it, the bar
+          (zIndex 40) covered it and took every tap. */}
+        <HelpButton screen="set-new-pin" />
       </div>
 
       <div className="flex-1 flex flex-col">

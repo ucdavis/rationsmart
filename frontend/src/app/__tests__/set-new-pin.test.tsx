@@ -19,6 +19,7 @@ vi.mock("@/lib/api", async () => {
 
 import SetNewPinPage from "@/app/set-new-pin/page";
 import { useStore, type User } from "@/lib/store";
+import { expectHelpInTopBar } from "./help-in-bar";
 
 const seedUser = (over: Partial<User> = {}): User => ({
   id: "u-1",
@@ -65,6 +66,11 @@ function fillPin(boxes: NodeListOf<HTMLInputElement>, start: number, digits: str
 }
 
 describe("Set New PIN — reads the pending hand-off from /login", () => {
+  it("❓ sits in the top bar and opens its help (N23)", () => {
+    render(<SetNewPinPage />);
+    expectHelpInTopBar("set-new-pin", push);
+  });
+
   it("pre-fills email from the store hand-off", () => {
     render(<SetNewPinPage />);
     expect(screen.getByRole("textbox")).toHaveValue("legacy@dg.org");

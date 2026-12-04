@@ -158,7 +158,6 @@ export default function RegisterPage() {
       className="relative flex flex-col min-h-screen"
       style={{ backgroundColor: COLORS.authenticWhite }}
     >
-      <HelpButton screen="register" floating />
       {/* Toolbar — transparent so page bg extends up through it */}
       <div
         className="flex items-center px-3 py-3 gap-3"
@@ -195,7 +194,9 @@ export default function RegisterPage() {
         >
           {t("Create Account")}
         </h1>
-        <div style={{ width: 40 }} />
+        {/* N23: the ❓ goes IN the top bar — floated above it, the bar
+          (zIndex 40) covered it and took every tap. */}
+        <HelpButton screen="register" />
       </div>
 
       {/* Scrollable content */}

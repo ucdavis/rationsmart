@@ -90,7 +90,6 @@ function VerifyEmailInner() {
       className="relative flex flex-col min-h-screen"
       style={{ backgroundColor: COLORS.authenticWhite }}
     >
-      <HelpButton screen="verify-email" floating />
       {/* Toolbar */}
       <div
         className="flex items-center px-3 py-3 gap-3"
@@ -121,7 +120,9 @@ function VerifyEmailInner() {
         >
           {t("Verify Email")}
         </h1>
-        <div style={{ width: 40 }} />
+        {/* N23: the ❓ goes IN the top bar — floated above it, the bar
+          (zIndex 40) covered it and took every tap. */}
+        <HelpButton screen="verify-email" />
       </div>
 
       <div className="flex-1 flex flex-col px-3">

@@ -22,6 +22,7 @@ vi.mock("@/lib/api", async () => {
 
 import VerifyEmailPage from "@/app/verify-email/page";
 import { useStore } from "@/lib/store";
+import { expectHelpInTopBar } from "./help-in-bar";
 
 beforeEach(() => {
   replace.mockClear();
@@ -33,6 +34,11 @@ beforeEach(() => {
 });
 
 describe("Verify Email — layout", () => {
+  it("❓ sits in the top bar and opens its help (N23)", () => {
+    render(<VerifyEmailPage />);
+    expectHelpInTopBar("verify-email", push);
+  });
+
   it("pre-fills the email field from the ?email= query param", () => {
     searchParamsState.value = "email=aiyappa%40dg.org";
     render(<VerifyEmailPage />);

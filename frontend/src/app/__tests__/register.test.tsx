@@ -5,15 +5,16 @@ import userEvent from "@testing-library/user-event";
 // ─── Mocks ────────────────────────────────────────────────────────────
 // vi.mock() is hoisted above imports; helper refs must go through
 // vi.hoisted() so they exist when the factories run.
-const { replace, back, register, getCountries } = vi.hoisted(() => ({
+const { replace, back, push, register, getCountries } = vi.hoisted(() => ({
   replace: vi.fn(),
   back: vi.fn(),
+  push: vi.fn(),
   register: vi.fn(),
   getCountries: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace, back, push: vi.fn() }),
+  useRouter: () => ({ replace, back, push }),
 }));
 
 vi.mock("@/lib/api", async () => {
@@ -27,6 +28,7 @@ vi.mock("@/lib/api", async () => {
 
 import RegisterPage from "@/app/register/page";
 import { useStore } from "@/lib/store";
+import { expectHelpInTopBar } from "./help-in-bar";
 
 beforeEach(() => {
   replace.mockClear();
@@ -70,6 +72,11 @@ async function renderPage() {
 }
 
 describe("Register — layout", () => {
+  it("❓ sits in the top bar and opens its help (N23)", async () => {
+    await renderPage();
+    expectHelpInTopBar("register", push);
+  });
+
   it("renders the standard fields", async () => {
     await renderPage();
     expect(screen.getByRole("heading", { name: "Create Account" })).toBeInTheDocument();

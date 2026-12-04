@@ -20,6 +20,7 @@ vi.mock("@/lib/api", async () => {
 
 import ForgotPinPage from "@/app/forgot-pin/page";
 import { useStore } from "@/lib/store";
+import { expectHelpInTopBar } from "./help-in-bar";
 
 beforeEach(() => {
   replace.mockClear();
@@ -30,6 +31,11 @@ beforeEach(() => {
 });
 
 describe("Forgot PIN — layout / gating", () => {
+  it("❓ sits in the top bar and opens its help (N23)", () => {
+    render(<ForgotPinPage />);
+    expectHelpInTopBar("forgot-pin", push);
+  });
+
   it("Proceed is disabled with an empty or invalid email", async () => {
     render(<ForgotPinPage />);
     const proceed = screen.getByRole("button", { name: /Proceed/ });

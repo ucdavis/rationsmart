@@ -36,7 +36,6 @@ export default function ForgotPinPage() {
       className="relative flex flex-col min-h-screen"
       style={{ backgroundColor: COLORS.authenticWhite }}
     >
-      <HelpButton screen="forgot-pin" floating />
       {/* Toolbar — transparent so page bg extends up through it */}
       <div
         className="flex items-center px-3 py-3 gap-3"
@@ -73,7 +72,9 @@ export default function ForgotPinPage() {
         >
           {t("Reset PIN")}
         </h1>
-        <div style={{ width: 40 }} />
+        {/* N23: the ❓ goes IN the top bar — floated above it, the bar
+          (zIndex 40) covered it and took every tap. */}
+        <HelpButton screen="forgot-pin" />
       </div>
 
       <div className="flex-1 flex flex-col">
