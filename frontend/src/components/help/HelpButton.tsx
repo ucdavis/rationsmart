@@ -13,7 +13,12 @@ import { useT, useUiLang } from "@/lib/i18n-ui";
 export interface HelpButtonProps {
   screen: HelpScreenKey;
   lang?: string;
-  /** Pre-login screens have no Toolbar: pin the button to the top-right corner. */
+  /**
+   * Pin the button to the top-right corner — only for a screen with NO top
+   * bar (Welcome, Login). A screen with a bar puts the button inside it: a
+   * floated button sits under the sticky bar and can't be tapped (N23,
+   * guarded by help-button-placement.test).
+   */
   floating?: boolean;
 }
 
