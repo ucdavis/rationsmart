@@ -1,0 +1,1163 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationSmart Frontend Handbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one A4-shaped "sheet" per section on screen; each sheet starts a new page in print. */
+:root {
+  --bg: #F3F6F4;          /* page ground behind the sheets */
+  --paper: #FFFFFF;
+  --fg: #1E2422;          /* body text */
+  --muted: #5B6662;
+  --line: #CFDAD5;
+  --green: #064E3B;       /* RationSmart dark aquamarine green */
+  --green2: #1CA069;      /* go green */
+  --tint: #E4F7EF;        /* bright gray new */
+  --amber: #A8610A;
+  --amber-tint: #FFF3DC;
+  --red: #B3261E;
+  --red-tint: #FDE7E5;
+  --code-bg: #F1F5F3;
+  --display: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0E1513; --paper: #151E1B; --fg: #E3ECE8; --muted: #9BADA6; --line: #2E3D38;
+  --green: #7FDDB5; --green2: #3CC98A; --tint: #1B2E27; --amber: #F0B45A; --amber-tint: #2E2615;
+  --red: #FF8A80; --red-tint: #33201E; --code-bg: #1C2724; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0E1513; --paper: #151E1B; --fg: #E3ECE8; --muted: #9BADA6; --line: #2E3D38;
+  --green: #7FDDB5; --green2: #3CC98A; --tint: #1B2E27; --amber: #F0B45A; --amber-tint: #2E2615;
+  --red: #FF8A80; --red-tint: #33201E; --code-bg: #1C2724; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 13px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px; }
+.sheet { background: var(--paper); max-width: 820px; margin: 0 auto 24px; padding: 40px 44px; border: 1px solid var(--line); border-radius: 6px; }
+h1, h2, h3 { font-family: var(--display); color: var(--green); text-wrap: balance; margin: 0; }
+h2 { font-size: 22px; font-weight: 800; display: flex; align-items: baseline; gap: 10px; }
+h2 .no { font-size: 13px; font-weight: 700; color: var(--green2); letter-spacing: .08em; }
+h3 { font-size: 14px; font-weight: 800; margin-top: 18px; margin-bottom: 6px; }
+.lead { color: var(--muted); margin: 6px 0 16px; max-width: 68ch; }
+p { margin: 6px 0; max-width: 72ch; }
+code, .mono { font-family: var(--mono); font-size: 11.5px; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: break-word; }
+pre { font-family: var(--mono); font-size: 11.5px; background: var(--code-bg); padding: 10px 12px; border-radius: 6px; margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0 4px; font-size: 12px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--display); font-weight: 800; color: var(--green); background: var(--tint); font-size: 11.5px; letter-spacing: .02em; }
+td:first-child { font-weight: 700; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.plain td:first-child { font-weight: 400; }
+figure { margin: 12px 0 6px; }
+figure svg { width: 100%; height: auto; display: block; }
+figcaption { color: var(--muted); font-size: 11.5px; margin-top: 4px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid2 > * { min-width: 0; }
+.chip { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 1px 8px; border-radius: 999px; background: var(--tint); color: var(--green); white-space: nowrap; }
+.chip.amber { background: var(--amber-tint); color: var(--amber); }
+.chip.red { background: var(--red-tint); color: var(--red); }
+.note { border: 1px solid var(--line); background: var(--tint); border-radius: 6px; padding: 8px 12px; margin: 10px 0; }
+.note.warn { background: var(--amber-tint); }
+.note b { color: var(--green); }
+.note.warn b { color: var(--amber); }
+ol.steps { margin: 6px 0; padding-left: 0; list-style: none; counter-reset: s; display: grid; gap: 6px; }
+ol.steps > li { counter-increment: s; display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: start; }
+ol.steps > li::before { content: counter(s); font-family: var(--display); font-weight: 800; font-size: 12px; color: var(--paper); background: var(--green); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; }
+ol.steps > li > div { min-width: 0; }
+.who { font-size: 10.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+
+/* cover */
+.cover { display: flex; flex-direction: column; gap: 18px; }
+.cover .brand { font-family: var(--display); font-weight: 800; color: var(--green2); letter-spacing: .12em; font-size: 12px; text-transform: uppercase; }
+.cover h1 { font-size: 38px; font-weight: 800; line-height: 1.1; }
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.facts div { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+.facts b { display: block; font-family: var(--display); font-size: 22px; color: var(--green); font-variant-numeric: tabular-nums; }
+.facts span { color: var(--muted); font-size: 11.5px; }
+.toc { columns: 2; column-gap: 28px; padding: 0; margin: 0; list-style: none; }
+.toc li { break-inside: avoid; display: flex; gap: 8px; padding: 4px 0; border-bottom: 1px dotted var(--line); }
+.toc li span { color: var(--green2); font-weight: 800; width: 22px; font-variant-numeric: tabular-nums; }
+a.xref { color: var(--green); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.toc a { display: flex; gap: 8px; flex: 1; color: inherit; text-decoration: none; border-radius: 4px; }
+.toc a:hover { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+.toc a:focus-visible { outline: 2px solid var(--green2); outline-offset: 2px; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.sheet { scroll-margin-top: 16px; }
+.meta { color: var(--muted); font-size: 11.5px; }
+.printbox { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; border: 1px solid var(--green2); background: var(--tint); border-radius: 6px; padding: 10px 14px; }
+.printbox button { font: inherit; border: 0; cursor: pointer; }
+.printbox a, .printbox button { font-family: var(--display); font-weight: 800; color: var(--paper); background: var(--green); padding: 7px 14px; border-radius: 6px; text-decoration: none; white-space: nowrap; }
+.printbox button:disabled { opacity: .6; cursor: progress; }
+.printbox button:focus-visible, .printbox a:focus-visible { outline: 2px solid var(--green2); outline-offset: 2px; }
+.printbox span { color: var(--fg); font-size: 12px; flex: 1 1 260px; min-width: 0; }
+
+/* svg diagram parts */
+.d-box { fill: var(--paper); stroke: var(--line); stroke-width: 1.2; }
+.d-acc { fill: var(--tint); stroke: var(--green2); stroke-width: 1.2; }
+.d-frame { fill: none; stroke: var(--green); stroke-width: 1.4; stroke-dasharray: 5 4; }
+.d-dash { fill: var(--paper); stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.d-t { fill: var(--fg); font-family: var(--display); font-weight: 800; font-size: 12.5px; }
+.d-s { fill: var(--muted); font-family: var(--body); font-size: 10.5px; }
+.d-m { fill: var(--fg); font-family: var(--mono); font-size: 10.5px; }
+.d-g { fill: var(--green); font-family: var(--display); font-weight: 800; font-size: 11px; }
+.d-a { stroke: var(--green2); stroke-width: 1.6; fill: none; }
+.d-a2 { stroke: var(--muted); stroke-width: 1.3; fill: none; stroke-dasharray: 4 3; }
+.d-life { stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.d-head { fill: var(--green2); }
+.d-head2 { fill: var(--muted); }
+
+@media (max-width: 640px) {
+  .sheet { padding: 24px 18px; }
+  .grid2 { grid-template-columns: 1fr; }
+  .facts { grid-template-columns: repeat(2, 1fr); }
+  .toc { columns: 1; }
+  .cover h1 { font-size: 30px; }
+}
+
+/* ---------- print: A4, light colours, one section per page ---------- */
+@page { size: A4; margin: 13mm 13mm 15mm; }
+@media print {
+  .screen-only { display: none !important; }
+  :root, :root[data-theme="dark"] {
+    --bg: #FFFFFF; --paper: #FFFFFF; --fg: #1E2422; --muted: #5B6662; --line: #CFDAD5;
+    --green: #064E3B; --green2: #1CA069; --tint: #E4F7EF; --amber: #A8610A; --amber-tint: #FFF3DC;
+    --red: #B3261E; --red-tint: #FDE7E5; --code-bg: #F1F5F3; color-scheme: light; }
+  body { padding: 0; font-size: 11.5px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet { max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; break-before: page; }
+  .sheet:first-child { break-before: auto; }
+  figure, table, .note, ol.steps > li, pre, .facts, .grid2 > div, h3 + table { break-inside: avoid; }
+  tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+  h2, h3 { break-after: avoid; }
+  .scroll { overflow: visible; }
+}
+</style>
+
+<!-- ============================== COVER ============================== -->
+<section class="sheet cover">
+  <div class="brand">RationSmart · PWA · Handover</div>
+  <h1>Frontend Handbook</h1>
+  <p class="lead" style="font-size:14px">Everything a new developer or administrator needs to run, change and release the RationSmart web app: how it is built, how a request travels, how languages work, and how a change reaches users.</p>
+  <div class="facts">
+    <div><b>32</b><span>screens (routes)</span></div>
+    <div><b>966</b><span>UI labels in the sheet</span></div>
+    <div><b>9</b><span>languages served, plus English</span></div>
+    <div><b>1,103</b><span>automated tests (83 files)</span></div>
+  </div>
+  <h3>Contents</h3>
+  <ul class="toc">
+    <li><a href="#s1"><span>1</span>The app at a glance</a></li>
+    <li><a href="#s2"><span>2</span>System architecture</a></li>
+    <li><a href="#s3"><span>3</span>Sign-in and every API call</a></li>
+    <li><a href="#s4"><span>4</span>Screens and user journey</a></li>
+    <li><a href="#s5"><span>5</span>Diet screens</a></li>
+    <li><a href="#s6"><span>6</span>Reports, PDFs and currency</a></li>
+    <li><a href="#s7"><span>7</span>Code map and state</a></li>
+    <li><a href="#s8"><span>8</span>Languages: the three layers</a></li>
+    <li><a href="#s9"><span>9</span>Languages: UI labels pipeline</a></li>
+    <li><a href="#s10"><span>10</span>Recipes: labels and languages</a></li>
+    <li><a href="#s11"><span>11</span>In-app help</a></li>
+    <li><a href="#s12"><span>12</span>UI conventions</a></li>
+    <li><a href="#s13"><span>13</span>PWA and offline</a></li>
+    <li><a href="#s14"><span>14</span>Quality gate and CI</a></li>
+    <li><a href="#s15"><span>15</span>Working practices</a></li>
+    <li><a href="#s16"><span>16</span>Environments and release</a></li>
+    <li><a href="#s17"><span>17</span>Configuration</a></li>
+    <li><a href="#s18"><span>18</span>Security rules</a></li>
+    <li><a href="#s19"><span>19</span>Dependencies</a></li>
+    <li><a href="#s20"><span>20</span>Troubleshooting</a></li>
+    <li><a href="#s21"><span>21</span>Glossary</a></li>
+    <li><a href="#s22"><span>22</span>Handover checklist</a></li>
+  </ul>
+  <div class="printbox screen-only" id="dlbox" hidden>
+    <button type="button" id="dlbtn">Download PDF (A4)</button>
+    <span id="dlmsg">The print-ready copy: 23 A4 pages, one section per page. Use it to print or share.</span>
+  </div>
+  <p class="meta">Source: <code>ucdavis/rationsmart</code>, folder <code>frontend/</code>, <code>main</code> @ <code>d7fed92</code> · Written 7 Dec 2026 · Production: rationsmart.ucdavis.edu · Test: rationsmart-testing.vercel.app</p>
+</section>
+
+<section class="sheet" id="s1">
+  <h2><span class="no">01</span>The app at a glance</h2>
+  <p class="lead">A Progressive Web App (installable on a phone) that helps farmers and extension workers build a least-cost cattle diet. All calculation happens in the backend; the frontend collects input, shows results and translates the screens.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Layer</th><th>Choice</th><th>Why it matters</th></tr></thead>
+    <tbody>
+      <tr><td>Framework</td><td>Next.js <b>15.5.29</b> (App Router), React 19, TypeScript</td><td>Exact version pin. Next 16 is a planned, separate step.</td></tr>
+      <tr><td>Runtime</td><td>Node <b>20</b> (<code>.nvmrc</code>, Docker, CI)</td><td>Run every npm command on Node 20.</td></tr>
+      <tr><td>State</td><td>Zustand + <code>persist</code> (localStorage)</td><td>Form and feed choices survive a reload. See <a class="xref" href="#s7">section 7</a>.</td></tr>
+      <tr><td>HTTP</td><td>axios, one client, base URL <code>/api/proxy</code></td><td>The browser never talks to the backend directly.</td></tr>
+      <tr><td>Styling</td><td>Tailwind 3 + inline styles, colours in <code>lib/colors.ts</code></td><td>Inline values keep exact pixel sizes; Tailwind for layout.</td></tr>
+      <tr><td>Offline / install</td><td><code>@ducanh2912/next-pwa</code> (Workbox)</td><td>Service worker on Production; off on Test.</td></tr>
+      <tr><td>Labels</td><td><code>src/lib/data/ui-labels.xlsx</code> + <code>exceljs</code> (build time only)</td><td>One spreadsheet holds every screen text. <a class="xref" href="#s9">Section 9</a>.</td></tr>
+      <tr><td>Tests</td><td>Vitest 4, Testing Library, jsdom</td><td>Coverage floors enforced in CI.</td></tr>
+      <tr><td>Packaging</td><td>Docker, Next.js <code>standalone</code> output</td><td>Image runs <code>node server.js</code> on port 3000.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Who owns what</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Area</th><th>Owner</th><th>Lives in</th></tr></thead>
+    <tbody>
+      <tr><td>Screens, labels, PWA, proxy</td><td>PWA owner</td><td><code>frontend/</code></td></tr>
+      <tr><td>API, diet engine, reports and PDFs, feed data, help content</td><td>Backend owner</td><td><code>backend/</code></td></tr>
+      <tr><td>Gateway, Azure VM, Deploy workflow</td><td>Backend owner (shared)</td><td><code>gateway/</code>, <code>deploy/</code>, <code>infra/</code>, <code>.github/workflows/</code></td></tr>
+      <tr><td><code>.github/dependabot.yml</code></td><td>Both: edits need the backend owner's OK</td><td>repository root</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note"><b>Golden rule.</b> Every change goes branch → pull request → review → merge to <code>main</code>. Nobody pushes to <code>main</code>, and Production only ever runs merged code.</div>
+</section>
+
+<section class="sheet" id="s2">
+  <h2><span class="no">02</span>System architecture</h2>
+  <p class="lead">One public entry point (nginx). The frontend container serves the screens and forwards every API call to the backend on the private Docker network.</p>
+  <figure>
+    <svg viewBox="0 0 760 340" role="img" aria-label="Architecture: browser to nginx gateway to frontend container to FastAPI">
+      <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker>
+      <marker id="a1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head2"/></marker></defs>
+      <!-- youtube -->
+      <rect x="10" y="12" width="160" height="48" rx="6" class="d-dash"/>
+      <text x="22" y="32" class="d-t">youtube-nocookie.com</text>
+      <text x="22" y="48" class="d-s">help videos, only after ▶</text>
+      <path d="M90,100 V64" class="d-a2" marker-end="url(#a1g)"/>
+      <!-- browser -->
+      <rect x="10" y="100" width="160" height="120" rx="8" class="d-acc"/>
+      <text x="22" y="124" class="d-t">Phone / browser</text>
+      <text x="22" y="144" class="d-s">RationSmart PWA</text>
+      <text x="22" y="160" class="d-s">service worker (Production)</text>
+      <text x="22" y="176" class="d-s">store in localStorage</text>
+      <text x="22" y="192" class="d-s">session = httpOnly cookie</text>
+      <path d="M170,160 H206" class="d-a" marker-end="url(#a1)"/>
+      <!-- gateway -->
+      <rect x="210" y="115" width="124" height="90" rx="8" class="d-box"/>
+      <text x="222" y="139" class="d-t">nginx gateway</text>
+      <text x="222" y="157" class="d-s">only public port</text>
+      <text x="222" y="173" class="d-s">HTTPS, routing</text>
+      <text x="222" y="189" class="d-m">/ → frontend</text>
+      <path d="M334,160 H366" class="d-a" marker-end="url(#a1)"/>
+      <!-- frontend frame -->
+      <rect x="370" y="12" width="222" height="292" rx="10" class="d-frame"/>
+      <text x="384" y="34" class="d-g">frontend container · Next.js 15</text>
+      <text x="384" y="50" class="d-s">node server.js · port 3000</text>
+      <rect x="384" y="62" width="194" height="46" rx="6" class="d-box"/>
+      <text x="396" y="81" class="d-t">Screens</text>
+      <text x="396" y="97" class="d-s">App Router pages, React 19</text>
+      <rect x="384" y="118" width="194" height="58" rx="6" class="d-acc"/>
+      <text x="396" y="137" class="d-m">/api/proxy/v1/*</text>
+      <text x="396" y="153" class="d-s">cookie → Bearer token,</text>
+      <text x="396" y="168" class="d-s">header allowlist, 5 MB cap</text>
+      <rect x="384" y="186" width="194" height="46" rx="6" class="d-box"/>
+      <text x="396" y="205" class="d-m">/api/ui-labels/&lt;code&gt;</text>
+      <text x="396" y="221" class="d-s">static JSON per language</text>
+      <rect x="384" y="242" width="194" height="46" rx="6" class="d-box"/>
+      <text x="396" y="261" class="d-m">/api/session</text>
+      <text x="396" y="277" class="d-s">session cookie helper</text>
+      <!-- api -->
+      <path d="M578,148 H626" class="d-a" marker-end="url(#a1)"/>
+      <rect x="630" y="112" width="120" height="96" rx="8" class="d-box"/>
+      <text x="642" y="136" class="d-t">api · FastAPI</text>
+      <text x="642" y="154" class="d-s">api:8000 (private)</text>
+      <text x="642" y="170" class="d-m">/v1/*</text>
+      <text x="642" y="186" class="d-s">diet engine, PDFs</text>
+      <path d="M690,208 V232" class="d-a2"/>
+      <rect x="630" y="236" width="120" height="56" rx="8" class="d-box"/>
+      <text x="642" y="258" class="d-t">PostgreSQL</text>
+      <text x="642" y="276" class="d-s">Redis · worker · beat</text>
+      <!-- gateway direct -->
+      <path d="M272,205 V324 H610 V180 H626" class="d-a2" marker-end="url(#a1g)"/>
+      <text x="292" y="318" class="d-s">gateway → api directly: /v1/auth/verify-email-link, /docs</text>
+    </svg>
+    <figcaption>Production runs all boxes as Docker containers on one Azure VM. Test runs only the frontend (on Vercel) against a separate test backend.</figcaption>
+  </figure>
+  <h3>The three server routes inside the frontend</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Route</th><th>File</th><th>Job</th></tr></thead>
+    <tbody>
+      <tr><td><code>/api/proxy/[...path]</code></td><td><code>src/app/api/proxy/[...path]/route.ts</code></td><td>Forwards <code>/v1/*</code> only. Adds the Bearer token from the cookie, filters headers both ways, rejects bodies over 5 MB, never caches.</td></tr>
+      <tr><td><code>/api/ui-labels/[lang]</code></td><td><code>src/app/api/ui-labels/[lang]/route.ts</code></td><td>One static JSON file per language column, built from the spreadsheet at <code>next build</code>.</td></tr>
+      <tr><td><code>/api/session</code></td><td><code>src/app/api/session/route.ts</code></td><td>Moves an older stored token into the cookie, and ends a session.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="sheet" id="s3">
+  <h2><span class="no">03</span>Sign-in and every API call</h2>
+  <p class="lead">The browser never holds the login token. The proxy keeps it in an httpOnly cookie and adds it to each backend call.</p>
+  <figure>
+    <svg viewBox="0 0 760 310" role="img" aria-label="Sequence: login through the proxy, then authenticated calls">
+      <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker></defs>
+      <rect x="40" y="8" width="140" height="34" rx="6" class="d-acc"/><text x="110" y="30" text-anchor="middle" class="d-t">Browser</text>
+      <rect x="310" y="8" width="140" height="34" rx="6" class="d-acc"/><text x="380" y="30" text-anchor="middle" class="d-t">Next.js proxy</text>
+      <rect x="580" y="8" width="140" height="34" rx="6" class="d-acc"/><text x="650" y="30" text-anchor="middle" class="d-t">FastAPI</text>
+      <path d="M110,42 V300 M380,42 V300 M650,42 V300" class="d-life"/>
+      <text x="245" y="64" text-anchor="middle" class="d-m">POST /api/proxy/v1/auth/login</text>
+      <path d="M112,72 H376" class="d-a" marker-end="url(#a2)"/>
+      <text x="515" y="94" text-anchor="middle" class="d-m">POST /v1/auth/login</text>
+      <path d="M382,102 H646" class="d-a" marker-end="url(#a2)"/>
+      <text x="515" y="124" text-anchor="middle" class="d-m">{ user, token }</text>
+      <path d="M648,132 H384" class="d-a" marker-end="url(#a2)"/>
+      <text x="245" y="152" text-anchor="middle" class="d-m">Set-Cookie: rs_session</text>
+      <text x="245" y="166" text-anchor="middle" class="d-s">HttpOnly · SameSite=Strict · Path=/api · token removed from body</text>
+      <path d="M378,174 H114" class="d-a" marker-end="url(#a2)"/>
+      <text x="245" y="206" text-anchor="middle" class="d-m">GET /api/proxy/v1/… (cookie)</text>
+      <path d="M112,214 H376" class="d-a" marker-end="url(#a2)"/>
+      <text x="515" y="236" text-anchor="middle" class="d-m">+ Authorization: Bearer &lt;JWT&gt;</text>
+      <path d="M382,244 H646" class="d-a" marker-end="url(#a2)"/>
+      <text x="515" y="266" text-anchor="middle" class="d-m">JSON</text>
+      <path d="M648,274 H384" class="d-a" marker-end="url(#a2)"/>
+      <text x="245" y="282" text-anchor="middle" class="d-s">allowed headers only</text>
+      <path d="M378,290 H114" class="d-a" marker-end="url(#a2)"/>
+    </svg>
+  </figure>
+  <div class="grid2">
+    <div>
+      <h3>Rules for API code</h3>
+      <div class="scroll"><table class="plain">
+        <tbody>
+          <tr><td>Add endpoints to <code>src/lib/api-client/&lt;area&gt;.ts</code> and re-export from the barrel <code>src/lib/api.ts</code>.</td></tr>
+          <tr><td>Read responses with <code>api-client/normalize.ts</code> helpers, not type casts.</td></tr>
+          <tr><td>Errors arrive as <code>Error &amp; {status}</code>. Use <code>errorStatus(err)</code>; never read <code>err.response</code>.</td></tr>
+          <tr><td>Feed and diet calls add <code>?lang=</code> automatically (<code>langParam()</code>).</td></tr>
+          <tr><td>A 401 anywhere signs the user out once, globally.</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3>API areas</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Module</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td><code>auth.ts</code></td><td>login, register, PIN, profile, countries</td></tr>
+          <tr><td><code>feeds.ts</code></td><td>types, categories, feeds, search, custom feeds</td></tr>
+          <tr><td><code>diet.ts</code></td><td>recommend, evaluate, limits</td></tr>
+          <tr><td><code>reports.ts</code></td><td>history, save report, PDF</td></tr>
+          <tr><td><code>admin.ts</code></td><td>users, feeds, languages, uploads</td></tr>
+          <tr><td><code>help.ts</code></td><td>help index, topics, guides, media</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="s4">
+  <h2><span class="no">04</span>Screens and user journey</h2>
+  <p class="lead">The main path takes a farmer from describing the animal to a printable diet report. Everything under <code>src/app/(main)/</code> requires sign-in; admin screens also require an admin account.</p>
+  <figure>
+    <svg viewBox="0 0 760 270" role="img" aria-label="User journey from Welcome to Report">
+      <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker></defs>
+      <rect x="10" y="20" width="120" height="48" rx="8" class="d-box"/><text x="70" y="49" text-anchor="middle" class="d-t">Welcome</text>
+      <rect x="160" y="20" width="120" height="48" rx="8" class="d-box"/><text x="220" y="49" text-anchor="middle" class="d-t">Login</text>
+      <rect x="310" y="20" width="130" height="48" rx="8" class="d-acc"/><text x="375" y="42" text-anchor="middle" class="d-t">Cattle Info</text><text x="375" y="58" text-anchor="middle" class="d-s">animal + language</text>
+      <rect x="470" y="20" width="130" height="48" rx="8" class="d-acc"/><text x="535" y="42" text-anchor="middle" class="d-t">Feed Selection</text><text x="535" y="58" text-anchor="middle" class="d-s">feeds, prices, limits</text>
+      <rect x="630" y="20" width="120" height="48" rx="8" class="d-acc"/><text x="690" y="42" text-anchor="middle" class="d-t">Report</text><text x="690" y="58" text-anchor="middle" class="d-s">diet result</text>
+      <path d="M130,44 H156" class="d-a" marker-end="url(#a3)"/><path d="M280,44 H306" class="d-a" marker-end="url(#a3)"/><path d="M440,44 H466" class="d-a" marker-end="url(#a3)"/><path d="M600,44 H626" class="d-a" marker-end="url(#a3)"/>
+      <rect x="160" y="112" width="120" height="48" rx="8" class="d-box"/><text x="220" y="141" text-anchor="middle" class="d-t">Register</text>
+      <rect x="10" y="112" width="120" height="48" rx="8" class="d-box"/><text x="70" y="134" text-anchor="middle" class="d-t">Verify e-mail</text><text x="70" y="150" text-anchor="middle" class="d-s">or Forgot / Set PIN</text>
+      <path d="M220,68 V108" class="d-a" marker-end="url(#a3)"/>
+      <path d="M160,136 H134" class="d-a" marker-end="url(#a3)"/>
+      <rect x="470" y="112" width="130" height="48" rx="8" class="d-box"/><text x="535" y="134" text-anchor="middle" class="d-t">Calf plan</text><text x="535" y="150" text-anchor="middle" class="d-s">milk feeding plan</text>
+      <path d="M375,68 V90 H535 V108" class="d-a" marker-end="url(#a3)"/>
+      <text x="390" y="86" class="d-s">Baby Calf/Heifer</text>
+      <rect x="630" y="112" width="120" height="48" rx="8" class="d-box"/><text x="690" y="134" text-anchor="middle" class="d-t">Save report</text><text x="690" y="150" text-anchor="middle" class="d-s">PDF from backend</text>
+      <path d="M690,68 V108" class="d-a" marker-end="url(#a3)"/>
+      <path d="M600,136 H626" class="d-a" marker-end="url(#a3)"/>
+      <rect x="10" y="196" width="740" height="56" rx="8" class="d-dash"/>
+      <text x="26" y="219" class="d-t">On every screen</text>
+      <text x="26" y="239" class="d-s">❓ Help (topic for that screen) · menu: Profile (language) · Saved Reports · Feedback · Help &amp; Support · Admin (admins only)</text>
+    </svg>
+  </figure>
+  <div class="grid2">
+    <div>
+      <h3>Public screens</h3>
+      <div class="scroll"><table class="plain"><tbody>
+        <tr><td><code>/</code> splash · <code>/welcome</code> · <code>/login</code> · <code>/register</code> · <code>/verify-email</code> · <code>/forgot-pin</code> · <code>/set-new-pin</code> · <code>/terms</code> · <code>/help</code> (manual, FAQs, topics)</td></tr>
+      </tbody></table></div>
+      <h3>Signed-in screens</h3>
+      <div class="scroll"><table class="plain"><tbody>
+        <tr><td><code>/cattle-info</code> · <code>/feed-selection</code> · <code>/report</code> · <code>/calf-plan</code> · <code>/profile</code> · <code>/reports</code> · <code>/feedback</code></td></tr>
+      </tbody></table></div>
+    </div>
+    <div>
+      <h3>Admin screens (<code>/admin/…</code>)</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Card</th><th>Route</th></tr></thead>
+        <tbody>
+          <tr><td>User Management</td><td><code>users</code></td></tr>
+          <tr><td>Feed Management</td><td><code>feeds</code></td></tr>
+          <tr><td>Feedback Management</td><td><code>feedback</code></td></tr>
+          <tr><td>Bulk Upload / Download / Delete</td><td><code>bulk-upload</code></td></tr>
+          <tr><td>Feed Reports</td><td><code>reports</code></td></tr>
+          <tr><td>Country / Language</td><td><code>country-language</code></td></tr>
+          <tr><td>Feed Library Sync</td><td><code>feed-sync</code></td></tr>
+          <tr><td>Admin Manual</td><td><code>manual</code></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="s5">
+  <h2><span class="no">05</span>Diet screens</h2>
+  <p class="lead">Cattle Info describes the animal; Feed Selection lists the feeds; the backend calculates the diet. The frontend checks the input before it calls the backend.</p>
+  <h3>How a feed row is filled</h3>
+  <figure>
+    <svg viewBox="0 0 760 140" role="img" aria-label="Feed row cascade">
+      <defs><marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker></defs>
+      <rect x="10" y="10" width="128" height="72" rx="8" class="d-acc"/><text x="22" y="32" class="d-t">Feed type</text><text x="22" y="50" class="d-s">Forage listed first</text><text x="22" y="66" class="d-s">per country</text>
+      <rect x="163" y="10" width="128" height="72" rx="8" class="d-acc"/><text x="175" y="32" class="d-t">Category</text><text x="175" y="50" class="d-s">filtered to the type</text><text x="175" y="66" class="d-s">in the frontend</text>
+      <rect x="316" y="10" width="128" height="72" rx="8" class="d-acc"/><text x="328" y="32" class="d-t">Feed</text><text x="328" y="50" class="d-s">shows display_name</text><text x="328" y="66" class="d-s">stores feed_uuid</text>
+      <rect x="469" y="10" width="128" height="72" rx="8" class="d-box"/><text x="481" y="32" class="d-t">Price · amount</text><text x="481" y="50" class="d-s">amount: evaluation</text><text x="481" y="66" class="d-s">min/max kg optional</text>
+      <rect x="622" y="10" width="128" height="72" rx="8" class="d-box"/><text x="634" y="32" class="d-t">✎ Edit values</text><text x="634" y="50" class="d-s">library feed → copy</text><text x="634" y="66" class="d-s">own feed → update</text>
+      <path d="M138,46 H159" class="d-a" marker-end="url(#b1)"/><path d="M291,46 H312" class="d-a" marker-end="url(#b1)"/><path d="M444,46 H465" class="d-a" marker-end="url(#b1)"/><path d="M597,46 H618" class="d-a" marker-end="url(#b1)"/>
+      <text x="10" y="106" class="d-s">Changing an upper choice loads the new options first, and clears a lower choice only if it is no longer offered.</text>
+      <text x="10" y="122" class="d-s">That keeps a simulation loaded from history intact. Logic: components/feed-row/useFeedCascade.ts, useFeedEdit.ts.</text>
+    </svg>
+  </figure>
+  <div class="grid2">
+    <div>
+      <h3>Two modes</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Mode</th><th>User gives</th><th>Backend</th></tr></thead>
+        <tbody>
+          <tr><td>Recommendation</td><td>feeds, prices, optional limits</td><td>picks the least-cost amounts · <code>diet-recommendation</code></td></tr>
+          <tr><td>Evaluation</td><td>feeds, prices and amounts</td><td>checks that diet · <code>evaluate-diet</code></td></tr>
+        </tbody>
+      </table></div>
+      <h3>Checks before Generate</h3>
+      <div class="scroll"><table class="plain"><tbody>
+        <tr><td>A half-filled row → "Incomplete Feeds" list. Empty rows are ignored.</td></tr>
+        <tr><td>No forage (or complete diet) feed → blocked.</td></tr>
+        <tr><td>A limit outside the animal's range, or forage NDF min above NDF max → error.</td></tr>
+        <tr><td>A typed 0 in a feed's min/max kg, or min above max → shown on the field.</td></tr>
+      </tbody></table></div>
+      <p class="meta">Rules: <code>components/feed-selection/preflight.ts</code> (unit-tested).</p>
+    </div>
+    <div>
+      <h3>Custom diet limits (recommendation only)</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Limit</th><th>Unit</th></tr></thead>
+        <tbody>
+          <tr><td>Forage NDF min</td><td>% of DM, a floor</td></tr>
+          <tr><td>NDF max · Starch max</td><td>% of DM</td></tr>
+          <tr><td>Concentrate max</td><td>% of DM</td></tr>
+          <tr><td>EE max · Ash max</td><td>% of DM</td></tr>
+          <tr><td>Energy surplus max</td><td>Mcal/day</td></tr>
+          <tr><td>Protein surplus max</td><td>kg/day</td></tr>
+        </tbody>
+      </table></div>
+      <p class="meta">Ranges per animal type: <code>lib/diet-limit-ranges.ts</code> (from the feed-library sheet "Constraints"). A blank limit is left out of the request, so the engine's default applies.</p>
+      <h3>Custom feeds</h3>
+      <div class="scroll"><table class="plain"><tbody>
+        <tr><td>Saved as <code>&lt;first name&gt;-&lt;name&gt;</code>, e.g. "Demo-Protein cake".</td></tr>
+        <tr><td>Editing your own feed changes values, never its name.</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+  <div class="note"><b>Baby Calf/Heifer.</b> Cattle Info's Continue sends the animal with no feeds and opens the <b>Calf plan</b> with the backend's milk feeding plan. The rule lives only in the backend; the screen shows what it sends.</div>
+</section>
+
+<section class="sheet" id="s6">
+  <h2><span class="no">06</span>Reports, PDFs and currency</h2>
+  <p class="lead">The backend writes the report text in the simulation language at the moment the diet is calculated. The frontend shows it, saves it and opens the PDF.</p>
+  <figure>
+    <svg viewBox="0 0 760 112" role="img" aria-label="Report flow">
+      <defs><marker id="b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker></defs>
+      <rect x="10" y="10" width="124" height="72" rx="8" class="d-box"/><text x="22" y="32" class="d-t">Generate</text><text x="22" y="50" class="d-s">checks pass</text>
+      <rect x="166" y="10" width="124" height="72" rx="8" class="d-acc"/><text x="178" y="32" class="d-t">Diet call</text><text x="178" y="50" class="d-m">?lang=&lt;sim&gt;</text><text x="178" y="66" class="d-s">text fixed here</text>
+      <rect x="322" y="10" width="124" height="72" rx="8" class="d-box"/><text x="334" y="32" class="d-t">Report screen</text><text x="334" y="50" class="d-s">reportData</text><text x="334" y="66" class="d-s">(this session)</text>
+      <rect x="478" y="10" width="124" height="72" rx="8" class="d-box"/><text x="490" y="32" class="d-t">Save Report</text><text x="490" y="50" class="d-s">backend renders</text><text x="490" y="66" class="d-s">the PDF</text>
+      <rect x="634" y="10" width="116" height="72" rx="8" class="d-acc"/><text x="646" y="32" class="d-t">View PDF</text><text x="646" y="50" class="d-m">bucket_url</text><text x="646" y="66" class="d-s">safe-URL check</text>
+      <path d="M134,46 H162" class="d-a" marker-end="url(#b2)"/><path d="M290,46 H318" class="d-a" marker-end="url(#b2)"/><path d="M446,46 H474" class="d-a" marker-end="url(#b2)"/><path d="M602,46 H630" class="d-a" marker-end="url(#b2)"/>
+      <text x="10" y="104" class="d-s">While the PDF is still being made, bucket_url is empty: the screen offers "Get PDF" again instead of a broken link.</text>
+    </svg>
+  </figure>
+  <div class="grid2">
+    <div>
+      <h3>What the report shows</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Mode</th><th>Sections</th></tr></thead>
+        <tbody>
+          <tr><td>Recommendation</td><td>diet status banner, solution summary, least-cost diet table, environmental impact (methane), notes and violated limits</td></tr>
+          <tr><td>Evaluation</td><td>cost analysis, feed breakdown, intake, methane, milk production, nutrient balance</td></tr>
+          <tr><td>Calf plan</td><td>milk feeding plan and notes from the backend</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Diet status banner</h3>
+      <div class="scroll"><table>
+        <thead><tr><th><code>diet_rating</code></th><th>Shown as</th></tr></thead>
+        <tbody>
+          <tr><td><code>OPTIMAL</code></td><td><span class="chip">green</span></td></tr>
+          <tr><td><code>ADVISORY</code></td><td><span class="chip amber">orange</span> diet works, with warnings</td></tr>
+          <tr><td><code>INFEASIBLE</code>, <code>ERROR_*</code></td><td><span class="chip red">red</span> no solution sections</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3>Currency rule</h3>
+      <div class="scroll"><table class="plain"><tbody>
+        <tr><td>Prices use the <b>simulation country's</b> currency, stored on the form at Continue (<code>simulationCurrency()</code> in <code>lib/money.ts</code>); the profile currency is only a fallback.</td></tr>
+        <tr><td>The report reads <code>cost_analysis.currency</code> → <code>currency</code> → the user's.</td></tr>
+        <tr><td>Written as a code after the number: <b>108.5 VND</b>. Never format with <code>Intl</code> currency style.</td></tr>
+      </tbody></table></div>
+      <h3>Buttons at the bottom</h3>
+      <div class="scroll"><table class="plain"><tbody>
+        <tr><td><b>New Case</b> goes back to Cattle Info and keeps every input, so the user can adjust and run again.</td></tr>
+        <tr><td><b>Reset</b> on Cattle Info clears everything, including the simulation language.</td></tr>
+        <tr><td>Saved PDFs are listed under <b>Saved Reports</b>; earlier simulations load from Cattle Info's history.</td></tr>
+      </tbody></table></div>
+      <div class="note warn"><b>Language is frozen.</b> A saved report and its PDF stay in the language they were made in. Changing the profile language later does not change them.</div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="s7">
+  <h2><span class="no">07</span>Code map and state</h2>
+  <p class="lead">Pages stay under about 600 lines. Logic lives in hooks and plain modules next to the screen, so it can be unit-tested.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Path (in <code>frontend/</code>)</th><th>What is there</th></tr></thead>
+    <tbody>
+      <tr><td><code>src/app/</code></td><td>Routes. <code>(main)/</code> = signed-in group with the auth guard in its <code>layout.tsx</code>; <code>(main)/admin/</code> adds the admin guard.</td></tr>
+      <tr><td><code>src/app/api/</code></td><td>The three server routes: proxy, ui-labels, session.</td></tr>
+      <tr><td><code>src/components/&lt;screen&gt;/</code></td><td>Each screen's hooks, sections and sheets (for example <code>feed-row/useFeedEdit.ts</code>).</td></tr>
+      <tr><td><code>src/components/</code> (top level)</td><td>Shared parts: <code>Toolbar</code>, <code>FeedRow</code>, <code>CustomSelect</code>, <code>NavDrawer</code>, <code>InstallPrompt</code>, <code>Icons</code>.</td></tr>
+      <tr><td><code>src/lib/api-client/</code></td><td>API modules, models, response helpers. Import through <code>@/lib/api</code>.</td></tr>
+      <tr><td><code>src/lib/</code></td><td><code>store.ts</code> (state), <code>i18n-ui.ts</code> (labels), <code>validators.ts</code>, <code>colors.ts</code>, <code>help.ts</code>, timings and limits.</td></tr>
+      <tr><td><code>src/lib/data/ui-labels.xlsx</code></td><td>Every UI label in every language.</td></tr>
+      <tr><td><code>scripts/i18n-check.mjs</code></td><td>Label gate used by CI (<a class="xref" href="#s14">section 14</a>).</td></tr>
+      <tr><td><code>**/__tests__/</code></td><td>Tests beside the code they cover.</td></tr>
+      <tr><td><code>Dockerfile</code>, <code>docker-compose.yml</code></td><td>Production image and its compose stack.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>What the app remembers (<code>src/lib/store.ts</code>, key <code>rationsmart-storage</code>)</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Holds</th><th>Kept after reload?</th></tr></thead>
+    <tbody>
+      <tr><td><code>user</code></td><td>profile, country, currency, <code>preferred_language</code>, <code>is_admin</code> (PIN stripped)</td><td><span class="chip">yes</span></td></tr>
+      <tr><td><code>cattleInfo</code></td><td>the animal form, incl. <code>simulation_language</code> and currency</td><td><span class="chip">yes</span></td></tr>
+      <tr><td><code>feedSelections</code>, <code>feedSelectionType</code></td><td>feed rows; recommendation or evaluation</td><td><span class="chip">yes</span></td></tr>
+      <tr><td><code>dietLimits</code></td><td>custom diet limits (only keys the user set)</td><td><span class="chip">yes</span></td></tr>
+      <tr><td><code>lastUiLanguage</code></td><td>device's last screen language, used before sign-in</td><td><span class="chip">yes</span></td></tr>
+      <tr><td><code>reportData</code></td><td>the last diet result</td><td><span class="chip amber">session</span></td></tr>
+      <tr><td><code>pendingPinReset</code></td><td>e-mail + old PIN between Login and Set new PIN</td><td><span class="chip red">memory only</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="note warn"><b>Identity vs display.</b> Feed rows store the English identity fields (<code>feed_type_name</code>, <code>category_name</code>, <code>feed_uuid</code>). Translated <code>display_*</code> values are for showing only. Storing a translated value breaks comparisons such as the "Forage required" check when the language changes.</div>
+</section>
+
+<section class="sheet" id="s8">
+  <h2><span class="no">08</span>Languages: the three layers</h2>
+  <p class="lead">"Multilingual" is three separate systems. Know which layer a piece of text belongs to before you change it.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Layer</th><th>Examples</th><th>Stored in</th><th>Who changes it</th><th>How it is asked for</th></tr></thead>
+    <tbody>
+      <tr><td><span class="chip">A</span> UI labels</td><td>buttons, headings, messages, snackbars</td><td><code>frontend/src/lib/data/ui-labels.xlsx</code></td><td>PWA owner (PR + deploy)</td><td><code>/api/ui-labels/&lt;code&gt;</code> → <code>t()</code></td></tr>
+      <tr><td><span class="chip">B</span> Feed data</td><td>feed names, types, categories</td><td>backend database</td><td>admin: Country/Language → Feed Names (workbook)</td><td><code>?lang=</code> on feed calls, read <code>display_*</code></td></tr>
+      <tr><td><span class="chip">C</span> Backend text</td><td>report and PDF wording, calf-plan notes, help topics, FAQs</td><td>backend (templates, <code>backend/help_content/</code>)</td><td>backend owner</td><td><code>?lang=</code> on diet and help calls</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Which language does a screen use?</h3>
+  <figure>
+    <svg viewBox="0 0 760 210" role="img" aria-label="Decision flow for the screen language">
+      <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker>
+      <marker id="a4g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head2"/></marker></defs>
+      <rect x="10" y="80" width="120" height="46" rx="8" class="d-box"/><text x="70" y="102" text-anchor="middle" class="d-m">t("Continue")</text><text x="70" y="117" text-anchor="middle" class="d-s">any label</text>
+      <path d="M130,103 H166" class="d-a" marker-end="url(#a4)"/>
+      <rect x="170" y="70" width="180" height="66" rx="8" class="d-dash"/><text x="260" y="93" text-anchor="middle" class="d-t">Simulation screen?</text><text x="260" y="110" text-anchor="middle" class="d-s">Cattle Info, Feed Selection,</text><text x="260" y="124" text-anchor="middle" class="d-s">Report, Calf plan</text>
+      <path d="M260,70 V34 H386" class="d-a" marker-end="url(#a4)"/><text x="272" y="56" class="d-g">yes</text>
+      <path d="M350,103 H386" class="d-a" marker-end="url(#a4)"/><text x="356" y="96" class="d-g">no</text>
+      <rect x="390" y="10" width="180" height="48" rx="8" class="d-acc"/><text x="480" y="31" text-anchor="middle" class="d-t">Simulation language</text><text x="480" y="48" text-anchor="middle" class="d-s">chosen on Cattle Info</text>
+      <rect x="390" y="80" width="180" height="46" rx="8" class="d-dash"/><text x="480" y="108" text-anchor="middle" class="d-t">Signed in?</text>
+      <path d="M570,34 H600 V60 H616" class="d-a2" marker-end="url(#a4g)"/><text x="576" y="26" class="d-s">not set</text>
+      <path d="M570,96 H596 V70 H616" class="d-a" marker-end="url(#a4)"/><text x="578" y="92" class="d-g">yes</text>
+      <path d="M570,112 H596 V146 H616" class="d-a" marker-end="url(#a4)"/><text x="578" y="134" class="d-g">no</text>
+      <rect x="620" y="44" width="130" height="46" rx="8" class="d-acc"/><text x="685" y="65" text-anchor="middle" class="d-t">Profile language</text><text x="685" y="81" text-anchor="middle" class="d-s">user.preferred_language</text>
+      <rect x="620" y="124" width="130" height="46" rx="8" class="d-acc"/><text x="685" y="145" text-anchor="middle" class="d-t">Device language</text><text x="685" y="161" text-anchor="middle" class="d-s">lastUiLanguage</text>
+      <text x="10" y="198" class="d-s">Any language: label missing, blank, broken ${slot} or still loading → the English text is shown. A screen never renders blank.</text>
+    </svg>
+    <figcaption>Help topics are the exception: they always open in the profile language, whichever screen the ❓ was tapped on.</figcaption>
+  </figure>
+  <h3>Where a language list comes from</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Dropdown</th><th>Options</th></tr></thead>
+    <tbody>
+      <tr><td>Profile → Language</td><td>the country's <code>supported_languages</code> from <code>/v1/auth/countries</code> (hidden when only one)</td></tr>
+      <tr><td>Cattle Info → Language</td><td>English + the simulation country's <code>supported_languages</code></td></tr>
+      <tr><td>Native names</td><td><code>LANGUAGE_NATIVE_LABELS</code> in <code>api-client/models.ts</code>, else the browser's name, else the code</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="sheet" id="s9">
+  <h2><span class="no">09</span>Languages: UI labels pipeline</h2>
+  <p class="lead">One spreadsheet is the single source of truth. The English text is the key; there are no label IDs.</p>
+  <figure>
+    <svg viewBox="0 0 760 150" role="img" aria-label="Label pipeline from spreadsheet to screen">
+      <defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker></defs>
+      <rect x="10" y="20" width="128" height="96" rx="8" class="d-acc"/>
+      <text x="22" y="42" class="d-t">ui-labels.xlsx</text><text x="22" y="60" class="d-s">A: English (the key)</text><text x="22" y="76" class="d-s">B…: "Hindi (hi)"</text><text x="22" y="92" class="d-s">no code = notes</text>
+      <rect x="163" y="20" width="128" height="96" rx="8" class="d-box"/>
+      <text x="175" y="42" class="d-t">i18n:check</text><text x="175" y="60" class="d-s">CI gate: every row</text><text x="175" y="76" class="d-s">filled, ${slots} kept,</text><text x="175" y="92" class="d-s">no text outside t()</text>
+      <rect x="316" y="20" width="128" height="96" rx="8" class="d-box"/>
+      <text x="328" y="42" class="d-t">next build</text><text x="328" y="60" class="d-s">reads the header row</text><text x="328" y="76" class="d-s">one static file</text><text x="328" y="92" class="d-s">per language code</text>
+      <rect x="469" y="20" width="128" height="96" rx="8" class="d-box"/>
+      <text x="481" y="42" class="d-m">/api/ui-labels/hi</text><text x="481" y="60" class="d-s">{ "Continue":</text><text x="481" y="76" class="d-s">  "जारी रखें", … }</text><text x="481" y="92" class="d-s">served with the app</text>
+      <rect x="622" y="20" width="128" height="96" rx="8" class="d-acc"/>
+      <text x="634" y="42" class="d-t">useT() · t()</text><text x="634" y="60" class="d-s">fetched once per</text><text x="634" y="76" class="d-s">language, cached</text><text x="634" y="92" class="d-s">English never fetched</text>
+      <path d="M138,68 H159" class="d-a" marker-end="url(#a5)"/><path d="M291,68 H312" class="d-a" marker-end="url(#a5)"/><path d="M444,68 H465" class="d-a" marker-end="url(#a5)"/><path d="M597,68 H618" class="d-a" marker-end="url(#a5)"/>
+      <text x="10" y="140" class="d-s">The browser never downloads the spreadsheet or exceljs. A code with no column answers 404 and the app stays in English.</text>
+    </svg>
+  </figure>
+  <div class="grid2">
+    <div>
+      <h3>Current columns</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Header</th><th>Code</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>English</td><td>–</td><td><span class="chip">key</span></td></tr>
+          <tr><td>Hindi</td><td><code>hi</code></td><td><span class="chip">served</span></td></tr>
+          <tr><td>Filipino</td><td><code>fil</code></td><td><span class="chip">served</span></td></tr>
+          <tr><td>Indonesian</td><td><code>id</code></td><td><span class="chip">served</span></td></tr>
+          <tr><td>Thai</td><td><code>th</code></td><td><span class="chip">served</span></td></tr>
+          <tr><td>Vietnamese</td><td><code>vi</code></td><td><span class="chip">served</span></td></tr>
+          <tr><td>Bengali</td><td><code>bn</code></td><td><span class="chip">served</span></td></tr>
+          <tr><td>Nepali</td><td><code>ne</code></td><td><span class="chip">served</span></td></tr>
+          <tr><td>Amharic</td><td><code>am</code></td><td><span class="chip">served</span></td></tr>
+          <tr><td>Oromo</td><td><code>om</code></td><td><span class="chip">served</span></td></tr>
+          <tr><td>Tigrigna · French</td><td>none yet</td><td><span class="chip amber">notes only</span></td></tr>
+          <tr><td>Arabic</td><td>none yet</td><td><span class="chip red">needs RTL first</span></td></tr>
+          <tr><td>Screen(s)</td><td>–</td><td>where the label appears</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3>Writing a label in code</h3>
+<pre>// most screens: profile language
+const t = useT();
+// simulation screens
+const t = useT(simLang);
+
+t("Save Report")
+
+// sentence with a value: translate it whole
+fillText(t("Deleted ${n} feeds."), { n })
+
+// a value that is a React node
+fillTemplate(t("Delete ${name}?"),
+  { name: &lt;b&gt;{name}&lt;/b&gt; })</pre>
+      <h3>Never</h3>
+      <div class="scroll"><table class="plain"><tbody>
+        <tr><td><code>t(`Deleted ${n} feeds`)</code>: a built string can't match a key.</td></tr>
+        <tr><td>Glue translated pieces around a value: word order differs by language.</td></tr>
+        <tr><td>Translate <code>${slot}</code> names or units: <code>kg</code>, <code>°C</code>, <code>km</code>, <code>L</code>, <code>CSV</code> stay English.</td></tr>
+        <tr><td>Show visible text without <code>t()</code>: the gate fails.</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="s10">
+  <h2><span class="no">10</span>Recipes: labels and languages</h2>
+  <p class="lead">Step by step for the three most common changes. Run commands inside <code>frontend/</code> on Node 20.</p>
+  <div class="grid2">
+    <div>
+      <h3>A. Add a new label</h3>
+      <ol class="steps">
+        <li><div>Write it in code as <code>t("Your English text")</code>.</div></li>
+        <li><div>Run <code>npm run i18n:check -- --add-missing</code>. It appends a row with the English text and the screen.</div></li>
+        <li><div>Open <code>ui-labels.xlsx</code>, fill every language column of the new row. Keep each <code>${slot}</code> and line break.</div></li>
+        <li><div><code>npm run i18n:check</code> must print <code>i18n: OK</code>.</div></li>
+        <li><div>Pull request → merge → deploy. Labels are built into the app, so a deploy is needed.</div></li>
+      </ol>
+      <h3>B. Change an existing English text</h3>
+      <ol class="steps">
+        <li><div>Change the text in code.</div></li>
+        <li><div>Change column A of the same row to the identical new text. Otherwise every language silently falls back to English.</div></li>
+        <li><div>Update the translations if the meaning changed, then run the gate.</div></li>
+      </ol>
+      <div class="note warn"><b>Machine translations are drafts.</b> Have a native speaker check new rows, especially Amharic, Oromo and Tigrigna.</div>
+    </div>
+    <div>
+      <h3>C. Add a new language (example: Tigrigna, <code>ti</code>)</h3>
+      <ol class="steps">
+        <li><div><span class="who">Admin · app</span><br>Admin → Country/Language: add <b>Tigrigna (ti)</b> to the catalogue and assign it to the country. It now appears in Profile and Cattle Info for that country.</div></li>
+        <li><div><span class="who">Admin · app</span><br>Same screen, Feed Names tab: export the workbook, translate feed names, import it. Check the coverage bars.</div></li>
+        <li><div><span class="who">PWA owner</span><br>Fill every row of the language's column in <code>ui-labels.xlsx</code> (Tigrigna has 58 blank), then name the header <b>Tigrigna (ti)</b>. The code in brackets is what turns the language on.</div></li>
+        <li><div><span class="who">PWA owner</span><br>Add <code>ti: "ትግርኛ"</code> to <code>LANGUAGE_NATIVE_LABELS</code> so dropdowns show the native name.</div></li>
+        <li><div><span class="who">PWA owner</span><br><code>npm run i18n:check</code> → OK, then PR, merge, deploy.</div></li>
+        <li><div><span class="who">Backend owner</span><br>Report/PDF wording, calf-plan notes and help topics in <code>backend/help_content/</code>.</div></li>
+      </ol>
+    </div>
+  </div>
+  <h3>What happens when something is missing</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Situation</th><th>Result for the user</th></tr></thead>
+    <tbody>
+      <tr><td>Language enabled for the country, but no sheet column</td><td>Selectable, but screens stay English (feed names and reports still translate).</td></tr>
+      <tr><td>Sheet column, but not enabled for the country</td><td>Not offered in any dropdown.</td></tr>
+      <tr><td>A blank cell or broken <code>${slot}</code></td><td>That one label shows in English. CI fails before this can ship.</td></tr>
+      <tr><td>Old code <code>tl</code> on a saved profile</td><td>Read as <code>fil</code> (map in <code>i18n-ui.ts</code>).</td></tr>
+      <tr><td>Right-to-left language (Arabic)</td><td>Layout is not mirrored yet. Needs <code>dir="rtl"</code> work before enabling.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="sheet" id="s11">
+  <h2><span class="no">11</span>In-app help</h2>
+  <p class="lead">The ❓ on each screen sends only a screen key. The backend decides which topic that key opens, so help content can change without a frontend release.</p>
+  <figure>
+    <svg viewBox="0 0 760 120" role="img" aria-label="Help flow">
+      <defs><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker></defs>
+      <rect x="10" y="20" width="160" height="70" rx="8" class="d-acc"/><text x="22" y="44" class="d-t">❓ on a screen</text><text x="22" y="62" class="d-m">screen="feed-selection"</text><text x="22" y="78" class="d-s">HelpButton.tsx</text>
+      <rect x="205" y="20" width="160" height="70" rx="8" class="d-box"/><text x="217" y="44" class="d-t">/help/topic</text><text x="217" y="62" class="d-m">?screen=…&amp;lang=…</text><text x="217" y="78" class="d-s">profile language</text>
+      <rect x="400" y="20" width="170" height="70" rx="8" class="d-box"/><text x="412" y="44" class="d-t">Backend map</text><text x="412" y="62" class="d-m">manifest.yaml</text><text x="412" y="78" class="d-s">screen key → topic</text>
+      <rect x="605" y="20" width="145" height="70" rx="8" class="d-acc"/><text x="617" y="44" class="d-t">Topic</text><text x="617" y="62" class="d-s">steps, images,</text><text x="617" y="78" class="d-s">video, related</text>
+      <path d="M170,55 H201" class="d-a" marker-end="url(#a6)"/><path d="M365,55 H396" class="d-a" marker-end="url(#a6)"/><path d="M570,55 H601" class="d-a" marker-end="url(#a6)"/>
+      <text x="10" y="112" class="d-s">Unknown key, failed index or 404 → Help home. Offline → "Help needs internet." Videos play in YouTube's no-cookie player only after ▶.</text>
+    </svg>
+  </figure>
+  <div class="grid2">
+    <div>
+      <h3>Pieces</h3>
+      <div class="scroll"><table class="plain"><tbody>
+        <tr><td><code>components/help/HelpButton.tsx</code>: the ❓ button</td></tr>
+        <tr><td><code>components/help/ManualHome.tsx</code>, <code>ManualTopic.tsx</code>: shared by the User and Admin manuals</td></tr>
+        <tr><td><code>lib/help.ts</code>: links; <code>api-client/help.ts</code>: calls</td></tr>
+        <tr><td>Printable guides (PDF) come from <code>/v1/help/guide</code> and <code>/v1/admin/help/guide</code></td></tr>
+      </tbody></table></div>
+    </div>
+    <div>
+      <h3>Placing the ❓</h3>
+      <div class="scroll"><table class="plain"><tbody>
+        <tr><td>Signed-in screens: pass it to <code>&lt;Toolbar help={…}/&gt;</code>.</td></tr>
+        <tr><td>A screen with its own top bar: put it inside the bar.</td></tr>
+        <tr><td>Only Welcome and Login (no bar) use <code>floating</code>.</td></tr>
+        <tr><td><code>help-button-placement.test.ts</code> fails if this is broken.</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+  <div class="note"><b>New screen?</b> Add its key to <code>HelpScreenKey</code> in <code>lib/help.ts</code>, show the ❓, and ask the backend owner to map the key in <code>manifest.yaml</code>.</div>
+</section>
+
+<section class="sheet" id="s12">
+  <h2><span class="no">12</span>UI conventions</h2>
+  <p class="lead">Reuse the shared parts below so a new screen looks and works like the rest of the app.</p>
+  <div class="note"><b>Consistency first.</b> Before changing how something looks or behaves, find how other screens already do it and reuse that. Deliberate exceptions are explained in a comment where they are made (for example: editing a custom feed never renames it; Reset PIN only uses the signed-in e-mail).</div>
+  <div class="scroll"><table>
+    <thead><tr><th>Need</th><th>Use</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td>Colours</td><td><code>COLORS</code> in <code>lib/colors.ts</code></td><td>Named colours; add no new hex values.</td></tr>
+      <tr><td>Font</td><td>Nunito, set once on <code>body</code></td><td>No inline <code>fontFamily</code>.</td></tr>
+      <tr><td>Page width</td><td>centred column, max 480 px</td><td>Installed app fills the screen.</td></tr>
+      <tr><td>Sheets and dialogs</td><td><code>COLUMN_LEFT</code> / <code>COLUMN_WIDTH</code> (<code>lib/column.ts</code>)</td><td>Sit inside the column, not the whole window.</td></tr>
+      <tr><td>Dropdowns</td><td><code>CustomSelect</code></td><td>Never a native <code>&lt;select&gt;</code> for new code.</td></tr>
+      <tr><td>Dialog behaviour</td><td><code>useEscapeKey()</code>, <code>role="dialog"</code> + <code>aria-modal</code></td><td><code>DialogFocusTrap</code> keeps Tab inside the top dialog.</td></tr>
+      <tr><td>Messages</td><td><code>showSnackbar(text, type)</code></td><td>Success green, error mustard, info blue; 2.8 s.</td></tr>
+      <tr><td>Loading</td><td><code>ui/Spinner</code>, shimmer rows</td><td>Never a blank screen.</td></tr>
+      <tr><td>Form labels</td><td><code>FieldLabel</code></td><td><code>htmlFor</code> only for real inputs.</td></tr>
+      <tr><td>Number inputs</td><td><code>NumberInputGuard</code> (global)</td><td>Mouse wheel never changes a value.</td></tr>
+      <tr><td>Top bar</td><td><code>Toolbar</code></td><td>Clears the phone notch with <code>safe-area-inset-top</code>.</td></tr>
+      <tr><td>Size of a file</td><td>hooks and modules beside the screen</td><td>Keep pages under about 600 lines.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Accessibility checklist for a new screen</h3>
+  <div class="scroll"><table class="plain"><tbody>
+    <tr><td>Every button has a visible text or an <code>aria-label</code> that goes through <code>t()</code>.</td></tr>
+    <tr><td>Tap targets are at least 40 × 40 px.</td></tr>
+    <tr><td>Escape closes the top sheet; focus returns to where it was.</td></tr>
+    <tr><td>Tests find elements by role and name (<code>getByRole("button", { name })</code>), which also checks they are reachable.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sheet" id="s13">
+  <h2><span class="no">13</span>PWA and offline</h2>
+  <p class="lead">On Production the app is installable and has a service worker. It is built for a good connection: screens can open offline, but anything that needs the backend needs internet.</p>
+  <figure>
+    <svg viewBox="0 0 760 120" role="img" aria-label="How a new build reaches an installed app">
+      <defs><marker id="b3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker></defs>
+      <rect x="10" y="10" width="166" height="66" rx="8" class="d-box"/><text x="22" y="32" class="d-t">New build released</text><text x="22" y="50" class="d-s">new sw.js on the server</text>
+      <rect x="204" y="10" width="166" height="66" rx="8" class="d-acc"/><text x="216" y="32" class="d-t">Service worker installs</text><text x="216" y="50" class="d-s">skipWaiting: no waiting</text><text x="216" y="66" class="d-s">for old tabs to close</text>
+      <rect x="398" y="10" width="166" height="66" rx="8" class="d-acc"/><text x="410" y="32" class="d-t">Takes control</text><text x="410" y="50" class="d-s">clientsClaim: open</text><text x="410" y="66" class="d-s">pages switch over</text>
+      <rect x="592" y="10" width="158" height="66" rx="8" class="d-box"/><text x="604" y="32" class="d-t">Next load</text><text x="604" y="50" class="d-s">shows the new build</text>
+      <path d="M176,43 H200" class="d-a" marker-end="url(#b3)"/><path d="M370,43 H394" class="d-a" marker-end="url(#b3)"/><path d="M564,43 H588" class="d-a" marker-end="url(#b3)"/>
+      <text x="10" y="100" class="d-s">Pages and files: network first (10 s timeout), cache as backup (200 entries, 24 h). API calls: network only, never cached.</text>
+    </svg>
+  </figure>
+  <div class="scroll"><table>
+    <thead><tr><th>Topic</th><th>Behaviour</th><th>Code</th></tr></thead>
+    <tbody>
+      <tr><td>Install banner</td><td>"Install RationSmart" appears in a browser tab when the phone offers install. × or "Got it" hides it for 7 days. Hidden inside the installed app.</td><td><code>components/InstallPrompt.tsx</code></td></tr>
+      <tr><td>iPhone</td><td>No install prompt from Safari: users tap Share → Add to Home Screen.</td><td>–</td></tr>
+      <tr><td>After installing</td><td>The stored session is cleared, so the installed app opens at login.</td><td><code>appinstalled</code> handler</td></tr>
+      <tr><td>Icons and name</td><td>192 and 512 px icons, maskable versions, Apple touch icon.</td><td><code>public/manifest.json</code>, <code>public/icon-*</code></td></tr>
+      <tr><td>Offline</td><td>Cached screens open; backend calls fail with a message; help says "Help needs internet."; a static offline page is pre-cached. The app reloads when the connection returns.</td><td><code>public/offline.html</code>, <code>next.config.js</code></td></tr>
+      <tr><td>Logout</td><td>Clears the stored state and deletes the runtime cache, so the next user of a shared phone sees nothing.</td><td><code>lib/store.ts</code></td></tr>
+      <tr><td>Test site</td><td>No service worker (<code>DISABLE_PWA=true</code>), so every reload gets the newest build.</td><td>build variable</td></tr>
+      <tr><td>Generated files</td><td><code>public/sw.js</code> and <code>workbox-*.js</code> are made by <code>next build</code> and not committed.</td><td><code>.gitignore</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="note warn"><b>Stuck on an old version?</b> Close and reopen the app twice (the first opening installs the new worker). On a computer: DevTools → Application → Service Workers → Unregister, then reload.</div>
+</section>
+
+<section class="sheet" id="s14">
+  <h2><span class="no">14</span>Quality gate and CI</h2>
+  <p class="lead">Run the full gate before every pull request. CI runs the same steps on every change under <code>frontend/</code>.</p>
+<pre>NPM=$(which npm)
+for s in lint lint:promises typecheck format:check i18n:check test:coverage; do
+  npx -y node@20 $NPM run -s $s || break
+done</pre>
+  <div class="scroll"><table>
+    <thead><tr><th>Command</th><th>Checks</th><th>Fails when</th></tr></thead>
+    <tbody>
+      <tr><td><code>lint</code></td><td>ESLint (Next + TypeScript rules)</td><td>any warning</td></tr>
+      <tr><td><code>lint:promises</code></td><td>unhandled promises</td><td>a promise is neither awaited nor marked <code>void</code></td></tr>
+      <tr><td><code>typecheck</code></td><td>app and tests</td><td>a type error</td></tr>
+      <tr><td><code>format:check</code></td><td>Prettier</td><td>unformatted file</td></tr>
+      <tr><td><code>i18n:check</code></td><td>labels vs sheet</td><td>missing row, blank cell, broken <code>${slot}</code>, text outside <code>t()</code></td></tr>
+      <tr><td><code>test:coverage</code></td><td>Vitest + coverage</td><td>a failing test, or coverage under the floors in <code>vitest.config.ts</code></td></tr>
+    </tbody>
+  </table></div>
+  <h3>Checks on a pull request</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Check</th><th>Source</th><th>Blocks merge?</th></tr></thead>
+    <tbody>
+      <tr><td>Frontend quality gate</td><td><code>.github/workflows/frontend-quality-gate.yml</code></td><td><span class="chip amber">should pass</span></td></tr>
+      <tr><td>CodeQL</td><td><code>codeql.yml</code></td><td><span class="chip">required</span></td></tr>
+      <tr><td>CodeRabbit review</td><td><code>.coderabbit.yaml</code></td><td><span class="chip">required</span></td></tr>
+      <tr><td>Dependency review</td><td><code>dependency-review.yml</code></td><td><span class="chip amber">should pass</span></td></tr>
+      <tr><td>One approving review</td><td>branch protection on <code>main</code></td><td><span class="chip">required</span></td></tr>
+    </tbody>
+  </table></div>
+  <h3>Testing habits that prevent regressions</h3>
+  <div class="scroll"><table class="plain"><tbody>
+    <tr><td>Every bug fix ships with a test that fails on the old code.</td></tr>
+    <tr><td>Wait for the data, not the screen shell: <code>await screen.findByRole(…)</code>.</td></tr>
+    <tr><td>jsdom has no layout. For overlap or tap problems also check in a real browser (<code>elementFromPoint</code> at the element's centre).</td></tr>
+    <tr><td>Mock the API through <code>vi.mock("@/lib/api")</code>; tests answer <code>/api/ui-labels/*</code> from the real sheet.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sheet" id="s15">
+  <h2><span class="no">15</span>Working practices</h2>
+  <div class="grid2">
+    <div>
+      <h3>Git and pull requests</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>What</th><th>Convention</th></tr></thead>
+        <tbody>
+          <tr><td>Branch</td><td><code>fix/…</code>, <code>feat/…</code>, <code>chore/…</code> from an up-to-date <code>main</code></td></tr>
+          <tr><td>Commit</td><td><code>fix(pwa): N23 — what changed</code>, body says why</td></tr>
+          <tr><td>Pull request</td><td>to <code>ucdavis/rationsmart</code>, base <code>main</code>; body: cause, fix, tests, notes</td></tr>
+          <tr><td>Grouping</td><td>Similar fixes go on one branch as one PR; say which extra items were included</td></tr>
+          <tr><td>Review bot</td><td>Comment <code>@coderabbitai review</code>; about one review an hour, shared with the backend</td></tr>
+          <tr><td>Never</td><td>push to <code>main</code>, force-push, <code>--no-verify</code>, amend a pushed commit</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3>Where change requests come from</h3>
+      <div class="scroll"><table class="plain"><tbody>
+        <tr><td>Requests arrive as numbered reports (N1, N2 … N23) from the backend owner or testers, each with steps, expected result and the suspected cause.</td></tr>
+        <tr><td>The number goes in the branch, commit and PR title, so the history can be searched.</td></tr>
+        <tr><td>Lessons that become rules are written into <code>frontend/CLAUDE.md</code>.</td></tr>
+        <tr><td>After the Production release, tell the backend owner so the reporter can be told.</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+  <h3>Update the Test site after a merge</h3>
+<pre># in a clone of the mirror repository that Vercel watches
+git fetch origin &amp;&amp; git reset --hard origin/main
+git ls-files | grep -v -x -e .coderabbit.yaml \
+  -e .github/workflows/quality-gate.yml | xargs rm -f
+git -C &lt;path-to-rationsmart&gt; archive "&lt;main-sha&gt;:frontend" | tar -x
+git add -A &amp;&amp; git commit -m "chore: sync with ucdavis/rationsmart frontend/ @ &lt;main-sha&gt;"
+git push origin main          # Vercel builds and updates the Test URL</pre>
+  <p class="meta">The two kept files belong to the mirror itself. Check the Vercel build status on the pushed commit before announcing the change.</p>
+  <h3>Accounts for testing</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Need</th><th>How</th></tr></thead>
+    <tbody>
+      <tr><td>A normal user on Test</td><td>Register on the Test site with a mailbox you can read, verify the e-mail, sign in.</td></tr>
+      <tr><td>Admin screens on Test</td><td>An existing admin switches on Admin for your account in User Management.</td></tr>
+      <tr><td>First admin on a new server</td><td>Backend owner: Deploy workflow, action <code>create-admin</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note warn"><b>No credentials in files.</b> Never put PINs, tokens or e-mail addresses of real people in code, tests, documents or pull requests.</div>
+</section>
+
+<section class="sheet" id="s16">
+  <h2><span class="no">16</span>Environments and release</h2>
+  <p class="lead">Every release is started by a person. Nothing deploys on its own when code reaches <code>main</code>.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Environment</th><th>URL</th><th>Runs on</th><th>Service worker</th><th>Updated by</th></tr></thead>
+    <tbody>
+      <tr><td>Local</td><td><code>localhost:3000</code></td><td><code>npm run dev</code></td><td>off</td><td>you</td></tr>
+      <tr><td>Test</td><td>rationsmart-testing.vercel.app</td><td>Vercel, test backend</td><td>off (<code>DISABLE_PWA</code>)</td><td>sync of <code>frontend/</code> to the mirror repository</td></tr>
+      <tr><td>Production</td><td>rationsmart.ucdavis.edu</td><td>Azure VM, Docker</td><td>on</td><td>GitHub Actions → Deploy</td></tr>
+    </tbody>
+  </table></div>
+  <figure>
+    <svg viewBox="0 0 760 250" role="img" aria-label="Release pipeline">
+      <defs><marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker></defs>
+      <rect x="10" y="20" width="140" height="58" rx="8" class="d-box"/><text x="22" y="44" class="d-t">Feature branch</text><text x="22" y="62" class="d-s">gate passes locally</text>
+      <rect x="175" y="20" width="150" height="58" rx="8" class="d-box"/><text x="187" y="44" class="d-t">Pull request</text><text x="187" y="62" class="d-s">CI + CodeRabbit + CodeQL</text>
+      <rect x="350" y="20" width="140" height="58" rx="8" class="d-acc"/><text x="362" y="44" class="d-t">Merge to main</text><text x="362" y="62" class="d-s">1 approving review</text>
+      <path d="M150,49 H171" class="d-a" marker-end="url(#a7)"/><path d="M325,49 H346" class="d-a" marker-end="url(#a7)"/>
+      <path d="M420,78 V130 H446" class="d-a" marker-end="url(#a7)"/>
+      <path d="M420,130 V208 H446" class="d-a" marker-end="url(#a7)"/>
+      <text x="364" y="126" class="d-g">Test</text>
+      <text x="340" y="204" class="d-g">Production</text>
+      <rect x="450" y="104" width="140" height="52" rx="8" class="d-box"/><text x="462" y="126" class="d-t">Sync to mirror</text><text x="462" y="143" class="d-s">frontend/ → mirror repo</text>
+      <rect x="615" y="104" width="135" height="52" rx="8" class="d-acc"/><text x="627" y="126" class="d-t">Vercel build</text><text x="627" y="143" class="d-s">Test URL updates</text>
+      <path d="M590,130 H611" class="d-a" marker-end="url(#a7)"/>
+      <rect x="450" y="178" width="140" height="62" rx="8" class="d-box"/><text x="462" y="199" class="d-t">Actions → Deploy</text><text x="462" y="216" class="d-s">app-release · frontend</text><text x="462" y="231" class="d-s">approve "stage"</text>
+      <rect x="615" y="178" width="135" height="62" rx="8" class="d-acc"/><text x="627" y="199" class="d-t">Azure VM</text><text x="627" y="216" class="d-s">build image, restart,</text><text x="627" y="231" class="d-s">smoke test, rollback</text>
+      <path d="M590,209 H611" class="d-a" marker-end="url(#a7)"/>
+    </svg>
+  </figure>
+  <div class="grid2">
+    <div>
+      <h3>Release the frontend to Production</h3>
+<pre>gh workflow run deploy.yml --ref main \
+  -f action=app-release -f target=frontend</pre>
+      <p class="meta">Or GitHub → Actions → Deploy → Run workflow, branch <b>main</b>. Someone approves the <b>stage</b> environment. A frontend-only release skips migrations and the database backup.</p>
+    </div>
+    <div>
+      <h3>Roll back</h3>
+<pre>gh workflow run deploy.yml --ref main \
+  -f action=rollback -f target=frontend</pre>
+      <p class="meta">Restores the previous frontend image. The release itself also rolls back automatically when its smoke test fails.</p>
+    </div>
+  </div>
+  <div class="note warn"><b>Order matters.</b> When a frontend change needs a new backend endpoint, release the backend first. Deploy only runs from <code>main</code>, by design.</div>
+</section>
+
+<section class="sheet" id="s17">
+  <h2><span class="no">17</span>Configuration</h2>
+  <p class="lead">The proxy reads the backend address when the server starts, so one image works in every environment. Real values are never committed; <code>.env.example</code> lists the names.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Variable</th><th>When read</th><th>Example</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>BACKEND_HOST</code></td><td>runtime</td><td><code>api</code></td><td>Backend host. Unset → the proxy refuses every call (fails closed).</td></tr>
+      <tr><td><code>BACKEND_PORT</code></td><td>runtime</td><td><code>8000</code></td><td>Backend port.</td></tr>
+      <tr><td><code>BACKEND_PROTOCOL</code></td><td>runtime</td><td><code>http</code></td><td><code>https</code> when the backend has TLS.</td></tr>
+      <tr><td><code>BACKEND_ENV</code></td><td>runtime</td><td><code>dev</code></td><td>Label in the <code>x-backend-env</code> response header.</td></tr>
+      <tr><td><code>DISABLE_PWA</code></td><td>build</td><td><code>true</code></td><td>No service worker (Test).</td></tr>
+      <tr><td><code>NEXT_PUBLIC_DEBUG_API</code></td><td>build</td><td><code>true</code></td><td>Logs API traffic in the browser. Never on a public deployment.</td></tr>
+      <tr><td><code>KEEP_CONSOLE</code></td><td>build</td><td><code>true</code></td><td>Keeps <code>console.*</code> in the bundle.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Run it locally</h3>
+<pre>cd frontend
+cp .env.example .env.development     # point BACKEND_HOST at a test backend
+npx -y node@20 $(which npm) ci
+npx -y node@20 $(which npm) run dev  # http://localhost:3000</pre>
+  <h3>Run the production image</h3>
+<pre>docker compose -f frontend/docker-compose.yml up -d   # needs the backend's network
+# health check inside the image: GET http://127.0.0.1:3000/manifest.json</pre>
+  <div class="note"><b>Where secrets live.</b> Azure names and keys are GitHub environment variables and secrets of the <b>stage</b> environment, read by the Deploy workflow. Local machine details go in the untracked <code>CLAUDE.local.md</code> and <code>.env.development</code>, never in code.</div>
+</section>
+
+<section class="sheet" id="s18">
+  <h2><span class="no">18</span>Security rules</h2>
+  <p class="lead">These came from an external audit and are now invariants. Each one has a reason; ask before relaxing any of them.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Rule</th><th>Where</th><th>Protects against</th></tr></thead>
+    <tbody>
+      <tr><td>Token only in an httpOnly cookie</td><td>proxy, <code>/api/session</code></td><td>token theft by injected script</td></tr>
+      <tr><td>Proxy forwards <code>/v1/*</code> only, allowlists headers, 5 MB cap</td><td><code>api/proxy</code></td><td>reaching internal routes, leaking headers</td></tr>
+      <tr><td>Service worker never caches <code>/api/proxy/*</code></td><td><code>next.config.js</code></td><td>one user's data shown to the next on a shared phone</td></tr>
+      <tr><td>Strict Content-Security-Policy; only YouTube no-cookie may be framed</td><td><code>next.config.js</code></td><td>loading or sending to other sites</td></tr>
+      <tr><td>Backend URLs pass <code>safeExternalUrl()</code> before opening</td><td><code>lib/safe-url.ts</code></td><td><code>javascript:</code> and look-alike links</td></tr>
+      <tr><td>Old PIN never in a URL or storage</td><td><code>pendingPinReset</code> (memory)</td><td>PIN in logs or history</td></tr>
+      <tr><td>No logging of bodies, tokens or personal data; <code>console</code> stripped in production</td><td>whole app</td><td>leaks through logs</td></tr>
+      <tr><td>Admin guard in <code>admin/layout.tsx</code></td><td>UI only</td><td>accidental access (the backend enforces the real check)</td></tr>
+      <tr><td>No IPs, project IDs or local paths in tracked files</td><td>repository</td><td>exposing infrastructure in a public repo</td></tr>
+      <tr><td>CI actions pinned by commit SHA, read-only permissions</td><td><code>.github/workflows</code></td><td>supply-chain changes</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="sheet" id="s19">
+  <h2><span class="no">19</span>Dependencies</h2>
+  <p class="lead">The stack is lean on purpose. Add a package only with a clear need; every one costs download size on a phone.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Package</th><th>Stay on</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td><code>next</code>, <code>eslint-config-next</code></td><td>15.5.x, exact</td><td>Next 16 changes the bundler and linting; plan it separately.</td></tr>
+      <tr><td>Node</td><td>20</td><td>Vitest 5 and Next 16 want Node 22: a separate decision.</td></tr>
+      <tr><td><code>vitest</code></td><td>4.1.x</td><td>works on Node 20, no vulnerable <code>tinypool</code>.</td></tr>
+      <tr><td><code>react</code>, <code>react-dom</code></td><td>19</td><td>required by Next 15.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Overrides in <code>package.json</code> (keep until the parent package is fixed)</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Override</th><th>Because</th></tr></thead>
+    <tbody>
+      <tr><td><code>postcss ^8.5.23</code> under <code>next</code></td><td>Next 15.5 bundles an older postcss.</td></tr>
+      <tr><td><code>serialize-javascript ^7.1.3</code></td><td>the PWA plugin's Workbox pins a vulnerable version.</td></tr>
+      <tr><td><code>uuid ^11.1.1</code></td><td><code>exceljs</code> allows only uuid 8.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Updating dependencies</h3>
+  <ol class="steps">
+    <li><div><code>npm install</code>, then <code>npm update</code>: one lockfile refresh usually closes many Dependabot alerts at once.</div></li>
+    <li><div><code>npm audit --omit=optional</code> → 0 moderate or higher.</div></li>
+    <li><div>Full gate, then <code>npm run build</code> (it must produce <code>public/sw.js</code>).</div></li>
+    <li><div>Commit <code>package.json</code> and <code>package-lock.json</code> together; close the Dependabot PRs the refresh covered.</div></li>
+  </ol>
+  <div class="note"><b>Single Dependabot PR?</b> A lockfile-only bump can be approved and merged on its own. If it is behind <code>main</code>, press <b>Update branch</b> first. Build-time packages need no Production deploy.</div>
+</section>
+
+<section class="sheet" id="s20">
+  <h2><span class="no">20</span>Troubleshooting</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>Old screens after a release</td><td>service worker still serving the previous build</td><td>Reload twice, or browser settings → site data → clear. On a computer: DevTools → Application → Service Workers → Unregister.</td></tr>
+      <tr><td>A label stays English</td><td>English text in code differs from column A, or the cell is blank</td><td>Run <code>npm run i18n:check</code>; match column A exactly.</td></tr>
+      <tr><td>Whole app English in a language</td><td>no sheet column with that code, or the build predates it</td><td>Add the "Name (code)" column; deploy.</td></tr>
+      <tr><td>Language missing from Profile</td><td>not assigned to the user's country</td><td>Admin → Country/Language.</td></tr>
+      <tr><td>Every API call returns 500</td><td><code>BACKEND_HOST</code> unset on the server</td><td>Set the variable; restart.</td></tr>
+      <tr><td>Which backend am I using?</td><td>–</td><td>Look at the <code>x-backend-env</code> header on any <code>/api/proxy</code> response.</td></tr>
+      <tr><td>Signed out on every reload</td><td>blocked site data or private window</td><td>Allow site data; the session cookie is <code>Path=/api</code>.</td></tr>
+      <tr><td>Install banner keeps appearing</td><td>dismissal is stored per site; it returns after 7 days</td><td>Expected. Install state is per web address.</td></tr>
+      <tr><td>Deploy refused</td><td>run started from a branch</td><td>Start it from <code>main</code>.</td></tr>
+      <tr><td>A merge is blocked</td><td>review missing or branch behind</td><td>Get an approval; press Update branch.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Landmines (read before touching)</h3>
+  <div class="scroll"><table class="plain"><tbody>
+    <tr><td>Never enable <code>skipHydration</code> on the store: sign-in stops persisting.</td></tr>
+    <tr><td>Use <code>CustomSelect</code>, not <code>&lt;select&gt;</code>, for new dropdowns.</td></tr>
+    <tr><td>Diet limits: send only the keys the user typed; never merge defaults under them.</td></tr>
+    <tr><td>A typed <code>0</code> in a feed limit is an error to show, never silently dropped.</td></tr>
+    <tr><td>Sheets and dialogs sit inside the 480 px column, not the whole window.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sheet" id="s21">
+  <h2><span class="no">21</span>Glossary</h2>
+  <p class="lead">Feed and animal terms used across the screens and the code. The field names are the ones the API sends.</p>
+  <div class="grid2">
+    <div>
+      <h3>Feed nutrients (per kg of dry matter)</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Term</th><th>Meaning</th><th>Field</th></tr></thead>
+        <tbody>
+          <tr><td>DM</td><td>dry matter: what is left without water, %</td><td><code>fd_dm</code></td></tr>
+          <tr><td>As-fed</td><td>the feed as given, water included</td><td><code>*_asfed</code></td></tr>
+          <tr><td>Ash</td><td>minerals left after burning</td><td><code>fd_ash</code></td></tr>
+          <tr><td>CP</td><td>crude protein</td><td><code>fd_cp</code></td></tr>
+          <tr><td>NPN</td><td>non-protein nitrogen (as CP)</td><td><code>fd_npn_cp</code></td></tr>
+          <tr><td>EE</td><td>ether extract: fat</td><td><code>fd_ee</code></td></tr>
+          <tr><td>ST</td><td>starch</td><td><code>fd_st</code></td></tr>
+          <tr><td>NDF</td><td>neutral detergent fibre: total fibre</td><td><code>fd_ndf</code></td></tr>
+          <tr><td>ADF</td><td>acid detergent fibre: less digestible fibre</td><td><code>fd_adf</code></td></tr>
+          <tr><td>LG</td><td>lignin</td><td><code>fd_lg</code></td></tr>
+          <tr><td>NDIN / ADIN</td><td>nitrogen bound in NDF / ADF</td><td><code>fd_ndin</code>, <code>fd_adin</code></td></tr>
+          <tr><td>Ca, P</td><td>calcium, phosphorus</td><td><code>fd_ca</code>, <code>fd_p</code></td></tr>
+        </tbody>
+      </table></div>
+      <p class="meta">Mineral feeds show 4 fields (DM, Ash, Ca, P); additives all 13; other feeds 12 (no NPN).</p>
+    </div>
+    <div>
+      <h3>Animal and diet</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>Animal type</td><td>Lactating Cow, Dry Cow, Heifer, Baby Calf/Heifer (<code>physiological_state</code>)</td></tr>
+          <tr><td>BW</td><td>body weight, kg; BW gain kg/day</td></tr>
+          <tr><td>BCS</td><td>body condition score, 1–5</td></tr>
+          <tr><td>DIM</td><td>days in milk (lactating cows only)</td></tr>
+          <tr><td>Parity</td><td>number of calvings</td></tr>
+          <tr><td>ECM</td><td>energy-corrected milk</td></tr>
+          <tr><td>DMI</td><td>dry matter intake, kg/day</td></tr>
+          <tr><td>NEL</td><td>net energy for lactation, Mcal</td></tr>
+          <tr><td>MP</td><td>metabolizable protein</td></tr>
+          <tr><td>Ym</td><td>methane as % of gross energy</td></tr>
+          <tr><td>Forage</td><td>grass, hay, straw, silage; every diet needs one</td></tr>
+          <tr><td>Concentrate</td><td>grain, cakes, brans</td></tr>
+          <tr><td>Complete diet</td><td>ready mix; counts as forage</td></tr>
+          <tr><td>Inclusion limit</td><td>a feed's own min/max kg as-fed</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="s22">
+  <h2><span class="no">22</span>Handover checklist</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Item</th><th>Status today</th><th>Action for the new owner</th></tr></thead>
+    <tbody>
+      <tr><td>GitHub access to <code>ucdavis/rationsmart</code> with write + review rights</td><td><span class="chip amber">to grant</span></td><td>Ask a repository admin.</td></tr>
+      <tr><td>Approver for the <b>stage</b> environment (Production deploys)</td><td><span class="chip amber">to grant</span></td><td>Ask the backend owner.</td></tr>
+      <tr><td>Test hosting (Vercel project + mirror repository)</td><td><span class="chip amber">to move</span></td><td>Move to an organisation account, or replace with a Test stage on Azure.</td></tr>
+      <tr><td>Native review of AI-drafted translations</td><td><span class="chip amber">open</span></td><td>Send new rows to reviewers per language.</td></tr>
+      <tr><td>Tigrigna and French columns</td><td><span class="chip amber">58 rows blank each</span></td><td>Fill them, then add the code to the header (<a class="xref" href="#s10">section 10</a>, recipe C).</td></tr>
+      <tr><td>Arabic</td><td><span class="chip red">blocked</span></td><td>Right-to-left layout first.</td></tr>
+      <tr><td>Next 16 / Node 22 upgrade</td><td><span class="chip">planned</span></td><td>Separate project; not urgent.</td></tr>
+      <tr><td>Error monitoring in the app</td><td><span class="chip amber">none</span></td><td>Errors are only seen by users. Consider adding a monitoring service (needs a CSP change).</td></tr>
+      <tr><td>Register screen country list</td><td><span class="chip amber">native select</span></td><td>Move to <code>CustomSelect</code> like every other dropdown.</td></tr>
+      <tr><td>Offline use</td><td><span class="chip">limited</span></td><td>Screens open from cache; diets need internet. Fine for now.</td></tr>
+      <tr><td>Open Dependabot alerts on <code>frontend/</code></td><td><span class="chip">0</span></td><td>Keep at 0 (<a class="xref" href="#s19">section 19</a>).</td></tr>
+    </tbody>
+  </table></div>
+  <h3>First day</h3>
+  <ol class="steps">
+    <li><div>Clone, run locally against the test backend (<a class="xref" href="#s17">section 17</a>).</div></li>
+    <li><div>Run the full gate; all of it should pass (<a class="xref" href="#s14">section 14</a>).</div></li>
+    <li><div>Change one label end to end in a branch (<a class="xref" href="#s10">section 10</a>, recipe A) and open a draft pull request.</div></li>
+    <li><div>Read <code>frontend/CLAUDE.md</code> sections 6, 10 and 21 for the detailed history behind the rules here.</div></li>
+  </ol>
+  <h3>Related documents in the repository</h3>
+  <div class="scroll"><table class="plain"><tbody>
+    <tr><td><code>DEPLOYMENT.md</code>, <code>INFRASTRUCTURE.md</code>, <code>docs/RationSmart-Deployment.pdf</code>: servers and releases</td></tr>
+    <tr><td><code>CONFIGURATION.md</code>, <code>SECURITY.md</code>, <code>TROUBLESHOOTING.md</code>: whole system</td></tr>
+    <tr><td><code>frontend/README.md</code>: quick start</td></tr>
+  </tbody></table></div>
+</section>
+
+<script>
+// Download the print-ready PDF published beside this page. The viewer blocks
+// direct downloads, so the file goes through the `downloads` capability; the
+// button only appears where that capability is available.
+(function () {
+  var box = document.getElementById("dlbox");
+  var btn = document.getElementById("dlbtn");
+  var msg = document.getElementById("dlmsg");
+  var FILE = "RationSmart-Frontend-Handbook.pdf";
+  var pdf = null;
+  function load() {
+    if (!pdf) pdf = fetch(FILE).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.blob();
+    });
+    return pdf;
+  }
+  if (!window.claude || !window.claude.use) return;
+  window.claude.use("downloads").then(function (downloads) {
+    if (!downloads) return;
+    box.hidden = false;
+    load().catch(function () { pdf = null; });
+    btn.addEventListener("click", function () {
+      btn.disabled = true;
+      load().then(function (blob) {
+        return downloads.save({ filename: FILE, data: blob });
+      }).then(function () {
+        msg.textContent = "Saved. Check your Downloads folder.";
+      }).catch(function (err) {
+        var code = err && err.code;
+        if (code === "declined") msg.textContent = "Download cancelled.";
+        else if (code === "rate_limited") msg.textContent = "A download is already waiting for your answer.";
+        else if (code === "host_unavailable") msg.textContent = "This app can't save files. Open the page in a browser or on a computer.";
+        else { pdf = null; msg.textContent = "The PDF could not be downloaded here. Try again in a browser."; }
+      }).then(function () { btn.disabled = false; });
+    });
+  }).catch(function () {});
+})();
+</script>
+</html>
