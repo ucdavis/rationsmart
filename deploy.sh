@@ -231,6 +231,14 @@ smoke_test() {
   [[ "$code" == "404" ]] || { log "expected 404 for /docs through the gateway ($base), got $code"; return 1; }
   dc backend exec -T api python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)" \
     || { log "api /health failed (database or redis down?)"; return 1; }
+  # The links in emails must reach the app through the gateway (the only /v1 paths it lets through).
+  # A made-up token gets the app's own "link invalid" page (400) and changes nothing; a 404 means
+  # the gateway blocks the path (PIN-1: the Forgot PIN link was missing there).
+  local link
+  for link in /v1/auth/verify-email-link /v1/auth/reset-pin-link; do
+    code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 ${tls[@]+"${tls[@]}"} "$base$link?token=smoke-test" || true)"
+    [[ "$code" == "400" ]] || { log "expected 400 for $link with a made-up token through the gateway ($base), got $code"; return 1; }
+  done
   log "smoke test passed"
 }
 
