@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import { useState } from "react";
 import { render, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import PinInput from "@/components/ui/PinInput";
@@ -121,5 +122,70 @@ describe("PinInput", () => {
     fireEvent.keyDown(third, { key: "Backspace" });
     // Third box was already empty, so it clears the previous.
     expect(onChange).toHaveBeenCalledWith("1");
+  });
+});
+
+// Bug fix: clearing a box in the middle used to pull the later digits left
+// into it ("123456", clear box 3 → boxes showed 1 2 4 5 6 _).
+describe("PinInput — clearing a box in the middle", () => {
+  function Controlled({ onPin }: { onPin: (v: string) => void }) {
+    const [pin, setPin] = useState("");
+    return (
+      <PinInput
+        value={pin}
+        onChange={(v) => {
+          setPin(v);
+          onPin(v);
+        }}
+      />
+    );
+  }
+  const boxes = (c: HTMLElement) => Array.from(c.querySelectorAll("input")).map((i) => i.value);
+
+  function typeAll(c: HTMLElement) {
+    "123456".split("").forEach((d, i) => {
+      fireEvent.change(c.querySelectorAll("input")[i] as HTMLInputElement, {
+        target: { value: d },
+      });
+    });
+  }
+
+  it("leaves that box blank and the later digits where they were", () => {
+    const onPin = vi.fn();
+    const { container } = render(<Controlled onPin={onPin} />);
+    typeAll(container);
+    fireEvent.change(container.querySelectorAll("input")[2] as HTMLInputElement, {
+      target: { value: "" },
+    });
+    expect(boxes(container)).toEqual(["1", "2", "", "4", "5", "6"]);
+    // Incomplete: only the digits before the gap reach the screen.
+    expect(onPin).toHaveBeenLastCalledWith("12");
+  });
+
+  it("Backspace from the next box blanks only the previous box", () => {
+    const onPin = vi.fn();
+    const { container } = render(<Controlled onPin={onPin} />);
+    typeAll(container);
+    const inputs = container.querySelectorAll("input");
+    fireEvent.change(inputs[3] as HTMLInputElement, { target: { value: "" } });
+    fireEvent.keyDown(inputs[3] as HTMLInputElement, { key: "Backspace" });
+    expect(boxes(container)).toEqual(["1", "2", "", "", "5", "6"]);
+  });
+
+  it("refilling the blank box completes the PIN again", () => {
+    const onPin = vi.fn();
+    const { container } = render(<Controlled onPin={onPin} />);
+    typeAll(container);
+    const third = container.querySelectorAll("input")[2] as HTMLInputElement;
+    fireEvent.change(third, { target: { value: "" } });
+    fireEvent.change(third, { target: { value: "9" } });
+    expect(boxes(container)).toEqual(["1", "2", "9", "4", "5", "6"]);
+    expect(onPin).toHaveBeenLastCalledWith("129456");
+  });
+
+  it("the screen clearing the PIN empties every box", () => {
+    const { container, rerender } = render(<PinInput value="123456" onChange={() => {}} />);
+    rerender(<PinInput value="" onChange={() => {}} />);
+    expect(boxes(container)).toEqual(["", "", "", "", "", ""]);
   });
 });
