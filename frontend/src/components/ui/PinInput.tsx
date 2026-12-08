@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, KeyboardEvent, ClipboardEvent } from "react";
+import { useRef, useState, KeyboardEvent, ClipboardEvent } from "react";
 import { LEGACY_PIN_LENGTH, PIN_LENGTH } from "@/lib/validators";
 import { COLORS } from "@/lib/colors";
 import { useT } from "@/lib/i18n-ui";
@@ -51,32 +51,49 @@ export default function PinInput({
   const refs = allRefs.slice(0, length);
 
   const indices = Array.from({ length }, (_, i) => i);
-  const digits = indices.map((i) => value[i] ?? "");
   const lastIndex = length - 1;
+  const toBoxes = (v: string) => indices.map((i) => v[i] ?? "");
+
+  // Each box keeps its own digit, so clearing a box in the middle leaves it
+  // blank instead of pulling the later digits left into it. The parent only
+  // ever gets the digits BEFORE the first blank box: a PIN with a gap reads
+  // as incomplete (every screen checks the length), never as a shorter PIN.
+  const [boxes, setBoxes] = useState<string[]>(() => toBoxes(value));
+  const [sent, setSent] = useState(value);
+  // The parent changed the value itself (cleared it after an error, restored
+  // it): show that value. Adjusting state during render, per the React docs.
+  if (value !== sent) {
+    setSent(value);
+    setBoxes(toBoxes(value));
+  }
+
+  const commit = (next: string[]) => {
+    const firstBlank = next.indexOf("");
+    const pin = next.slice(0, firstBlank === -1 ? length : firstBlank).join("");
+    setBoxes(next);
+    setSent(pin);
+    onChange(pin);
+    if (pin.length === length) onComplete?.(pin);
+  };
 
   const handleChange = (index: number, char: string) => {
     if (disabled) return;
     if (!/^\d?$/.test(char)) return;
-    const arr = digits.slice();
-    arr[index] = char;
-    const next = arr.join("").replace(/\s/g, "");
-    onChange(next);
-
+    const next = boxes.slice();
+    next[index] = char;
+    commit(next);
     if (char && index < lastIndex) {
       refs[index + 1]?.current?.focus();
-    }
-    if (next.length === length) {
-      onComplete?.(next);
     }
   };
 
   const handleKeyDown = (index: number, e: KeyboardEvent<HTMLInputElement>) => {
     if (disabled) return;
     if (e.key === "Backspace") {
-      if (!digits[index] && index > 0) {
-        const arr = digits.slice();
-        arr[index - 1] = "";
-        onChange(arr.join("").trimEnd());
+      if (!boxes[index] && index > 0) {
+        const next = boxes.slice();
+        next[index - 1] = "";
+        commit(next);
         refs[index - 1]?.current?.focus();
       }
     } else if (e.key === "ArrowLeft" && index > 0) {
@@ -90,10 +107,9 @@ export default function PinInput({
     if (disabled) return;
     e.preventDefault();
     const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, length);
-    onChange(pasted);
+    commit(toBoxes(pasted));
     const focusIndex = Math.min(pasted.length, lastIndex);
     refs[focusIndex]?.current?.focus();
-    if (pasted.length === length) onComplete?.(pasted);
   };
 
   // 6 boxes is the new default; the row is narrower per box so the strip
@@ -117,7 +133,7 @@ export default function PinInput({
             .replace("${n}", String(index + 1))
             .replace("${total}", String(length))}
           maxLength={1}
-          value={(digits[index] ?? "").trim() || ""}
+          value={boxes[index] ?? ""}
           onChange={(e) => handleChange(index, e.target.value)}
           onKeyDown={(e) => handleKeyDown(index, e)}
           onPaste={handlePaste}
