@@ -127,6 +127,21 @@ _LOGIN_FORBIDDEN = {
 }
 
 
+def _log_login_success(request: Request, user, needs_reset: bool) -> None:
+    """One INFO line per successful login: who (user id, never the email), from where, with what.
+
+    Without it a flood of correct logins can't be traced to an account (2026-12-08). The client
+    IP is the PWA proxy's until the proxy forwards the visitor's address.
+    """
+    client_ip = request.client.host if request.client else "unknown"
+    agent = (request.headers.get("user-agent") or "unknown")[:80]
+    logger.info(
+        "Login succeeded%s (client %s, agent %s)",
+        " (PIN reset required)" if needs_reset else "", client_ip, agent,
+        extra={"user_id": str(user.id)},
+    )
+
+
 def _too_many_pin_tries(wait_s: int) -> HTTPException:
     """429 for a locked account (app/pin_attempts.py); Retry-After lets the PWA show the wait."""
     minutes = max(1, math.ceil(wait_s / 60))
@@ -180,6 +195,7 @@ async def login(request: Request, body: UserLogin, db: AsyncSession = Depends(ge
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=_LOGIN_FORBIDDEN[error])
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=error)
 
+    _log_login_success(request, user, needs_reset)
     if needs_reset:
         return LoginResponse(
             success=True,
