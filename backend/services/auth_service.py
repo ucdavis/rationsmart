@@ -67,6 +67,21 @@ def is_legacy_hash(hashed_pin: str) -> bool:
     return not hashed_pin.startswith("$2b$")
 
 
+# One answer for "no such account" and "wrong PIN" (same words the PWA shows for a 401),
+# so neither login nor set-new-pin tells which emails are registered.
+LOGIN_FAILED = "Email or PIN is incorrect."
+
+# bcrypt hash (default cost 12, like hash_pin) of a random 32-character secret no PIN can
+# match. Checked when there is no account, so an unknown email takes as long as a wrong
+# PIN. A constant, so importing this module costs no bcrypt round.
+_DUMMY_PIN_HASH = "$2b$12$7FhebJ09dMSPzBHvfKvMv.IYnARXR6N3ijO1.ANsgncW86//OM4TC"
+
+
+def _burn_pin_check(pin: str) -> None:
+    """Spend one real bcrypt check on a hash nothing matches (timing only)."""
+    verify_bcrypt_pin(pin, _DUMMY_PIN_HASH)
+
+
 # ── Business logic ────────────────────────────────────────────────────────────
 
 _EMAIL_VERIFY_TOKEN_HOURS = 24
@@ -170,12 +185,13 @@ async def login(
     user = await repo.get_by_email(email)
 
     if not user or not user.pin_hash:
-        return None, "User not found. Please check the email address entered.", False
+        _burn_pin_check(pin)
+        return None, LOGIN_FAILED, False
 
     # PIN before account state (F27): only someone who knows the PIN learns that
     # the account is unverified, deleted or disabled; a wrong PIN looks the same for all.
     if not verify_pin(pin, user.pin_hash):
-        return None, "PIN is incorrect. Please try again.", False
+        return None, LOGIN_FAILED, False
 
     # An admin block wins over "verify your email": its link is refused anyway.
     if user.deactivated_by == "admin":
@@ -339,16 +355,16 @@ async def set_new_pin(
     Returns (True, message) on success, (False, error) on failure.
     Caller must commit.
     """
+    # Unknown email, an already upgraded PIN and a wrong old PIN all get LOGIN_FAILED, so
+    # this anonymous endpoint tells nothing about which emails are registered.
     repo = UserRepository(db)
     user = await repo.get_by_email(email)
-    if not user or not user.pin_hash:
-        return False, "User not found."
-
-    if not is_legacy_hash(user.pin_hash):
-        return False, "PIN already upgraded. Please use the regular change-PIN flow."
+    if not user or not user.pin_hash or not is_legacy_hash(user.pin_hash):
+        _burn_pin_check(old_pin)
+        return False, LOGIN_FAILED
 
     if not verify_pin(old_pin, user.pin_hash):
-        return False, "Current PIN is incorrect."
+        return False, LOGIN_FAILED
 
     await repo.update_pin_hash(user, hash_pin(new_pin))
     return True, "PIN upgraded successfully"
