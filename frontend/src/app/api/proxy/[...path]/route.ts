@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import http from "node:http";
 import https from "node:https";
+import { isIP } from "node:net";
 import { UPSTREAM_TIMEOUT_MS } from "@/lib/timeouts";
 import {
   clearSessionCookie,
@@ -36,7 +37,8 @@ const MAX_RESPONSE_BYTES = 10 * 1024 * 1024;
 
 // Only these request headers reach the backend. Everything else — cookies,
 // origin, x-forwarded-*, accept-encoding (we can't re-encode the response) —
-// is dropped.
+// is dropped. The visitor's IP is added separately below (N24): taken only
+// from the gateway's X-Real-IP, never from a client's own X-Forwarded-For.
 const FORWARD_REQUEST_HEADERS = new Set([
   "authorization",
   "content-type",
@@ -190,6 +192,15 @@ async function handler(req: NextRequest, { params }: RouteContext): Promise<Next
   // header (sessions from before the cookie existed) still wins.
   if (sessionToken && !forwardHeaders["authorization"] && !isLogin) {
     forwardHeaders["authorization"] = `Bearer ${sessionToken}`;
+  }
+  // N24: pass on the visitor's IP so the backend's per-IP limits (sign-in,
+  // PIN, diets) count each visitor separately instead of one bucket for this
+  // container. The gateway overwrites X-Real-IP on every request and this
+  // container has no public port, so the value is trusted; anything that is
+  // not a single valid address is ignored.
+  const visitorIp = req.headers.get("x-real-ip")?.trim();
+  if (visitorIp && isIP(visitorIp) !== 0) {
+    forwardHeaders["x-forwarded-for"] = visitorIp;
   }
   forwardHeaders["host"] = `${BACKEND_HOST}:${BACKEND_PORT}`;
   if (bodyBuffer) {

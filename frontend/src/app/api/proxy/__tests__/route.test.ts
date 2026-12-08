@@ -292,6 +292,56 @@ describe("request header forwarding", () => {
     expect(forwarded["accept-language"]).toBe("hi");
   });
 
+  // N24: the backend's per-IP limits need each visitor's IP, which only the
+  // gateway's X-Real-IP is trusted to carry.
+  describe("visitor IP (N24)", () => {
+    async function forwardedFor(headers: Record<string, string>) {
+      const mod = await loadHandler("10.0.0.1", "8000");
+      httpMock.plans.push({ statusCode: 200, chunks: ["{}"] });
+      const req = makeRequest(["v1", "auth", "countries"], { method: "GET", headers });
+      await callHandler(mod, req, ["v1", "auth", "countries"]);
+      return httpMock.calls[0].headers["x-forwarded-for"];
+    }
+
+    it("passes the gateway's X-Real-IP on as X-Forwarded-For", async () => {
+      expect(await forwardedFor({ "X-Real-IP": "203.0.113.7" })).toBe("203.0.113.7");
+    });
+
+    it("accepts an IPv6 address", async () => {
+      expect(await forwardedFor({ "X-Real-IP": "2001:db8::7" })).toBe("2001:db8::7");
+    });
+
+    it("sends none without X-Real-IP (local dev, no gateway)", async () => {
+      expect(await forwardedFor({})).toBeUndefined();
+    });
+
+    it.each(["abc", "203.0.113.7, 198.51.100.1", ""])(
+      "ignores an invalid X-Real-IP %j",
+      async (v) => {
+        expect(await forwardedFor({ "X-Real-IP": v })).toBeUndefined();
+      }
+    );
+
+    it("never passes on the client's own X-Forwarded-For", async () => {
+      expect(await forwardedFor({ "X-Forwarded-For": "1.2.3.4", "X-Real-IP": "203.0.113.7" })).toBe(
+        "203.0.113.7"
+      );
+    });
+
+    it("keeps the visitor IP on the redirect-follow request", async () => {
+      const mod = await loadHandler("10.0.0.1", "8000");
+      httpMock.plans.push({ statusCode: 307, headers: { location: "/v1/auth/countries/" } });
+      httpMock.plans.push({ statusCode: 200, chunks: ["{}"] });
+      const req = makeRequest(["v1", "auth", "countries"], {
+        method: "GET",
+        headers: { "X-Real-IP": "203.0.113.7" },
+      });
+      await callHandler(mod, req, ["v1", "auth", "countries"]);
+      expect(httpMock.calls).toHaveLength(2);
+      expect(httpMock.calls[1].headers["x-forwarded-for"]).toBe("203.0.113.7");
+    });
+  });
+
   it("rejects dot segments instead of forwarding them", async () => {
     const mod = await loadHandler("10.0.0.1", "8000");
     const req = makeRequest(["v1", "x"], { method: "GET" });
