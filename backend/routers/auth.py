@@ -146,14 +146,16 @@ async def _refuse_if_locked(email: str) -> None:
 
 
 @router.post("/login", response_model=LoginResponse, summary="Authenticate and receive a JWT token")
-@limiter.limit("10/minute")
+@limiter.limit("120/minute")
 async def login(request: Request, body: UserLogin, db: AsyncSession = Depends(get_db)):
     """
     Authenticate with email and PIN; returns a bearer JWT for use in `Authorization: Bearer <token>` headers.
 
     **Mandatory fields:** `email_id`, `pin`.
 
-    **Rate limit:** 10 requests / minute per IP.
+    **Rate limits:** 120 requests / minute per client IP, a safety net only: PWA traffic all
+    arrives from its proxy's one IP, so this is shared by every PWA user. The real guard
+    against guessing is the per-account lock below.
 
     - `401` — wrong credentials.
     - `403` — email address not yet verified; call `POST /v1/auth/resend-verification` to get a fresh link.
@@ -484,7 +486,9 @@ async def reset_pin_link_submit(
 
 
 @router.post("/change-pin", response_model=ChangePinResponse, summary="Change the current PIN")
+@limiter.limit("60/minute")
 async def change_pin(
+    request: Request,
     body: ChangePinRequest,
     current_user: UserInformationModel = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -517,7 +521,8 @@ async def change_pin(
 
 
 @router.post("/set-new-pin", summary="Upgrade legacy 4-digit PIN to a 6-digit PIN")
-async def set_new_pin(body: SetNewPinRequest, db: AsyncSession = Depends(get_db)):
+@limiter.limit("60/minute")
+async def set_new_pin(request: Request, body: SetNewPinRequest, db: AsyncSession = Depends(get_db)):
     """
     One-time PIN migration: upgrade a legacy 4-digit PIN to a new 6-digit bcrypt-hashed PIN.
 
@@ -674,7 +679,9 @@ class _PinBody(_BM):
 
 @router.post("/user-delete-account", response_model=UserDeleteAccountResponse,
              summary="Deactivate the authenticated user's own account")
+@limiter.limit("60/minute")
 async def delete_account(
+    request: Request,
     body: _PinBody,
     current_user: UserInformationModel = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
