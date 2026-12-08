@@ -18,6 +18,8 @@ The override replaces the gateway's configuration-directory mount and adds port 
 
 The local Nginx configuration preserves the application's routing and limits as of installation. If `gateway/nginx/conf.d/rationsmart.conf` changes later, reconcile those changes with this HTTPS configuration and the installed copy. Nginx trusts `CF-Connecting-IP` only from Cloudflare ranges so rate limits and upstream client IP headers identify the visitor.
 
+Sign-in and PIN calls (`/api/proxy/v1/auth/{login, register, forgot-pin, resend-verification, verify-email, set-new-pin, change-pin, user-delete-account}`) have their own `auth` zone: 15 per minute per visitor IP, burst 30, answered with JSON `{"detail": …}` and `Retry-After: 30`. The backend sees every PWA user as the PWA proxy's one IP, so its own login limit is a single shared bucket; this zone stops one caller from filling it for everyone (login flood, 2026-12-08). Nginx loads every `*.conf` in `/etc/rationsmart/nginx/`, so a temporary block can be a separate file there, for example `00-blocklist.conf` containing `deny 203.0.113.7;`, followed by `nginx -t` and `nginx -s reload` in the gateway container.
+
 ## Restore on a replacement VM
 
 First provision the normal app stacks and obtain the certificate/key from the administrator's secure backup. Use a secure transfer, never plaintext private keys in Run Command scripts, logs, email, or Git.
