@@ -138,9 +138,10 @@ def _too_many_pin_tries(wait_s: int) -> HTTPException:
     )
 
 
-async def _refuse_if_locked(email: str) -> None:
-    """Refuse any PIN check, the correct PIN included, while the account is locked."""
-    wait_s = await pin_attempts.locked_for(email)
+async def _claim_pin_attempt(email: str) -> None:
+    """Count this PIN attempt before checking it; refuse it (the correct PIN included) while
+    the account is locked. Counting first means parallel requests can't slip past the lock."""
+    wait_s = await pin_attempts.claim_attempt(email)
     if wait_s:
         raise _too_many_pin_tries(wait_s)
 
@@ -166,7 +167,7 @@ async def login(request: Request, body: UserLogin, db: AsyncSession = Depends(ge
       (here, change-pin, set-new-pin, user-delete-account) for 15 minutes, the correct PIN included.
       A PIN reset through the Forgot PIN link ends the lock.
     """
-    await _refuse_if_locked(body.email_id)
+    await _claim_pin_attempt(body.email_id)
     user, error, needs_reset = await auth_service.login(db, body.email_id, body.pin)
     if user or error in _LOGIN_FORBIDDEN:
         await pin_attempts.clear(body.email_id)            # the PIN was right
@@ -508,9 +509,9 @@ async def change_pin(
     # The account always comes from the token; the body's email is only cross-checked.
     if body.email_id != (current_user.email_id or "").strip().lower():
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You can only change your own PIN.")
-    await _refuse_if_locked(current_user.email_id)
     if body.current_pin == body.new_pin:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="New PIN must differ from current PIN")
+    await _claim_pin_attempt(current_user.email_id)
     success, message = await auth_service.change_pin(db, current_user, body.current_pin, body.new_pin)
     if not success:
         await pin_attempts.record_failure(current_user.email_id)
@@ -532,7 +533,7 @@ async def set_new_pin(request: Request, body: SetNewPinRequest, db: AsyncSession
     Returns `400` if the old PIN is incorrect or the new PIN format is invalid.
     `429` + `Retry-After` while the account is locked after too many wrong PINs (see login).
     """
-    await _refuse_if_locked(body.email_id)
+    await _claim_pin_attempt(body.email_id)
     success, message = await auth_service.set_new_pin(db, body.email_id, body.old_pin, body.new_pin)
     if not success:
         await pin_attempts.record_failure(body.email_id)
@@ -701,7 +702,7 @@ async def delete_account(
     """
     from datetime import datetime
 
-    await _refuse_if_locked(current_user.email_id)
+    await _claim_pin_attempt(current_user.email_id)
     success, message = await auth_service.deactivate_account(db, str(current_user.id), body.pin)
     if not success:
         await pin_attempts.record_failure(current_user.email_id)
