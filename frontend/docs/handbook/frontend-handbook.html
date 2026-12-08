@@ -1,5 +1,4 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationSmart Frontend Handbook</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -174,10 +173,6 @@ html { scroll-behavior: smooth; }
     <li><a href="#s21"><span>21</span>Glossary</a></li>
     <li><a href="#s22"><span>22</span>Handover checklist</a></li>
   </ul>
-  <div class="printbox screen-only" id="dlbox" hidden>
-    <button type="button" id="dlbtn">Download PDF (A4)</button>
-    <span id="dlmsg">The print-ready copy: 23 A4 pages, one section per page. Use it to print or share.</span>
-  </div>
   <p class="meta">Source: <code>ucdavis/rationsmart</code>, folder <code>frontend/</code>, <code>main</code> @ <code>d7fed92</code> · Written 7 Dec 2026 · Production: rationsmart.ucdavis.edu · Test: rationsmart-testing.vercel.app</p>
 </section>
 
@@ -677,7 +672,7 @@ fillTemplate(t("Delete ${name}?"),
         <li><div>Change column A of the same row to the identical new text. Otherwise every language silently falls back to English.</div></li>
         <li><div>Update the translations if the meaning changed, then run the gate.</div></li>
       </ol>
-      <div class="note warn"><b>Machine translations are drafts.</b> Have a native speaker check new rows, especially Amharic, Oromo and Tigrigna.</div>
+      <div class="note warn"><b>New translations are drafts.</b> Have a native speaker check new rows, especially Amharic, Oromo and Tigrigna.</div>
     </div>
     <div>
       <h3>C. Add a new language (example: Tigrigna, <code>ti</code>)</h3>
@@ -777,7 +772,7 @@ fillTemplate(t("Delete ${name}?"),
   <figure>
     <svg viewBox="0 0 760 120" role="img" aria-label="How a new build reaches an installed app">
       <defs><marker id="b3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker></defs>
-      <rect x="10" y="10" width="166" height="66" rx="8" class="d-box"/><text x="22" y="32" class="d-t">New build released</text><text x="22" y="50" class="d-s">new sw.js on the server</text>
+      <rect x="10" y="10" width="166" height="66" rx="8" class="d-box"/><text x="22" y="32" class="d-t">New build released</text><text x="22" y="50" class="d-s">new service worker</text>
       <rect x="204" y="10" width="166" height="66" rx="8" class="d-acc"/><text x="216" y="32" class="d-t">Service worker installs</text><text x="216" y="50" class="d-s">skipWaiting: no waiting</text><text x="216" y="66" class="d-s">for old tabs to close</text>
       <rect x="398" y="10" width="166" height="66" rx="8" class="d-acc"/><text x="410" y="32" class="d-t">Takes control</text><text x="410" y="50" class="d-s">clientsClaim: open</text><text x="410" y="66" class="d-s">pages switch over</text>
       <rect x="592" y="10" width="158" height="66" rx="8" class="d-box"/><text x="604" y="32" class="d-t">Next load</text><text x="604" y="50" class="d-s">shows the new build</text>
@@ -795,7 +790,7 @@ fillTemplate(t("Delete ${name}?"),
       <tr><td>Offline</td><td>Cached screens open; backend calls fail with a message; help says "Help needs internet."; a static offline page is pre-cached. The app reloads when the connection returns.</td><td><code>public/offline.html</code>, <code>next.config.js</code></td></tr>
       <tr><td>Logout</td><td>Clears the stored state and deletes the runtime cache, so the next user of a shared phone sees nothing.</td><td><code>lib/store.ts</code></td></tr>
       <tr><td>Test site</td><td>No service worker (<code>DISABLE_PWA=true</code>), so every reload gets the newest build.</td><td>build variable</td></tr>
-      <tr><td>Generated files</td><td><code>public/sw.js</code> and <code>workbox-*.js</code> are made by <code>next build</code> and not committed.</td><td><code>.gitignore</code></td></tr>
+      <tr><td>Generated files</td><td>The service-worker files are created by <code>next build</code> and are not stored in git.</td><td><code>.gitignore</code></td></tr>
     </tbody>
   </table></div>
   <div class="note warn"><b>Stuck on an old version?</b> Close and reopen the app twice (the first opening installs the new worker). On a computer: DevTools → Application → Service Workers → Unregister, then reload.</div>
@@ -851,7 +846,7 @@ done</pre>
           <tr><td>Commit</td><td><code>fix(pwa): N23 — what changed</code>, body says why</td></tr>
           <tr><td>Pull request</td><td>to <code>ucdavis/rationsmart</code>, base <code>main</code>; body: cause, fix, tests, notes</td></tr>
           <tr><td>Grouping</td><td>Similar fixes go on one branch as one PR; say which extra items were included</td></tr>
-          <tr><td>Review bot</td><td>Comment <code>@coderabbitai review</code>; about one review an hour, shared with the backend</td></tr>
+          <tr><td>Code review</td><td>CodeRabbit reviews each pull request (settings in <code>.coderabbit.yaml</code>); about one review an hour, shared with the backend</td></tr>
           <tr><td>Never</td><td>push to <code>main</code>, force-push, <code>--no-verify</code>, amend a pushed commit</td></tr>
         </tbody>
       </table></div>
@@ -861,27 +856,19 @@ done</pre>
       <div class="scroll"><table class="plain"><tbody>
         <tr><td>Requests arrive as numbered reports (N1, N2 … N23) from the backend owner or testers, each with steps, expected result and the suspected cause.</td></tr>
         <tr><td>The number goes in the branch, commit and PR title, so the history can be searched.</td></tr>
-        <tr><td>Lessons that become rules are written into <code>frontend/CLAUDE.md</code>.</td></tr>
+        <tr><td>Lessons that become rules are added to this handbook (source in <code>frontend/docs/handbook/</code>).</td></tr>
         <tr><td>After the Production release, tell the backend owner so the reporter can be told.</td></tr>
       </tbody></table></div>
     </div>
   </div>
   <h3>Update the Test site after a merge</h3>
-<pre># in a clone of the mirror repository that Vercel watches
-git fetch origin &amp;&amp; git reset --hard origin/main
-git ls-files | grep -v -x -e .coderabbit.yaml \
-  -e .github/workflows/quality-gate.yml | xargs rm -f
-git -C &lt;path-to-rationsmart&gt; archive "&lt;main-sha&gt;:frontend" | tar -x
-git add -A &amp;&amp; git commit -m "chore: sync with ucdavis/rationsmart frontend/ @ &lt;main-sha&gt;"
-git push origin main          # Vercel builds and updates the Test URL</pre>
-  <p class="meta">The two kept files belong to the mirror itself. Check the Vercel build status on the pushed commit before announcing the change.</p>
+<p>Test is a separate Vercel deployment. After a merge, the contents of <code>frontend/</code> on <code>main</code> are copied into a mirror repository that Vercel builds, and the Test URL updates. This is a temporary setup (see the handover checklist); check the Vercel build before announcing a change.</p>
   <h3>Accounts for testing</h3>
   <div class="scroll"><table>
     <thead><tr><th>Need</th><th>How</th></tr></thead>
     <tbody>
       <tr><td>A normal user on Test</td><td>Register on the Test site with a mailbox you can read, verify the e-mail, sign in.</td></tr>
       <tr><td>Admin screens on Test</td><td>An existing admin switches on Admin for your account in User Management.</td></tr>
-      <tr><td>First admin on a new server</td><td>Backend owner: Deploy workflow, action <code>create-admin</code>.</td></tr>
     </tbody>
   </table></div>
   <div class="note warn"><b>No credentials in files.</b> Never put PINs, tokens or e-mail addresses of real people in code, tests, documents or pull requests.</div>
@@ -957,7 +944,7 @@ npx -y node@20 $(which npm) run dev  # http://localhost:3000</pre>
   <h3>Run the production image</h3>
 <pre>docker compose -f frontend/docker-compose.yml up -d   # needs the backend's network
 # health check inside the image: GET http://127.0.0.1:3000/manifest.json</pre>
-  <div class="note"><b>Where secrets live.</b> Azure names and keys are GitHub environment variables and secrets of the <b>stage</b> environment, read by the Deploy workflow. Local machine details go in the untracked <code>CLAUDE.local.md</code> and <code>.env.development</code>, never in code.</div>
+  <div class="note"><b>Where secrets live.</b> Server secrets and how they reach the server are described in <code>INFRASTRUCTURE.md</code>. Never put real values in code or documents; <code>.env.example</code> lists the names only.</div>
 </section>
 
 <section class="sheet" id="s18">
@@ -1005,7 +992,7 @@ npx -y node@20 $(which npm) run dev  # http://localhost:3000</pre>
   <ol class="steps">
     <li><div><code>npm install</code>, then <code>npm update</code>: one lockfile refresh usually closes many Dependabot alerts at once.</div></li>
     <li><div><code>npm audit --omit=optional</code> → 0 moderate or higher.</div></li>
-    <li><div>Full gate, then <code>npm run build</code> (it must produce <code>public/sw.js</code>).</div></li>
+    <li><div>Full gate, then <code>npm run build</code> (it must also create the service worker).</div></li>
     <li><div>Commit <code>package.json</code> and <code>package-lock.json</code> together; close the Dependabot PRs the refresh covered.</div></li>
   </ol>
   <div class="note"><b>Single Dependabot PR?</b> A lockfile-only bump can be approved and merged on its own. If it is behind <code>main</code>, press <b>Update branch</b> first. Build-time packages need no Production deploy.</div>
@@ -1096,7 +1083,7 @@ npx -y node@20 $(which npm) run dev  # http://localhost:3000</pre>
       <tr><td>GitHub access to <code>ucdavis/rationsmart</code> with write + review rights</td><td><span class="chip amber">to grant</span></td><td>Ask a repository admin.</td></tr>
       <tr><td>Approver for the <b>stage</b> environment (Production deploys)</td><td><span class="chip amber">to grant</span></td><td>Ask the backend owner.</td></tr>
       <tr><td>Test hosting (Vercel project + mirror repository)</td><td><span class="chip amber">to move</span></td><td>Move to an organisation account, or replace with a Test stage on Azure.</td></tr>
-      <tr><td>Native review of AI-drafted translations</td><td><span class="chip amber">open</span></td><td>Send new rows to reviewers per language.</td></tr>
+      <tr><td>Native review of new translations</td><td><span class="chip amber">open</span></td><td>Send new rows to reviewers per language.</td></tr>
       <tr><td>Tigrigna and French columns</td><td><span class="chip amber">58 rows blank each</span></td><td>Fill them, then add the code to the header (<a class="xref" href="#s10">section 10</a>, recipe C).</td></tr>
       <tr><td>Arabic</td><td><span class="chip red">blocked</span></td><td>Right-to-left layout first.</td></tr>
       <tr><td>Next 16 / Node 22 upgrade</td><td><span class="chip">planned</span></td><td>Separate project; not urgent.</td></tr>
@@ -1111,7 +1098,7 @@ npx -y node@20 $(which npm) run dev  # http://localhost:3000</pre>
     <li><div>Clone, run locally against the test backend (<a class="xref" href="#s17">section 17</a>).</div></li>
     <li><div>Run the full gate; all of it should pass (<a class="xref" href="#s14">section 14</a>).</div></li>
     <li><div>Change one label end to end in a branch (<a class="xref" href="#s10">section 10</a>, recipe A) and open a draft pull request.</div></li>
-    <li><div>Read <code>frontend/CLAUDE.md</code> sections 6, 10 and 21 for the detailed history behind the rules here.</div></li>
+    <li><div>Read <code>DEPLOYMENT.md</code> and <code>CONFIGURATION.md</code> to see how the whole system is run.</div></li>
   </ol>
   <h3>Related documents in the repository</h3>
   <div class="scroll"><table class="plain"><tbody>
@@ -1121,43 +1108,4 @@ npx -y node@20 $(which npm) run dev  # http://localhost:3000</pre>
   </tbody></table></div>
 </section>
 
-<script>
-// Download the print-ready PDF published beside this page. The viewer blocks
-// direct downloads, so the file goes through the `downloads` capability; the
-// button only appears where that capability is available.
-(function () {
-  var box = document.getElementById("dlbox");
-  var btn = document.getElementById("dlbtn");
-  var msg = document.getElementById("dlmsg");
-  var FILE = "RationSmart-Frontend-Handbook.pdf";
-  var pdf = null;
-  function load() {
-    if (!pdf) pdf = fetch(FILE).then(function (r) {
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.blob();
-    });
-    return pdf;
-  }
-  if (!window.claude || !window.claude.use) return;
-  window.claude.use("downloads").then(function (downloads) {
-    if (!downloads) return;
-    box.hidden = false;
-    load().catch(function () { pdf = null; });
-    btn.addEventListener("click", function () {
-      btn.disabled = true;
-      load().then(function (blob) {
-        return downloads.save({ filename: FILE, data: blob });
-      }).then(function () {
-        msg.textContent = "Saved. Check your Downloads folder.";
-      }).catch(function (err) {
-        var code = err && err.code;
-        if (code === "declined") msg.textContent = "Download cancelled.";
-        else if (code === "rate_limited") msg.textContent = "A download is already waiting for your answer.";
-        else if (code === "host_unavailable") msg.textContent = "This app can't save files. Open the page in a browser or on a computer.";
-        else { pdf = null; msg.textContent = "The PDF could not be downloaded here. Try again in a browser."; }
-      }).then(function () { btn.disabled = false; });
-    });
-  }).catch(function () {});
-})();
-</script>
 </html>
