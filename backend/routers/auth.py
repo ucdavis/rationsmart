@@ -456,17 +456,28 @@ async def reset_pin_link_submit(
 
 
 @router.post("/change-pin", response_model=ChangePinResponse, summary="Change the current PIN")
-async def change_pin(body: ChangePinRequest, db: AsyncSession = Depends(get_db)):
+async def change_pin(
+    body: ChangePinRequest,
+    current_user: UserInformationModel = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
     """
-    Change the authenticated user's PIN by supplying the current PIN and a new 6-digit PIN.
+    Change the signed-in user's PIN by supplying the current PIN and a new 6-digit PIN.
 
-    **Mandatory fields:** `email_id`, `current_pin`, `new_pin` (6 digits, must differ from `current_pin`).
+    **Requires:** Bearer JWT in `Authorization` header (`401` without one).
 
-    Returns `400` if the current PIN is wrong or the new PIN matches the old one.
+    **Mandatory fields:** `email_id` (must be the signed-in user's own address, else `403`),
+    `current_pin`, `new_pin` (6 digits, must differ from `current_pin`).
+
+    Returns `400` if the current PIN is wrong or the new PIN matches the old one. A wrong
+    current PIN is `400`, not `401`: clients read 401 as "session expired".
     """
+    # The account always comes from the token; the body's email is only cross-checked.
+    if body.email_id != (current_user.email_id or "").strip().lower():
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You can only change your own PIN.")
     if body.current_pin == body.new_pin:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="New PIN must differ from current PIN")
-    success, message = await auth_service.change_pin(db, body.email_id, body.current_pin, body.new_pin)
+    success, message = await auth_service.change_pin(db, current_user, body.current_pin, body.new_pin)
     if not success:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=message)
     await db.commit()

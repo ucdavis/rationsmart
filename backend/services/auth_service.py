@@ -304,19 +304,22 @@ async def reset_pin_with_token(
 
 async def change_pin(
     db: AsyncSession,
-    email: str,
+    user: UserInformationModel,
     current_pin: str,
     new_pin: str,
 ) -> Tuple[bool, str]:
     """
-    Change a user's PIN after verifying the current one.
+    Change the signed-in user's PIN after checking the current one.
 
-    Returns (True, message) on success, (False, error) on failure.
+    `user` comes from the caller's JWT. The account used to be looked up by the email in
+    the request body with no login at all, so anyone could guess any account's PIN here
+    and replace it.
+
+    Returns (True, message) on success, (False, error) on a wrong current PIN.
     Caller must commit.
     """
-    user, error, _ = await login(db, email, current_pin)
-    if not user:
-        return False, error or "Authentication failed"
+    if not user.pin_hash or not verify_pin(current_pin, user.pin_hash):
+        return False, "Current PIN is incorrect."
 
     repo = UserRepository(db)
     await repo.update_pin_hash(user, hash_pin(new_pin))
