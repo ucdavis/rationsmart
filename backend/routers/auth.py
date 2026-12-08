@@ -1,4 +1,5 @@
 import logging
+import math
 from collections import defaultdict
 from html import escape as html_escape
 from typing import List, Literal, Optional
@@ -31,7 +32,7 @@ from app.schemas.auth import (
     UserUpdateRequest,
     VerifyEmailRequest,
 )
-from app import pin_reset_cooldown
+from app import pin_attempts, pin_reset_cooldown
 from app.limiter import limiter
 from app.token_revocation import revoke_token
 from repositories.user_repository import UserRepository
@@ -126,23 +127,52 @@ _LOGIN_FORBIDDEN = {
 }
 
 
+def _too_many_pin_tries(wait_s: int) -> HTTPException:
+    """429 for a locked account (app/pin_attempts.py); Retry-After lets the PWA show the wait."""
+    minutes = max(1, math.ceil(wait_s / 60))
+    unit = "minute" if minutes == 1 else "minutes"
+    return HTTPException(
+        status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+        detail=f"Too many wrong PIN attempts. Try again in {minutes} {unit}, or use Forgot PIN.",
+        headers={"Retry-After": str(wait_s)},
+    )
+
+
+async def _claim_pin_attempt(email: str) -> None:
+    """Count this PIN attempt before checking it; refuse it (the correct PIN included) while
+    the account is locked. Counting first means parallel requests can't slip past the lock."""
+    wait_s = await pin_attempts.claim_attempt(email)
+    if wait_s:
+        raise _too_many_pin_tries(wait_s)
+
+
 @router.post("/login", response_model=LoginResponse, summary="Authenticate and receive a JWT token")
-@limiter.limit("10/minute")
+@limiter.limit("120/minute")
 async def login(request: Request, body: UserLogin, db: AsyncSession = Depends(get_db)):
     """
     Authenticate with email and PIN; returns a bearer JWT for use in `Authorization: Bearer <token>` headers.
 
     **Mandatory fields:** `email_id`, `pin`.
 
-    **Rate limit:** 10 requests / minute per IP.
+    **Rate limits:** 120 requests / minute per client IP, a safety net only: PWA traffic all
+    arrives from its proxy's one IP, so this is shared by every PWA user. The real guard
+    against guessing is the per-account lock below.
 
     - `401` — wrong credentials.
     - `403` — email address not yet verified; call `POST /v1/auth/resend-verification` to get a fresh link.
     - `403` — correct PIN, but the account was deleted by its user (they may register again with
       the same email) or disabled by an admin. A wrong PIN is always `401`, whatever the account state.
     - If `requires_pin_reset: true` is returned, call `POST /v1/auth/set-new-pin` before continuing (legacy 4-digit PIN upgrade).
+    - `429` + `Retry-After` (seconds) — 5 wrong PINs within 15 minutes lock the account's PIN checks
+      (here, change-pin, set-new-pin, user-delete-account) for 15 minutes, the correct PIN included.
+      A PIN reset through the Forgot PIN link ends the lock.
     """
+    await _claim_pin_attempt(body.email_id)
     user, error, needs_reset = await auth_service.login(db, body.email_id, body.pin)
+    if user or error in _LOGIN_FORBIDDEN:
+        await pin_attempts.clear(body.email_id)            # the PIN was right
+    else:
+        await pin_attempts.record_failure(body.email_id)   # wrong PIN or unknown email
     if not user:
         if error in _LOGIN_FORBIDDEN:
             # 403, not 401: the PWA shows a 403's detail as-is, while it turns every
@@ -448,6 +478,7 @@ async def reset_pin_link_submit(
     if not user:
         return _reset_form(token, error, 400) if link_ok else _reset_link_invalid(error)
     await db.commit()
+    await pin_attempts.clear(user.email_id)   # a reset ends any wrong-PIN lock
     return _reset_page(
         "PIN changed",
         '<p>Your PIN has been changed. Open RationSmart and log in with your new PIN.</p>',
@@ -456,25 +487,43 @@ async def reset_pin_link_submit(
 
 
 @router.post("/change-pin", response_model=ChangePinResponse, summary="Change the current PIN")
-async def change_pin(body: ChangePinRequest, db: AsyncSession = Depends(get_db)):
+@limiter.limit("60/minute")
+async def change_pin(
+    request: Request,
+    body: ChangePinRequest,
+    current_user: UserInformationModel = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
     """
-    Change the authenticated user's PIN by supplying the current PIN and a new 6-digit PIN.
+    Change the signed-in user's PIN by supplying the current PIN and a new 6-digit PIN.
 
-    **Mandatory fields:** `email_id`, `current_pin`, `new_pin` (6 digits, must differ from `current_pin`).
+    **Requires:** Bearer JWT in `Authorization` header (`401` without one).
 
-    Returns `400` if the current PIN is wrong or the new PIN matches the old one.
+    **Mandatory fields:** `email_id` (must be the signed-in user's own address, else `403`),
+    `current_pin`, `new_pin` (6 digits, must differ from `current_pin`).
+
+    Returns `400` if the current PIN is wrong or the new PIN matches the old one. A wrong
+    current PIN is `400`, not `401`: clients read 401 as "session expired".
+    `429` + `Retry-After` while the account is locked after too many wrong PINs (see login).
     """
+    # The account always comes from the token; the body's email is only cross-checked.
+    if body.email_id != (current_user.email_id or "").strip().lower():
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You can only change your own PIN.")
     if body.current_pin == body.new_pin:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="New PIN must differ from current PIN")
-    success, message = await auth_service.change_pin(db, body.email_id, body.current_pin, body.new_pin)
+    await _claim_pin_attempt(current_user.email_id)
+    success, message = await auth_service.change_pin(db, current_user, body.current_pin, body.new_pin)
     if not success:
+        await pin_attempts.record_failure(current_user.email_id)
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=message)
+    await pin_attempts.clear(current_user.email_id)
     await db.commit()
     return ChangePinResponse(success=True, message=message)
 
 
 @router.post("/set-new-pin", summary="Upgrade legacy 4-digit PIN to a 6-digit PIN")
-async def set_new_pin(body: SetNewPinRequest, db: AsyncSession = Depends(get_db)):
+@limiter.limit("60/minute")
+async def set_new_pin(request: Request, body: SetNewPinRequest, db: AsyncSession = Depends(get_db)):
     """
     One-time PIN migration: upgrade a legacy 4-digit PIN to a new 6-digit bcrypt-hashed PIN.
 
@@ -482,10 +531,14 @@ async def set_new_pin(body: SetNewPinRequest, db: AsyncSession = Depends(get_db)
 
     Only needed when `POST /v1/auth/login` returns `requires_pin_reset: true`.
     Returns `400` if the old PIN is incorrect or the new PIN format is invalid.
+    `429` + `Retry-After` while the account is locked after too many wrong PINs (see login).
     """
+    await _claim_pin_attempt(body.email_id)
     success, message = await auth_service.set_new_pin(db, body.email_id, body.old_pin, body.new_pin)
     if not success:
+        await pin_attempts.record_failure(body.email_id)
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=message)
+    await pin_attempts.clear(body.email_id)
     await db.commit()
     return {"success": True, "message": message}
 
@@ -627,7 +680,9 @@ class _PinBody(_BM):
 
 @router.post("/user-delete-account", response_model=UserDeleteAccountResponse,
              summary="Deactivate the authenticated user's own account")
+@limiter.limit("60/minute")
 async def delete_account(
+    request: Request,
     body: _PinBody,
     current_user: UserInformationModel = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -642,16 +697,20 @@ async def delete_account(
 
     Returns `400` if the PIN is wrong (the caller is signed in; only the typed PIN is bad —
     same as `POST /v1/auth/change-pin`). `401` is only for a missing or invalid token.
+    `429` + `Retry-After` while the account is locked after too many wrong PINs (see login).
     Returns the deactivated user's details on success.
     """
     from datetime import datetime
 
+    await _claim_pin_attempt(current_user.email_id)
     success, message = await auth_service.deactivate_account(db, str(current_user.id), body.pin)
     if not success:
+        await pin_attempts.record_failure(current_user.email_id)
         # Not 401: clients read 401 as "session expired" and sign the user out, so a
         # mistyped PIN used to log them out and wipe their in-app work (F25).
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=message)
     await db.commit()
+    await pin_attempts.clear(current_user.email_id)
     return UserDeleteAccountResponse(
         success=True,
         message=message,
