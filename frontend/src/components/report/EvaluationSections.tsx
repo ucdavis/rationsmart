@@ -56,7 +56,9 @@ export default function EvaluationSections({
   const lactating = reportCtx.showMilkProductionSection;
   const milkValue = <T,>(v: T | null | undefined): T | null => (lactating && v != null ? v : null);
   const limitingFactor = milkValue(evalReport.evaluation_summary?.limiting_factor);
-  const costPerLitre = milkValue(evalReport.cost_analysis?.feed_cost_per_kg_milk);
+  // N27: per litre, not per kg (feed_cost_per_kg_milk). No fallback: an
+  // older report without the litre field shows no tile.
+  const costPerLitre = milkValue(evalReport.cost_analysis?.feed_cost_per_l_milk);
   const mpa = evalReport.milk_production_analysis;
   // N26: newer reports carry the milk figures in litres, matching the Cattle
   // Info form and the PDF. Older ones (24-hour store) keep the kg tiles.
