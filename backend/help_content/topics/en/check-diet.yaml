@@ -1,10 +1,10 @@
 title: "Check the ration you feed now"
 summary: "Type what your animal eats today and see what it lacks, what milk it can support and what it costs."
-updated: "2026-12-04"
+updated: "2026-12-10"
 video:
-  youtube_id: "p0AldkLQUNc"
-  seconds: 170
-  poster: check-diet-video-9x16-v3.webp
+  youtube_id: "Fe0CNOEKe5U"
+  seconds: 174
+  poster: check-diet-video-9x16-v4.webp
   chapters:
     - {start: 0, label: "What this video shows"}
     - {start: 10, label: "Run an evaluation"}
@@ -14,7 +14,7 @@ video:
     - {start: 93, label: "Dry matter intake"}
     - {start: 108, label: "Milk production"}
     - {start: 132, label: "Nutrient balance"}
-    - {start: 144, label: "Get a recommendation"}
+    - {start: 148, label: "Get a recommendation"}
 steps:
   - text: "On Feed Selection choose 'Diet Evaluation'. Pick each feed you give now, type its price and the kg per day you feed (as fed). Tap 'Get Evaluation'. The 'Evaluation Report' opens."
     video_start: 10
@@ -28,14 +28,14 @@ steps:
     video_start: 74
   - text: "'Dry Matter Intake' compares the Actual Intake your feeds give with the Target Intake the cow can eat. 'Below target' means the ration gives less feed than the cow could eat."
     video_start: 93
-  - text: "'Milk Production Analysis': 'Actual Milk' is the milk this ration can support, next to your Target. 'Energy-Supported' and 'Protein-Supported' show the milk each nutrient allows; the lower one is the Limiting Nutrient."
+  - text: "'Milk Production Analysis' shows litres a day: 'Actual Milk' is the milk this ration can support, next to your Target. 'Energy-Supported' and 'Protein-Supported' show the milk each nutrient allows; the lower one is the Limiting Nutrient."
     image: check-diet-04.webp
     video_start: 108
-  - text: "'Nutrient Balance' shows each nutrient as a surplus (+) or a shortage (−) against what the cow needs."
+  - text: "'Nutrient Balance' is a table, one row per nutrient. 'Requirement' is what the cow needs each day and 'Supply' is what your feeds give. 'Balance' is the difference: a minus means a shortage, a plus means a surplus."
     video_start: 132
   - text: "Tap 'Generate Diet Recommendation' to get the cheapest diet from the same feeds for the same animal. Save and share the evaluation the same way as a recommendation (topic 9)."
     image: check-diet-08.webp
-    video_start: 144
+    video_start: 148
 problems:
   - title: "'Actual Milk' is lower than my target"
     text: "The ration is short of the Limiting Nutrient. Add a feed rich in it (for example a protein meal when protein is limiting), or tap 'Generate Diet Recommendation'."
