@@ -625,6 +625,12 @@ class MilkProductionAnalysis(BaseModel):
     milk_supported_by_energy_kg_per_day: Optional[float] = None
     milk_supported_by_protein_kg_per_day: Optional[float] = None
     actual_milk_supported_kg_per_day: Optional[float] = None
+    # The same milk in litres (supported milk = kg / 1.03; the target is the typed
+    # litres). The three supported values are None for a non-lactating state.
+    target_production_l_per_day: Optional[float] = None
+    milk_supported_by_energy_l_per_day: Optional[float] = None
+    milk_supported_by_protein_l_per_day: Optional[float] = None
+    actual_milk_supported_l_per_day: Optional[float] = None
     limiting_nutrient: Optional[str] = None
     energy_available_mcal: float
     protein_available_g: float
@@ -667,12 +673,25 @@ class MethaneAnalysis(BaseModel):
     recommendations: List[str] = Field(default_factory=list)
 
 
+class NutrientBalanceRow(BaseModel):
+    """One row of the Nutrient Balance table; balance = supply - requirement."""
+    key: str            # dmi | energy | protein | calcium | phosphorus
+    parameter: str      # English, as in the report; energy is NEL, or ME for a Heifer
+    unit: str           # kg/d, Mcal/d, or g/d (calcium, phosphorus)
+    requirement: float
+    supply: float
+    balance: float
+
+
 class NutrientBalance(BaseModel):
-    energy_balance_mcal: float
-    protein_balance_kg: float
-    calcium_balance_kg: float
-    phosphorus_balance_kg: float
-    ndf_balance_kg: float
+    # Each = supply - requirement (diet_tables.nutrient_balance_rows); Ca/P absorbable.
+    # None only when the engine data is missing. ndf_balance_kg was removed in 2026-12.
+    dmi_balance_kg: Optional[float] = None
+    energy_balance_mcal: Optional[float] = None
+    protein_balance_kg: Optional[float] = None
+    calcium_balance_kg: Optional[float] = None
+    phosphorus_balance_kg: Optional[float] = None
+    rows: List[NutrientBalanceRow] = Field(default_factory=list)
     warnings: List[str] = Field(default_factory=list)
     recommendations: List[str] = Field(default_factory=list)
 

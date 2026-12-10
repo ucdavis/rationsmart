@@ -26,8 +26,8 @@ from .animal_requirements import rsm_create_animal_requirements_dataframe, CALF_
 
 # Import from utilities
 from .report_text import NOTE_SECTION_LABELS, text_direction, translate_message, translator
-from .utilities import CALF_CARE_NOTES, milk_margin_message
-from .diet_tables import forage_concentrate_ratio_from_proportions
+from .utilities import CALF_CARE_NOTES, milk_margin_message, milk_kg_to_litres
+from .diet_tables import forage_concentrate_ratio_from_proportions, nutrient_balance_rows
 from .paper_size import A4
 from .report_layout import render_report_html
 
@@ -1209,6 +1209,45 @@ def _report_date(time_zone=None):
     return _dt.now(ZoneInfo(time_zone)).strftime("%Y-%m-%d %H:%M")
 
 
+def _evaluation_check(post_results, animal_requirements):
+    """The evaluation report's Milk Production / Intake / Nutrient Balance blocks, as
+    plain values for report_layout; None when there is nothing to show.
+
+    milk: lactating cow only (the engine's milk values are None for other states);
+    target as typed (litres), supported milk converted kg -> litres.
+    intake: the engine's dry-matter intake check (status: Adequate at 95-105 % of target).
+    balance: diet_tables.nutrient_balance_rows -- the same numbers as the API and the app.
+    """
+    ms = post_results.get("milk_support") or {}
+
+    def num(key):
+        try:
+            value = float(ms.get(key))
+        except (TypeError, ValueError):
+            return None
+        return value if math.isfinite(value) else None
+
+    milk = None
+    is_lactating = str(animal_requirements.get("An_StatePhys", "") or "").strip() == "Lactating Cow"
+    supported = [num(k) for k in ("Milk_Energy_Supported", "Milk_Protein_Supported", "Milk_Supported")]
+    target = num("Milk_Target_Production")
+    if is_lactating and target is not None and None not in supported:
+        energy, protein, actual = (milk_kg_to_litres(v) for v in supported)
+        milk = {"target": target, "energy": energy, "protein": protein, "supported": actual,
+                "limiting": str(ms.get("Limiting_Nutrient") or "")}
+
+    intake = None
+    dmi = {k: num(k) for k in ("DMI_Actual", "DMI_Target", "DMI_Difference", "DMI_Percent")}
+    if ms.get("DMI_Status") and None not in dmi.values():
+        intake = {"status": str(ms["DMI_Status"]), "actual": dmi["DMI_Actual"], "target": dmi["DMI_Target"],
+                  "difference": dmi["DMI_Difference"], "percent": dmi["DMI_Percent"]}
+
+    balance = nutrient_balance_rows(post_results.get("diet_supply_results"), animal_requirements)
+    if not (milk or intake or balance):
+        return None
+    return {"milk": milk, "intake": intake, "balance": balance}
+
+
 def rsm_generate_report_v2(
     post_results,
     animal_requirements,
@@ -1488,6 +1527,11 @@ def rsm_generate_report_v2(
         if show_methane_intensity and m_int is not None:
             environment['Methane Intensity'] = (m_int, 'g/kg ECM')
 
+    # --- Evaluation results (page 2, evaluation only): Milk Production, Intake, Nutrient
+    # Balance -- the sections of the nutritionists' own evaluation report (decision
+    # maker's review, 2026-12-10). All milk in litres; the engine's supported milk is kg.
+    eval_check = _evaluation_check(post_results, animal_requirements) if evaluation_mode else None
+
     # --- Tables as rows (labels and text values are translated by the layout) ------
     def _rows(df):
         if df is None or df.empty or 'Parameter' not in df.columns:
@@ -1551,6 +1595,7 @@ def rsm_generate_report_v2(
             'name_map': name_map,
             'environment': environment,
             'composition': composition,
+            'eval_check': eval_check,
         })
 
     return render_report_html(ctx, t, lang=str(lang or 'en'), rtl=text_direction(lang) == "rtl",
