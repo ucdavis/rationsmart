@@ -28,7 +28,7 @@ PAPER_CSS_SIZE = {"A4": "A4", "LETTER": "letter"}
 # docs/dev_docs/report_pdf_redesign/samples/14_bottle_spacing/).
 GREEN = "#1f4a33"        # header band, headings, numbers, table rules
 GREEN_2 = "#2e6e4c"      # small-caps headings, subtotals
-GOLD = "#e2c26a"         # accent: chip, stripe under the key boxes, Methane Yield tile
+GOLD = "#e2c26a"         # accent: chip, stripe under the key boxes, methane tiles
 MUTED = "#5e6e65"        # secondary text
 LABEL = "#4b5a52"        # labels in the key boxes, requirement tiles, economics card, Ym card
 SOFT = "#edf5f1"
@@ -58,12 +58,16 @@ YM_BANDS: Tuple[Tuple[float, float, str, str], ...] = (
     (9.5, 11.5, "Very High", "#dc2626"),
 )
 
-# The other methane values have no reference range in the engine: number tiles.
+# The other methane values have no reference range: number tiles, all in one colour.
+# Their range depends on the animal, diet, intake and production level, so green /
+# yellow / red borders would read as a classification RationSmart does not make
+# (decision maker's review, 2026-12-10).
 METHANE_TILES = (
-    ("Methane Production", "Total methane the animal releases per day", BAR),
-    ("Methane Yield", "Methane per kg of dry matter eaten", GOLD),
-    ("Methane Intensity", "Methane per kg of energy-corrected milk", "#e11d48"),
+    ("Methane Production", "Total methane the animal releases per day"),
+    ("Methane Yield", "Methane per kg of dry matter eaten"),
+    ("Methane Intensity", "Methane per kg of energy-corrected milk"),
 )
+METHANE_TILE_COLOUR = GOLD
 
 # Short labels for the page-1 "Key requirements" tiles; any other row keeps its name.
 KEY_REQUIREMENT_LABELS = {
@@ -231,6 +235,7 @@ table.kv .v {{ font-weight: bold; }} table.kv .u, th.u {{ color: {MUTED}; text-a
 .ym-head .t {{ font-weight: bold; font-size: 10.5pt; }}
 .ym-head .s {{ font-size: 8.2pt; color: {LABEL}; }}
 .ym-head .tag {{ font-size: 8.4pt; }}
+.env-note {{ font-size: 8pt; color: {LABEL}; margin: 1.5mm 0 0; }}
 .tag {{ padding: 0.6mm 2.6mm; border-radius: 3mm; font-size: 7pt; font-weight: bold; letter-spacing: 0.8pt; }}
 .tag.bad {{ background: #ffe4e6; color: #be123c; }} .tag.mid {{ background: #fef3c7; color: #b45309; }} .tag.good {{ background: #d1fae5; color: #047857; }}
 .tiles {{ display: flex; gap: 3mm; margin-top: 3mm; }}
@@ -504,22 +509,26 @@ def _environment_html(env: Optional[Dict[str, Any]], h) -> str:
     ym = _to_float(env.get("ym"))
     gauge = (
         f"<div class='ym-card keep'><div class='ym-head'><div><div class='t'>{h('Methane Conversion Rate (Ym)')}</div>"
-        f"<div class='s'>{h('Share of the feed energy lost as methane; lower is better')}</div></div>"
+        f"<div class='s'>{h('Share of the feed energy lost as methane')}</div></div>"
         f"<span class='tag {_class_tone(env.get('classification'))}'>{h(str(env.get('classification') or '')).upper()}</span></div>"
-        f"{_ym_gauge_html(ym, h)}</div>"
+        f"{_ym_gauge_html(ym, h)}"
+        f"<p class='env-note'>{h('Lower values are better, but achieving them depends on diet composition and feed availability.')}</p></div>"
     ) if ym is not None else ""
     tiles = []
-    for label, hint, colour in METHANE_TILES:
+    for label, hint in METHANE_TILES:
         value, unit = env.get(label, (None, ""))
         if value is None:
             continue
-        tiles.append(f"<div class='tile' style='border-color:{SOFT_2};border-left-color:{colour};border-right-color:{colour}'>"
+        tiles.append(f"<div class='tile' style='border-color:{SOFT_2};border-left-color:{METHANE_TILE_COLOUR};"
+                     f"border-right-color:{METHANE_TILE_COLOUR}'>"
                      f"<div class='tk'>{h(label)}</div><div class='tv'>{fmt(value)}<span>{_esc(unit)}</span></div>"
                      f"<div class='th'>{h(hint)}</div></div>")
     return (f"<section class='keep'><h2 class='first'>{h('Environmental Impact')}</h2>{gauge}"
             f"<div class='tiles'>{''.join(tiles)}</div>"
-            f"<p class='fn'>{h('*Ym(%) = Percentage of energy intake lost as methane.')} "
-            f"{h('The classification comes from Ym, using the bands shown. The other values have no reference range in RationSmart yet, so they are shown as numbers only.')}</p></section>")
+            + (f"<p class='env-note'>{h('These values vary with animal and diet characteristics and are best used to compare feeding strategies for the same animal.')}</p>"
+               if tiles else "")
+            + f"<p class='fn'>{h('*Ym(%) = Percentage of energy intake lost as methane.')} "
+            f"{h('The classification comes from Ym, using the bands shown.')}</p></section>")
 
 
 def _plain(value: Any) -> str:
