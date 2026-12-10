@@ -17,6 +17,7 @@ import {
   IcDryMatterIntake,
   IcMilkProductionAnalysis,
 } from "@/components/Icons";
+import NutrientBalanceTable from "@/components/report/NutrientBalanceTable";
 import { COLORS } from "@/lib/colors";
 import type { FeedBreakdown } from "@/lib/api";
 
@@ -57,6 +58,39 @@ export default function EvaluationSections({
   const limitingFactor = milkValue(evalReport.evaluation_summary?.limiting_factor);
   const costPerLitre = milkValue(evalReport.cost_analysis?.feed_cost_per_kg_milk);
   const mpa = evalReport.milk_production_analysis;
+  // N26: newer reports carry the milk figures in litres, matching the Cattle
+  // Info form and the PDF. Older ones (24-hour store) keep the kg tiles.
+  const milkInLitres =
+    !!mpa &&
+    [
+      mpa.actual_milk_supported_l_per_day,
+      mpa.target_production_l_per_day,
+      mpa.milk_supported_by_energy_l_per_day,
+      mpa.milk_supported_by_protein_l_per_day,
+    ].some((v) => v !== undefined);
+  const milkTiles = milkInLitres
+    ? [
+        { label: "Actual Milk", value: mpa.actual_milk_supported_l_per_day },
+        { label: "Target", value: mpa.target_production_l_per_day },
+        { label: "Energy-Supported", value: mpa.milk_supported_by_energy_l_per_day },
+        { label: "Protein-Supported", value: mpa.milk_supported_by_protein_l_per_day },
+      ].filter((tile) => tile.value != null)
+    : null;
+  // N25: the Requirement · Supply · Balance table when the backend sends rows;
+  // older reports keep the list of balances. Nothing to show → no card.
+  const nb = evalReport.nutrient_balance;
+  const balanceRows = nb?.rows;
+  const hasBalances =
+    !!nb &&
+    [
+      nb.energy_balance_mcal,
+      nb.protein_balance_kg,
+      nb.ndf_balance_kg,
+      nb.calcium_balance_kg,
+      nb.phosphorus_balance_kg,
+      nb.dmi_balance_kg,
+    ].some((v) => v != null);
+  const showBalanceCard = !!nb && ((balanceRows?.length ?? 0) > 0 || hasBalances);
   return (
     <>
       {/* Evaluation Summary */}
@@ -222,26 +256,36 @@ export default function EvaluationSections({
       {reportCtx.showMilkProductionSection && evalReport.milk_production_analysis && (
         <SCard title={t("Milk Production Analysis")} icon={<IcMilkProductionAnalysis />}>
           <div className="flex gap-3 mb-3 flex-wrap">
-            {mpa?.actual_milk_supported_kg_per_day != null && (
+            {milkTiles?.map((tile) => (
+              <MetricTile
+                key={tile.label}
+                label={t(tile.label)}
+                value={fmt(tile.value)}
+                unit={t("L/day")}
+              />
+            ))}
+            {!milkTiles && mpa?.actual_milk_supported_kg_per_day != null && (
               <MetricTile
                 label={t("Actual Milk")}
                 value={`${fmt(mpa.actual_milk_supported_kg_per_day)}`}
                 unit={t("kg/day")}
               />
             )}
-            <MetricTile
-              label={t("Target")}
-              value={`${fmt(evalReport.milk_production_analysis.target_production_kg_per_day)}`}
-              unit={t("kg/day")}
-            />
-            {mpa?.milk_supported_by_energy_kg_per_day != null && (
+            {!milkTiles && (
+              <MetricTile
+                label={t("Target")}
+                value={`${fmt(evalReport.milk_production_analysis.target_production_kg_per_day)}`}
+                unit={t("kg/day")}
+              />
+            )}
+            {!milkTiles && mpa?.milk_supported_by_energy_kg_per_day != null && (
               <MetricTile
                 label={t("Energy-Supported")}
                 value={`${fmt(mpa.milk_supported_by_energy_kg_per_day)}`}
                 unit={t("kg/day")}
               />
             )}
-            {mpa?.milk_supported_by_protein_kg_per_day != null && (
+            {!milkTiles && mpa?.milk_supported_by_protein_kg_per_day != null && (
               <MetricTile
                 label={t("Protein-Supported")}
                 value={`${fmt(mpa.milk_supported_by_protein_kg_per_day)}`}
@@ -274,7 +318,7 @@ export default function EvaluationSections({
       )}
 
       {/* Nutrient Balance */}
-      {evalReport.nutrient_balance && (
+      {showBalanceCard && nb && (
         <SCard
           title={t("Nutrient Balance")}
           icon={
@@ -289,31 +333,37 @@ export default function EvaluationSections({
             </svg>
           }
         >
-          <BalanceRow
-            label={t("Energy")}
-            value={evalReport.nutrient_balance.energy_balance_mcal}
-            unit={t("Mcal")}
-          />
-          <BalanceRow
-            label={t("Protein")}
-            value={evalReport.nutrient_balance.protein_balance_kg}
-            unit={t("kg")}
-          />
-          <BalanceRow
-            label={t("NDF")}
-            value={evalReport.nutrient_balance.ndf_balance_kg}
-            unit={t("kg")}
-          />
-          <BalanceRow
-            label={t("Calcium")}
-            value={evalReport.nutrient_balance.calcium_balance_kg}
-            unit={t("kg")}
-          />
-          <BalanceRow
-            label={t("Phosphorus")}
-            value={evalReport.nutrient_balance.phosphorus_balance_kg}
-            unit={t("kg")}
-          />
+          {balanceRows && balanceRows.length > 0 ? (
+            <NutrientBalanceTable rows={balanceRows} t={t} />
+          ) : (
+            <>
+              <BalanceRow
+                label={t("Energy")}
+                value={evalReport.nutrient_balance.energy_balance_mcal}
+                unit={t("Mcal")}
+              />
+              <BalanceRow
+                label={t("Protein")}
+                value={evalReport.nutrient_balance.protein_balance_kg}
+                unit={t("kg")}
+              />
+              <BalanceRow
+                label={t("NDF")}
+                value={evalReport.nutrient_balance.ndf_balance_kg}
+                unit={t("kg")}
+              />
+              <BalanceRow
+                label={t("Calcium")}
+                value={evalReport.nutrient_balance.calcium_balance_kg}
+                unit={t("kg")}
+              />
+              <BalanceRow
+                label={t("Phosphorus")}
+                value={evalReport.nutrient_balance.phosphorus_balance_kg}
+                unit={t("kg")}
+              />
+            </>
+          )}
           <div className="mt-3 space-y-2">
             <BulletList
               items={evalReport.nutrient_balance.recommendations ?? []}

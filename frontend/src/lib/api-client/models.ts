@@ -369,16 +369,42 @@ export interface MilkProductionAnalysis {
   milk_supported_by_protein_kg_per_day: number | null;
   target_production_kg_per_day: number | null;
   protein_available_g: number | null;
+  // N26: the same figures in litres, as the Cattle Info form asks for milk.
+  // Only in reports computed after the backend release; null for a dry cow
+  // or heifer. The backend owns the kg→L factor — never convert here.
+  target_production_l_per_day?: number | null;
+  milk_supported_by_energy_l_per_day?: number | null;
+  milk_supported_by_protein_l_per_day?: number | null;
+  actual_milk_supported_l_per_day?: number | null;
   recommendations: string[];
   warnings: string[];
+}
+
+/** N25: one line of the Requirement · Supply · Balance table. */
+export interface NutrientBalanceRow {
+  /** dmi | energy | protein | calcium | phosphorus */
+  key: string;
+  /** English name, e.g. "Net Energy Lactation (NEL)"; translated at render. */
+  parameter: string;
+  /** "kg/d" or "Mcal/d". */
+  unit: string;
+  requirement: number | null;
+  supply: number | null;
+  /** supply − requirement, 2 decimals. */
+  balance: number | null;
 }
 
 export interface NutrientBalance {
   calcium_balance_kg: number | null;
   energy_balance_mcal: number | null;
-  ndf_balance_kg: number | null;
+  /** N25: removed by the backend fix (it was NDF eaten, not a balance). */
+  ndf_balance_kg?: number | null;
   phosphorus_balance_kg: number | null;
   protein_balance_kg: number | null;
+  /** N25: new with the backend fix. */
+  dmi_balance_kg?: number | null;
+  /** N25: the table rows; absent on reports from before the backend fix. */
+  rows?: NutrientBalanceRow[];
   recommendations: string[];
   warnings: string[];
 }
