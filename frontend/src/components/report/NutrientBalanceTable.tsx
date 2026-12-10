@@ -18,6 +18,7 @@ const BALANCE_TEXT: Record<string, string> = {
   "Calcium (absorbable)": "Calcium (absorbable)",
   "Phosphorus (absorbable)": "Phosphorus (absorbable)",
   "kg/d": "kg/d",
+  "g/d": "g/d",
   "Mcal/d": "Mcal/d",
 };
 

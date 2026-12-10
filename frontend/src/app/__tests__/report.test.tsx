@@ -1038,18 +1038,18 @@ describe("Report — evaluation Nutrient Balance table (N25)", () => {
     {
       key: "calcium",
       parameter: "Calcium (absorbable)",
-      unit: "kg/d",
-      requirement: 0.03,
-      supply: 0.08,
-      balance: 0.05,
+      unit: "g/d",
+      requirement: 26.5,
+      supply: 78.94,
+      balance: 52.43,
     },
     {
       key: "phosphorus",
       parameter: "Phosphorus (absorbable)",
-      unit: "kg/d",
-      requirement: 0.03,
-      supply: 0.07,
-      balance: 0.04,
+      unit: "g/d",
+      requirement: 25.21,
+      supply: 65.9,
+      balance: 40.69,
     },
   ];
   const withRows = (rows: typeof lactatingRows) => {
@@ -1069,8 +1069,8 @@ describe("Report — evaluation Nutrient Balance table (N25)", () => {
       "Dry Matter Intakekg/d12.0613.00+0.94",
       "Net Energy Lactation (NEL)Mcal/d17.4318.90+1.47",
       "Metabolizable Protein (MP)kg/d1.121.11-0.01",
-      "Calcium (absorbable)kg/d0.030.08+0.05",
-      "Phosphorus (absorbable)kg/d0.030.07+0.04",
+      "Calcium (absorbable)g/d26.5078.94+52.43",
+      "Phosphorus (absorbable)g/d25.2165.90+40.69",
     ]);
     // A shortage is red, a surplus green — the Protein row is the one the
     // old card showed as "+0.59 kg" in green.
@@ -1131,7 +1131,9 @@ describe("Report — evaluation Nutrient Balance table (N25)", () => {
     expect(screen.getByText("आपूर्ति")).toBeInTheDocument();
     expect(screen.getByText("संतुलन")).toBeInTheDocument();
     expect(screen.getByText("उपापचयी प्रोटीन (MP)")).toBeInTheDocument();
-    expect(screen.getAllByText("किग्रा/दिन").length).toBe(4);
+    // DMI and MP in kg/d; calcium and phosphorus in g/d (N25 spec update).
+    expect(screen.getAllByText("किग्रा/दिन").length).toBe(2);
+    expect(screen.getAllByText("ग्राम/दिन").length).toBe(2);
   });
 });
 
