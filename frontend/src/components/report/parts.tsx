@@ -187,6 +187,18 @@ export function MetricTile({ label, value, unit }: { label: string; value: strin
   );
 }
 
+/**
+ * A balance as shown: 2 decimals, "+" for zero or more, never "-0.00".
+ * Green when the diet meets the need, red when it falls short.
+ */
+export function formatBalance(value: number): { text: string; color: string } {
+  const v = Math.round(value * 100) / 100 || 0;
+  return {
+    text: `${v >= 0 ? "+" : ""}${v.toFixed(2)}`,
+    color: v >= 0 ? COLORS.goGreen : COLORS.carminePink,
+  };
+}
+
 export function BalanceRow({
   label,
   value,
@@ -197,7 +209,7 @@ export function BalanceRow({
   unit: string;
 }) {
   if (value === null || value === undefined) return null;
-  const isPositive = value >= 0;
+  const shown = formatBalance(Number(value));
   return (
     <div
       className="flex items-center justify-between py-2.5 border-b last:border-0"
@@ -206,12 +218,8 @@ export function BalanceRow({
       <span className="text-sm font-bold" style={{ color: COLORS.raisinBlack }}>
         {label}
       </span>
-      <span
-        className="text-sm font-bold"
-        style={{ color: isPositive ? COLORS.goGreen : COLORS.carminePink }}
-      >
-        {isPositive ? "+" : ""}
-        {Number(value).toFixed(2)} {unit}
+      <span className="text-sm font-bold" style={{ color: shown.color }}>
+        {shown.text} {unit}
       </span>
     </div>
   );
