@@ -93,6 +93,7 @@ function makeEvalResponse(over: Partial<EvaluationResponse> = {}): EvaluationRes
     cost_analysis: {
       currency: "PHP",
       feed_cost_per_kg_milk: 5.25,
+      feed_cost_per_l_milk: 5.25,
       total_diet_cost_as_fed: 120.5,
       recommendations: [],
       warnings: [],
@@ -853,6 +854,7 @@ describe("Report — milk evaluation metrics only for a Lactating Cow (PR #51)",
   it("hides null milk values instead of rendering a placeholder", () => {
     const report = makeEvalResponse();
     report.cost_analysis.feed_cost_per_kg_milk = null;
+    report.cost_analysis.feed_cost_per_l_milk = null;
     report.milk_production_analysis.milk_supported_by_energy_kg_per_day = null;
     useStore.setState({
       cattleInfo: baseCattleInfo({ animal_category: "Dry Cow" }),
@@ -901,7 +903,8 @@ describe("Report — evaluation Environment Impact matches the PDF (QA 2026-10-1
 // ─── N12 / N13 — Milk Cost Margin card ─────────────────────────────────────
 describe("Report — Milk Cost Margin card (N12 wording, N13 evaluation figures)", () => {
   // TD-EV1: target 15 L, milk 40 ETB/L, ration 180 ETB/day; the diet only
-  // supports 7.68 L (protein-limited), so the backend costs it at 23.44 ETB/L.
+  // supports 7.68 kg = 7.46 L (protein-limited), so the backend costs it at
+  // 24.14 ETB/L (N27 — 23.44 was the per-kg cost shown as per litre).
   const tdEv1 = (over: Partial<EvaluationResponse["cost_analysis"]> = {}) => {
     const r = makeEvalResponse({ currency: "ETB" });
     r.cost_analysis = {
@@ -909,21 +912,24 @@ describe("Report — Milk Cost Margin card (N12 wording, N13 evaluation figures)
       currency: "ETB",
       total_diet_cost_as_fed: 180,
       feed_cost_per_kg_milk: 23.44,
+      feed_cost_per_l_milk: 24.14,
       margin_summary: {
         milk_price: 40,
-        cost_per_liter: 23.44,
-        margin_per_liter: 16.56,
-        daily_iofc: 127.2,
+        cost_per_liter: 24.14,
+        margin_per_liter: 15.86,
+        daily_iofc: 118.25,
         is_positive: true,
         comparison: "profitable",
-        message: "Milk revenue exceeds feed costs by ETB 16.56 per liter",
+        message: "Milk revenue exceeds feed costs by ETB 15.86 per liter",
       },
       ...over,
     };
     r.milk_production_analysis = {
       ...r.milk_production_analysis,
       actual_milk_supported_kg_per_day: 7.68,
-      target_production_kg_per_day: 15,
+      target_production_kg_per_day: 15.45,
+      actual_milk_supported_l_per_day: 7.46,
+      target_production_l_per_day: 15,
       limiting_nutrient: "Protein",
     };
     return r;
@@ -934,20 +940,62 @@ describe("Report — Milk Cost Margin card (N12 wording, N13 evaluation figures)
     useStore.setState({ cattleInfo: cow, reportData: tdEv1() });
     render(<ReportPage />);
     expect(screen.getByText("Milk Cost Margin")).toBeInTheDocument();
-    expect(screen.getAllByText("23.44").length).toBeGreaterThan(0);
-    expect(screen.getByText("+16.56")).toBeInTheDocument();
-    expect(screen.getByText("127.20")).toBeInTheDocument();
+    expect(screen.getAllByText("24.14").length).toBeGreaterThan(0);
+    expect(screen.getByText("+15.86")).toBeInTheDocument();
+    expect(screen.getByText("118.25")).toBeInTheDocument();
     // The old target-milk figures: 180 / 15 L = 12.00/L, margin +28.00, 420.00/day.
     expect(screen.queryByText("+28.00")).not.toBeInTheDocument();
     expect(screen.queryByText("420.00")).not.toBeInTheDocument();
     expect(
-      screen.getByText("Based on the 7.68 L/day this diet supports (limited by Protein)")
+      screen.getByText("Based on the 7.46 L/day this diet supports (limited by Protein)")
     ).toBeInTheDocument();
+  });
+
+  it("N27: card and Cost/Litre tile use litres, never the per-kg figures", () => {
+    useStore.setState({ cattleInfo: cow, reportData: tdEv1() });
+    render(<ReportPage />);
+    expect(screen.getByText("24.14 ETB")).toBeInTheDocument(); // Cost/Litre Milk tile
+    expect(screen.queryByText(/23\.44/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/7\.68 L/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Across 7\.46 L\/day/)).toBeInTheDocument();
+  });
+
+  it("N27: near break-even the per-litre margin is a shortfall (24.00 ETB/L → −0.14, red)", () => {
+    useStore.setState({
+      cattleInfo: { ...cow, milk_price: 24 },
+      reportData: tdEv1({
+        margin_summary: {
+          milk_price: 24,
+          cost_per_liter: 24.14,
+          margin_per_liter: -0.14,
+          daily_iofc: -1.04,
+          is_positive: false,
+          comparison: "loss",
+          message: "Feed costs exceed milk revenue by ETB 0.14 per liter",
+        },
+      }),
+    });
+    render(<ReportPage />);
+    expect(screen.getByText("Feed costs over milk revenue / Litre")).toBeInTheDocument();
+    expect(screen.getByText("−0.14")).toHaveStyle({ color: hexToRgb("#E44A4A") });
+  });
+
+  it("N27: a report from before the litre fields shows no card and no tile", () => {
+    const r = tdEv1({ feed_cost_per_l_milk: undefined });
+    r.milk_production_analysis = {
+      ...r.milk_production_analysis,
+      actual_milk_supported_l_per_day: undefined,
+      target_production_l_per_day: undefined,
+    };
+    useStore.setState({ cattleInfo: cow, reportData: r });
+    render(<ReportPage />);
+    expect(screen.queryByText("Milk Cost Margin")).not.toBeInTheDocument();
+    expect(screen.queryByText("Cost/Litre Milk")).not.toBeInTheDocument();
   });
 
   it("N13: no extra line when the diet supports the target", () => {
     const r = tdEv1();
-    r.milk_production_analysis.actual_milk_supported_kg_per_day = 15;
+    r.milk_production_analysis.actual_milk_supported_l_per_day = 15;
     useStore.setState({ cattleInfo: cow, reportData: r });
     render(<ReportPage />);
     expect(screen.getByText("Milk Cost Margin")).toBeInTheDocument();

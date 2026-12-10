@@ -294,7 +294,7 @@ export interface RecommendationRequest {
 // ─── Evaluation Response Types (matches Android FeedEvaluationResponse) ───────
 
 // N13: milk price vs the diet's feed cost per litre, costed on the milk the
-// diet SUPPORTS. null when no milk price was given, 0 L is supported, or the
+// diet SUPPORTS — in litres since N27 (it was kg before, labelled as litres). null when no milk price was given, 0 L is supported, or the
 // animal isn't lactating. `comparison` is the backend's stable verdict key.
 export interface MarginSummary {
   milk_price: number;
@@ -310,6 +310,9 @@ export interface MarginSummary {
 export interface CostAnalysis {
   currency: string | null;
   feed_cost_per_kg_milk: number | null;
+  /** N27: feed cost per litre of supported milk; null when not lactating.
+   *  Absent on reports run before the backend release. */
+  feed_cost_per_l_milk?: number | null;
   total_diet_cost_as_fed: number | null;
   margin_summary?: MarginSummary | null;
   recommendations: string[];
