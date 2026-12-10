@@ -249,59 +249,86 @@ def rsm_calculate_water_intake(Dt_DMInSum, Dt_AFIn, f_nd, animal_requirements, b
     
     return An_WaIn
 
+def _round2(value):
+    """Two decimals, and never a "-0.00" (a tiny shortfall rounds to a plain 0.00)."""
+    x = round(float(value), 2)
+    return 0.0 if x == 0 else x
+
+
+GRAMS_PER_KG = 1000
+
+
+# Purpose: Nutrient Balance rows (requirement, supply, balance) for the evaluation.
+# Notes: One source for the report table below and the API's nutrient_balance.
+def nutrient_balance_rows(diet_supply_results, animal_requirements):
+    """Nutrient Balance rows: requirement, supply and balance = supply - requirement.
+
+    The one source for the evaluation's balance: the report table below and the API's
+    nutrient_balance (reporting.build_evaluation_response) both use it, so the app and
+    the PDF can never disagree. Rows and wording follow the nutritionists' evaluation
+    report (decision maker's review, 2026-12-10).
+
+    Requirement is the whole daily need (maintenance, pregnancy, growth and the milk
+    target). Calcium and phosphorus compare absorbable supply with the absorbable
+    requirement (An_Ca_req / An_P_req are absorbed amounts): diet_supply_results[3]/[4]
+    are sum(x * Fd_Ca_kg / Fd_P_kg), each feed's content times its absorption
+    coefficient (feed_processing), the same basis the optimizer uses.
+
+    Energy is NEL, or ME for a Heifer. Calcium and phosphorus are shown in g/d (the
+    engine works in kg; 0.03 kg/d said too little), the others in their engine unit.
+    balance_kg() gives a row's balance back in kg for the API's *_balance_kg fields.
+    Returns [] when the inputs are missing.
+    """
+    try:
+        dmi, energy, mp, ca, p, mp_req = (float(diet_supply_results[i]) for i in (0, 1, 2, 3, 4, 13))
+        is_heifer = str(animal_requirements["An_StatePhys"]).strip().lower() == "heifer"
+        energy_req = float(animal_requirements["An_ME"] if is_heifer else animal_requirements["An_NEL"])
+        dmi_req = float(animal_requirements["Trg_Dt_DMIn"])
+        ca_req = float(animal_requirements["An_Ca_req"])
+        p_req = float(animal_requirements["An_P_req"])
+    except (KeyError, IndexError, TypeError, ValueError):
+        return []
+    energy_name = "Metabolizable Energy (ME)" if is_heifer else "Net Energy Lactation (NEL)"
+    spec = (
+        ("dmi", "Dry Matter Intake", "kg/d", dmi_req, dmi),
+        ("energy", energy_name, "Mcal/d", energy_req, energy),
+        ("protein", "Metabolizable Protein (MP)", "kg/d", mp_req, mp),
+        ("calcium", "Calcium (absorbable)", "g/d", ca_req * GRAMS_PER_KG, ca * GRAMS_PER_KG),
+        ("phosphorus", "Phosphorus (absorbable)", "g/d", p_req * GRAMS_PER_KG, p * GRAMS_PER_KG),
+    )
+    return [
+        {"key": key, "parameter": name, "unit": unit,
+         "requirement": _round2(req), "supply": _round2(sup), "balance": _round2(sup - req)}
+        for key, name, unit, req, sup in spec
+    ]
+
+
+def balance_kg(row):
+    """A nutrient_balance_rows row's balance in kg (g/d rows divided by 1000), 2 dp."""
+    if row["unit"] == "g/d":
+        return _round2(row["balance"] / GRAMS_PER_KG)
+    return row["balance"]
+
+
+# Unit as printed after each Parameter in the nutritionists' evaluation report.
+_BALANCE_TABLE_UNIT = {"dmi": "kg/d", "energy": "Mcal/d", "protein": "Kg/d", "calcium": "g/d", "phosphorus": "g/d"}
+
+
 # Purpose: Summarize key ration requirements vs supply with balances.
-# Notes: Uses energy mode based on heifer/cow and rounds outputs.
-def rsm_create_ration_evaluation(diet_supply_results, animal_requirements, diet_table, f_nd, best_solution_vector):
+# Notes: Built from nutrient_balance_rows (energy ME for a heifer, NEL otherwise).
+def rsm_create_ration_evaluation(diet_supply_results, animal_requirements, diet_table=None, f_nd=None,
+                                 best_solution_vector=None):
+    """Nutrient Balance table (Parameter, Requirement, Supply, Balance).
 
-    An_StatePhys = animal_requirements["An_StatePhys"]
-    is_heifer = An_StatePhys.strip().lower() == "heifer"
-    energy_req = animal_requirements["An_ME"] if is_heifer else animal_requirements["An_NEL"]
-    energy_name = "Metabolizable Energy (ME) - Mcal/d" if is_heifer else "Net Energy Lactation (NEL) - Mcal/d"
-    
-    Trg_Dt_DMIn = animal_requirements["Trg_Dt_DMIn"]
-    An_Ca_req = animal_requirements["An_Ca_req"]
-    An_P_req = animal_requirements["An_P_req"]
-
-    # diet_supply_results[11] is Supply_ME; [10] is Supply_NEL 
-    energy_supply = diet_supply_results[1]
-    energy_balance = energy_supply - energy_req
-
-    # Ration Evaluation DataFrame 
-    Ration_Evaluation = pd.DataFrame({
-        "Parameter": [
-            "Dry Matter Intake" + " - kg/d",
-            energy_name,
-            "Metabolizable Protein (MP) - Kg/d",
-            "Calcium - Kg/d",
-            "Phosphorus - Kg/d",
-        ],
-        
-        "Requirement": [
-            Trg_Dt_DMIn,
-            energy_req,                      # ME or NEL
-            diet_supply_results[13],
-            An_Ca_req,
-            An_P_req
-        ],
-        
-        "Supply": [
-            diet_supply_results[0],           # DMI
-            energy_supply,                    # ME or NEL
-            diet_supply_results[2],           # MP
-            diet_table["Inclusion_DM_kg"].mul(f_nd["Fd_Ca"]/100).sum(),
-            diet_table["Inclusion_DM_kg"].mul(f_nd["Fd_P"]/100).sum()
-        ],
-        
-        "Balance": [
-            diet_supply_results[0] - Trg_Dt_DMIn,
-            energy_balance,                     # ME−ME_req or NEL−NEL_req
-            diet_supply_results[2] - diet_supply_results[13],
-            (best_solution_vector * f_nd["Fd_Ca"] / 100).sum() - An_Ca_req,
-            (best_solution_vector * f_nd["Fd_P"]/100).sum() - An_P_req
-        ]
-    }).round(2)
-    
-    return Ration_Evaluation
+    diet_table, f_nd and best_solution_vector are no longer used: Ca/P supply now comes
+    from the absorbable supply in diet_supply_results. They stay for the callers."""
+    rows = nutrient_balance_rows(diet_supply_results, animal_requirements)
+    return pd.DataFrame({
+        "Parameter": [f"{r['parameter']} - {_BALANCE_TABLE_UNIT[r['key']]}" for r in rows],
+        "Requirement": [r["requirement"] for r in rows],
+        "Supply": [r["supply"] for r in rows],
+        "Balance": [r["balance"] for r in rows],
+    }, columns=["Parameter", "Requirement", "Supply", "Balance"])
 
 
 # Purpose: Produce forage/concentrate proportion tables and cost view.

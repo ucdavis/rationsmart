@@ -667,12 +667,25 @@ class MethaneAnalysis(BaseModel):
     recommendations: List[str] = Field(default_factory=list)
 
 
+class NutrientBalanceRow(BaseModel):
+    """One row of the Nutrient Balance table; balance = supply - requirement."""
+    key: str            # dmi | energy | protein | calcium | phosphorus
+    parameter: str      # English, as in the report; energy is NEL, or ME for a Heifer
+    unit: str           # kg/d, Mcal/d, or g/d (calcium, phosphorus)
+    requirement: float
+    supply: float
+    balance: float
+
+
 class NutrientBalance(BaseModel):
-    energy_balance_mcal: float
-    protein_balance_kg: float
-    calcium_balance_kg: float
-    phosphorus_balance_kg: float
-    ndf_balance_kg: float
+    # Each = supply - requirement (diet_tables.nutrient_balance_rows); Ca/P absorbable.
+    # None only when the engine data is missing. ndf_balance_kg was removed in 2026-12.
+    dmi_balance_kg: Optional[float] = None
+    energy_balance_mcal: Optional[float] = None
+    protein_balance_kg: Optional[float] = None
+    calcium_balance_kg: Optional[float] = None
+    phosphorus_balance_kg: Optional[float] = None
+    rows: List[NutrientBalanceRow] = Field(default_factory=list)
     warnings: List[str] = Field(default_factory=list)
     recommendations: List[str] = Field(default_factory=list)
 

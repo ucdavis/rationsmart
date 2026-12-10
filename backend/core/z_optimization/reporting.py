@@ -16,6 +16,8 @@ from .report_text import translate_message, translator
 from .diet_tables import (
     forage_concentrate_ratio_from_proportions,
     compute_forage_concentrate_ratio,
+    balance_kg,
+    nutrient_balance_rows,
 )
 from .constraints_config import (
     CONSTRAINT_INFO_BASE, CONSTRAINT_PROFILES, UI_THRESHOLD_SPEC,
@@ -697,31 +699,23 @@ def build_evaluation_response(
         methane_analysis["classification"] = short_class
 
     # 5. Nutrient Balance
-    # Calculate mineral balances (supply - requirement)
-    ingredient_amounts_DM_array = np.array(ingredient_amounts_dm)
-    
-    ca_balance = 0.0
-    p_balance = 0.0
-    ndf_balance = 0.0
-    
-    if "Fd_Ca" in f_nd and "Fd_P" in f_nd and "Fd_NDF" in f_nd:
-        ca_supply = np.sum(ingredient_amounts_DM_array * np.array(f_nd["Fd_Ca"]) / 100)
-        p_supply = np.sum(ingredient_amounts_DM_array * np.array(f_nd["Fd_P"]) / 100)
-        ndf_supply = np.sum(ingredient_amounts_DM_array * np.array(f_nd["Fd_NDF"]) / 100)
-        
-        ca_requirement = animal_requirements.get("An_Ca_req", 0)
-        p_requirement = animal_requirements.get("An_P_req", 0)
-        
-        ca_balance = ca_supply - ca_requirement
-        p_balance = p_supply - p_requirement
-        ndf_balance = ndf_supply
-
+    # Balance = supply - requirement (whole daily need, milk target included), from the
+    # same rows as the report's Nutrient Balance table (diet_tables.nutrient_balance_rows),
+    # so the app and the PDF agree. Ca/P are absorbable vs absorbable. Until 2026-12 the
+    # energy/protein fields held what is left for milk after maintenance/pregnancy/growth
+    # (still sent as milk_production_analysis.energy_available_mcal / protein_available_g),
+    # Ca/P compared total supply with the absorbable need, and an NDF "balance" (NDF
+    # eaten) was sent; that field is gone. `rows` feeds the app's Requirement / Supply /
+    # Balance table (PWA request N25); it is [] and the balances None without engine data.
+    balance_rows = nutrient_balance_rows(post_results.get("diet_supply_results"), animal_requirements)
+    balance_by_key = {r["key"]: balance_kg(r) for r in balance_rows}   # Ca/P rows are g/d; fields stay kg
     nutrient_balance = {
-        "energy_balance_mcal": round(milk_support.get("NEL_Available", 0.0), 2),
-        "protein_balance_kg": round(milk_support.get("MP_Available_kg", 0.0), 2),
-        "calcium_balance_kg": round(float(ca_balance), 2),
-        "phosphorus_balance_kg": round(float(p_balance), 2),
-        "ndf_balance_kg": round(float(ndf_balance), 2),
+        "dmi_balance_kg": balance_by_key.get("dmi"),
+        "energy_balance_mcal": balance_by_key.get("energy"),
+        "protein_balance_kg": balance_by_key.get("protein"),
+        "calcium_balance_kg": balance_by_key.get("calcium"),
+        "phosphorus_balance_kg": balance_by_key.get("phosphorus"),
+        "rows": balance_rows,
         "warnings": [],
         "recommendations": []
     }
