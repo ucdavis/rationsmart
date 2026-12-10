@@ -3,8 +3,8 @@ theme 2026-11-28).
 
 rsm_generate_report_v2 prepares the data (plain dicts and lists, English keys) and
 calls render_report_html(); everything visual lives here: the CSS, the page-1
-"at a glance" sheet, page 2 (Environmental Impact + Technical details) and the calf
-report. Design samples and the reasons behind each choice:
+"at a glance" sheet, page 2 (evaluation results for an evaluation, Environmental
+Impact, Technical details) and the calf report. Design samples and the reasons behind each choice:
 docs/dev_docs/report_pdf_redesign/.
 
 Layout rules (why the old report split sections and left half-empty pages):
@@ -244,10 +244,27 @@ table.kv .v {{ font-weight: bold; }} table.kv .u, th.u {{ color: {MUTED}; text-a
 .tile .tv {{ font-size: 14pt; font-weight: bold; color: {GREEN}; white-space: nowrap; }}
 .tile .tv span {{ font-size: 7.4pt; font-weight: normal; color: {MUTED}; margin-left: 1mm; }}
 .tile .th {{ font-size: 6.6pt; color: {MUTED}; }}
-.tech-head {{ border-bottom: 0.5mm solid {GREEN}; padding-bottom: 2mm; margin-top: 6mm; display: flex; justify-content: space-between; align-items: flex-end; }}
+.tech-head {{ border-bottom: 0.5mm solid {GREEN}; padding-bottom: 2mm; margin-top: 6mm; display: flex; justify-content: space-between; align-items: flex-end;
+               break-after: avoid; page-break-after: avoid; }}
 .tech-head .h {{ font-size: 14pt; font-weight: bold; color: {GREEN}; }}
 .tech-head span {{ font-size: 7pt; color: {MUTED}; text-transform: uppercase; letter-spacing: 1.2pt; }}
 .pb {{ break-before: page; page-break-before: always; }}
+/* page 2: evaluation results (Milk Production, Intake, Nutrient Balance) */
+.milk-tiles {{ display: flex; gap: 2.5mm; }}
+.mt {{ flex: 1 1 0; min-width: 0; background: #fff; border: 0.3mm solid {SOFT_2}; border-radius: 2mm; padding: 2mm 2.5mm; }}
+.mt.limit {{ border: 0.5mm solid #be123c; background: #fff1f2; }}
+.mt .tk {{ font-size: 6.2pt; text-transform: uppercase; letter-spacing: 0.5pt; color: {MUTED}; font-weight: bold; }}
+.mt .tv {{ font-size: 13pt; font-weight: bold; color: {GREEN}; white-space: nowrap; }}
+.mt .tv span {{ font-size: 7.4pt; font-weight: normal; color: {MUTED}; margin-left: 1mm; }}
+.limiting {{ margin: 2mm 0 0; font-size: 8.4pt; }}
+.tag.caps {{ text-transform: uppercase; }}
+.num {{ direction: ltr; unicode-bidi: embed; }}
+.eval-pair {{ display: table; table-layout: fixed; width: 100%; }}
+.eval-pair > div {{ display: table-cell; vertical-align: top; }}
+.eval-pair > .intake {{ width: 42%; padding-right: 5mm; }}
+table.balance td.n, table.balance th.n {{ text-align: right; white-space: nowrap; }}
+table.balance .unit {{ color: {MUTED}; white-space: nowrap; }}
+table.balance td.neg {{ color: #be123c; font-weight: bold; }} table.balance td.pos {{ color: #047857; font-weight: bold; }}
 table.comp {{ font-size: 7pt; table-layout: fixed; }} table.comp .name {{ width: 21%; }}
 table.comp th {{ font-size: 6.1pt; padding: 1.4mm 0.9mm; text-transform: none; letter-spacing: 0; }}
 table.comp td {{ padding: 1.1mm 0.9mm; }}
@@ -275,7 +292,9 @@ td.l, th.l {{ text-align: right; }}
 .tile {{ border-left-width: 0.3mm; border-right: 1.4mm solid; }}
 h2 .chip {{ margin-left: 0; margin-right: 2mm; }}
 i.dot {{ margin-right: 0; margin-left: 1.3mm; }}
-.req-chip .rv span, .tile .tv span {{ margin-left: 0; margin-right: 1mm; }}
+.req-chip .rv span, .tile .tv span, .mt .tv span {{ margin-left: 0; margin-right: 1mm; }}
+.eval-pair > .intake {{ padding-right: 0; padding-left: 5mm; }}
+td.n, th.n {{ text-align: left; }}
 """
 
 
@@ -503,7 +522,8 @@ def _limits_html(limits: Optional[Dict[str, Any]], name_map: Optional[Dict[str, 
             f"<p class='fn'>{h('These limits were set by the user and shape the diet above.')}</p></section>")
 
 
-def _environment_html(env: Optional[Dict[str, Any]], h) -> str:
+def _environment_html(env: Optional[Dict[str, Any]], h, first: bool = True) -> str:
+    """first: the section opens page 2 (no space above its heading)."""
     if not env:
         return ""
     ym = _to_float(env.get("ym"))
@@ -523,12 +543,84 @@ def _environment_html(env: Optional[Dict[str, Any]], h) -> str:
                      f"border-right-color:{METHANE_TILE_COLOUR}'>"
                      f"<div class='tk'>{h(label)}</div><div class='tv'>{fmt(value)}<span>{_esc(unit)}</span></div>"
                      f"<div class='th'>{h(hint)}</div></div>")
-    return (f"<section class='keep'><h2 class='first'>{h('Environmental Impact')}</h2>{gauge}"
+    head = "<h2 class='first'>" if first else "<h2>"
+    return (f"<section class='keep'>{head}{h('Environmental Impact')}</h2>{gauge}"
             f"<div class='tiles'>{''.join(tiles)}</div>"
             + (f"<p class='env-note'>{h('These values vary with animal and diet characteristics and are best used to compare feeding strategies for the same animal.')}</p>"
                if tiles else "")
             + f"<p class='fn'>{h('*Ym(%) = Percentage of energy intake lost as methane.')} "
             f"{h('The classification comes from Ym, using the bands shown.')}</p></section>")
+
+
+INTAKE_TONES = {"Adequate": "good"}   # "Below target" / "Above target": amber
+
+
+def _signed(value: Any) -> str:
+    x = _to_float(value)
+    if x is None:
+        return ""
+    # kept left-to-right so the sign stays in front of the number in an Arabic report
+    return f"<span class='num'>{'+' if x >= 0 else '−'}{fmt(abs(x))}</span>"
+
+
+def _eval_check_html(check: Optional[Dict[str, Any]], h) -> str:
+    """Evaluation results at the top of page 2: Milk Production (lactating cow), Intake
+    and Nutrient Balance, as in the nutritionists' own evaluation report. Values are
+    numbers and fixed engine words (translated); units stay as they are."""
+    if not check:
+        return ""
+    out, first = [], True
+
+    def heading(text, extra=""):
+        nonlocal first
+        tag = "<h2 class='first'>" if first else "<h2>"
+        first = False
+        return f"{tag}{h(text)}{extra}</h2>"
+
+    milk = check.get("milk")
+    if milk:
+        limiting = milk.get("limiting") or ""
+        tiles = (("Target", milk["target"], False), ("Supported by energy", milk["energy"], limiting == "Energy"),
+                 ("Supported by protein", milk["protein"], limiting == "Protein"),
+                 ("Milk the diet supports", milk["supported"], False))
+        cells = "".join(f"<div class='mt{' limit' if on else ''}'><div class='tk'>{h(label)}</div>"
+                        f"<div class='tv'>{fmt(value)}<span>L/d</span></div></div>" for label, value, on in tiles)
+        line = (f"<p class='limiting'>{h('Limiting nutrient')}: <span class='tag bad caps'>{h(limiting)}</span></p>"
+                if limiting else "")
+        out.append(f"<section class='keep'>{heading('Milk Production')}<div class='milk-tiles'>{cells}</div>{line}</section>")
+
+    pair = []
+    intake = check.get("intake")
+    if intake:
+        status = intake["status"]
+        tag = f" <span class='tag {INTAKE_TONES.get(status, 'mid')} caps'>{h(status)}</span>"
+        rows = (("Actual Dry Matter Intake", fmt(intake["actual"]), "kg/d"),
+                ("Target Dry Matter Intake", fmt(intake["target"]), "kg/d"),
+                ("Intake Difference", _signed(intake["difference"]), "kg/d"),
+                ("Intake as % of Target", fmt(intake["percent"], 1), "%"))
+        body = "".join(f"<tr><td class='l'>{h(label)}</td><td class='v'>{value}</td><td class='u'>{unit}</td></tr>"
+                       for label, value, unit in rows)
+        pair.append(("intake", f"<section class='keep'>{heading('Intake', tag)}"
+                               f"<table class='kv'><tbody>{body}</tbody></table></section>"))
+    balance = check.get("balance") or []
+    if balance:
+        body = "".join(
+            f"<tr><td class='l'>{h(r['parameter'])} <span class='unit'>({_esc(r['unit'])})</span></td>"
+            f"<td class='n'>{fmt(r['requirement'])}</td><td class='n'>{fmt(r['supply'])}</td>"
+            f"<td class='n {'neg' if r['balance'] < 0 else 'pos'}'>{_signed(r['balance'])}</td></tr>"
+            for r in balance)
+        chip = f" <span class='chip'>{h('per animal · per day')}</span>"
+        pair.append(("balance", f"<section class='keep'>{heading('Nutrient Balance', chip)}"
+                                f"<table class='kv balance'><thead><tr><th class='l'>{h('Parameter')}</th>"
+                                f"<th class='n'>{h('Requirement')}</th><th class='n'>{h('Supply')}</th>"
+                                f"<th class='n'>{h('Balance')}</th></tr></thead><tbody>{body}</tbody></table>"
+                                f"<p class='fn'>{h('Balance = Supply − Requirement. A minus sign means the diet is short of what the animal needs.')}</p>"
+                                f"</section>"))
+    if len(pair) == 2:
+        out.append("<div class='eval-pair'>" + "".join(f"<div class='{k}'>{html}</div>" for k, html in pair) + "</div>")
+    else:
+        out.extend(html for _, html in pair)
+    return "".join(out)
 
 
 def _plain(value: Any) -> str:
@@ -624,7 +716,8 @@ def render_report_html(ctx: Dict[str, Any], t: Callable[..., str], *, lang: str 
     ctx keys (built by report_generation.rsm_generate_report_v2):
       title, meta [(label, value)], kpis [{icon, label, value_html}], calf (dict or None),
       econ, key_requirements, diet, diet_total, currency, notes_html, limits, name_map,
-      environment, animal_rows, requirement_rows, composition, diet_heading.
+      environment, animal_rows, requirement_rows, composition, diet_heading,
+      eval_check (evaluation only: milk / intake / balance, see _eval_check_html).
     """
     def h(text: str, **values) -> str:
         return _esc(t(text, **values))
@@ -661,8 +754,10 @@ def render_report_html(ctx: Dict[str, Any], t: Callable[..., str], *, lang: str 
                      f"<span>{h('For advisers and nutritionists')}</span></div>"
                      + _limits_html(ctx.get("limits"), ctx.get("name_map"), h)
                      + animal + requirements + _composition_html(ctx.get("composition"), h))
+        evaluation = _eval_check_html(ctx.get("eval_check"), h)
         body = (f"{hero}<div class='sheet'>{_kpis_html(ctx['kpis'], h)}{dash}{diet_section}</div>"
-                f"<div class='pb'></div>{_environment_html(ctx.get('environment'), h)}{technical}")
+                f"<div class='pb'></div>{evaluation}"
+                f"{_environment_html(ctx.get('environment'), h, first=not evaluation)}{technical}")
 
     dir_attr = " dir='rtl'" if rtl else ""
     return (f"<!DOCTYPE html><html lang='{_esc(str(lang or 'en'))}'{dir_attr}><head><meta charset='utf-8'/>"

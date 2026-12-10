@@ -10,7 +10,7 @@ import logging
 
 from .utilities import (
     CALF_CARE_NOTES, CALF_FEEDINGS_PER_DAY, CALF_WEANING_AGE_DAYS,
-    format_value_with_unit, safe_float, ensure_json_safe, milk_margin_message,
+    format_value_with_unit, safe_float, ensure_json_safe, milk_margin_message, milk_kg_to_litres,
 )
 from .report_text import translate_message, translator
 from .diet_tables import (
@@ -597,12 +597,22 @@ def build_evaluation_response(
             return None
         return round(milk_support.get(key, 0.0), 2)
 
+    def _milk_litres(key):
+        # The engine's supported milk is in kg; the report and the app show litres.
+        return milk_kg_to_litres(_milk_metric(key))
+
     # 1. Milk Production Analysis
     milk_production_analysis = {
         "target_production_kg_per_day": round(milk_support.get("Milk_Target_Production", 0.0), 2),
         "milk_supported_by_energy_kg_per_day": _milk_metric("Milk_Energy_Supported"),
         "milk_supported_by_protein_kg_per_day": _milk_metric("Milk_Protein_Supported"),
         "actual_milk_supported_kg_per_day": _milk_metric("Milk_Supported"),
+        # The same milk in litres (all milk is shown in L/day, like the report). The
+        # target already is litres: it is what the user typed (Trg_MilkProd_L).
+        "target_production_l_per_day": round(milk_support.get("Milk_Target_Production", 0.0), 2),
+        "milk_supported_by_energy_l_per_day": _milk_litres("Milk_Energy_Supported"),
+        "milk_supported_by_protein_l_per_day": _milk_litres("Milk_Protein_Supported"),
+        "actual_milk_supported_l_per_day": _milk_litres("Milk_Supported"),
         "limiting_nutrient": milk_support.get("Limiting_Nutrient", "Unknown") if is_lactating else None,
         "energy_available_mcal": round(milk_support.get("NEL_Available", 0.0), 2),
         "protein_available_g": round(milk_support.get("MP_Available_kg", 0.0) * 1000, 2),

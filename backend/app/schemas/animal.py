@@ -625,6 +625,12 @@ class MilkProductionAnalysis(BaseModel):
     milk_supported_by_energy_kg_per_day: Optional[float] = None
     milk_supported_by_protein_kg_per_day: Optional[float] = None
     actual_milk_supported_kg_per_day: Optional[float] = None
+    # The same milk in litres (supported milk = kg / 1.03; the target is the typed
+    # litres). The three supported values are None for a non-lactating state.
+    target_production_l_per_day: Optional[float] = None
+    milk_supported_by_energy_l_per_day: Optional[float] = None
+    milk_supported_by_protein_l_per_day: Optional[float] = None
+    actual_milk_supported_l_per_day: Optional[float] = None
     limiting_nutrient: Optional[str] = None
     energy_available_mcal: float
     protein_available_g: float
