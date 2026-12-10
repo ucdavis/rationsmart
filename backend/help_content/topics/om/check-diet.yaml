@@ -18,8 +18,8 @@ steps:
 - text: '''Cuunfaa Madaallii'' Haala Waliigalaa nyaatichaa (fakkeenyaaf Marginal) fi Sababa Daangessaa kenna: qabiyyee nyaataa kan saawwan duubatti hambisu.'
 - text: '''Xiinxala Baasii'' Baasii Nyaataa kan Waliigalaa guyyaatti, baasii nyaata tokkoon tokkoo ''Qoqqoodama Nyaataa'' keessatti, fi ''Baasii/Aannan Litira tokkotti'' agarsiisa: baasii nyaataa aannan nyaanni kun deeggaruu danda''uun (Aannan Qabatamaan) qoodame.'
 - text: '''Dry Matter Intake'' hamma nyaanni kee Qabatamatti kennu (Actual Intake) hamma saawwan nyaachuu dandeessu (Target Intake) wajjin wal bira qaba. ''Below target'' jechuun nyaatichi hamma saawwan nyaachuu dandeessu gadi kenna jechuudha.'
-- text: '''Xiinxala Oomisha Aannanii'': ''Aannan Qabatamaan'' aannan nyaanni kun deeggaruu danda''u dha, Galma (Target) kee cinaatti. ''Anniisaa-Deeggarame'' fi ''Pirotiinii-Deeggarame'' aannan qabiyyeen nyaataa tokkoon tokkoon isaa hayyamu agarsiisu; kan gadi aanu Qabiyyee nyaataa murteessaa (Limiting Nutrient) dha.'
-- text: '''Madaallii Qabiyee Nyaataa'' qabiyyee nyaataa hunda akka hambaa (+) ykn hir''ina (−) fedhii saawwanii wajjin wal bira qabee agarsiisa.'
+- text: '''Xiinxala Oomisha Aannanii'' liitira guyyaatti agarsiisa: ''Aannan Qabatamaan'' aannan nyaanni kun deeggaruu danda''u dha, Galma (Target) kee cinaatti. ''Anniisaa-Deeggarame'' fi ''Pirotiinii-Deeggarame'' aannan qabiyyeen nyaataa tokkoon tokkoon isaa hayyamu agarsiisu; kan gadi aanu Qabiyyee nyaataa murteessaa (Limiting Nutrient) dha.'
+- text: '''Madaallii Qabiyee Nyaataa'' gabatee dha, qabiyyee nyaataa tokkoof sarara tokko. ''Barbaachisummaa'' wanta sa''aan guyyaa guyyaan barbaaddu dha, ''Dhiyeessii'' immoo wanta nyaanni kee kennu dha. ''Madaallii'' garaagarummaa isaanii ti: maayinasiin hir''ina, paalasiin hambaa agarsiisa.'
 - text: Nyaata sana irraa horii kanaaf nyaata baasii xiqqaa argachuuf 'Yaada Furmaataa Nyaataa Maddisiisi' tuqi. Madaallii akkuma yaada furmaataatti olkaa'iitii qoodi (mata-duree 9).
 problems:
 - title: '''Aannan Qabatamaan'' galma koo gadi'

@@ -18,8 +18,8 @@ steps:
 - text: 'Ibinibigay ng ''Buod ng Pagsusuri'' ang Pangkalahatang Katayuan ng rasyon (halimbawa Marginal) at ang Limitasyong Salik: ang sustansyang pumipigil sa baka.'
 - text: 'Ipinapakita ng ''Pagsusuri sa Gastos'' ang Kabuuang Gastos sa Diyeta bawat araw, ang gastos ng bawat pakain sa ''Detalyadong Pakain'', at ang ''Gastos/Litro ng Gatas'': ang gastos ng diyeta na hinati sa gatas na kayang suportahan ng rasyong ito (Aktwal na Gatas).'
 - text: Ikinukumpara ng 'Pagkonsumo ng Tuyong Materya' ang Aktwal na Pagkonsumo na ibinibigay ng iyong mga pakain sa Target na Pagkonsumo na kayang kainin ng baka. Ang 'Below target' ay nangangahulugang mas kaunting pakain ang ibinibigay ng rasyon kaysa sa kayang kainin ng baka.
-- text: '''Pagsusuri sa Produksyon ng Gatas'': ang ''Aktwal na Gatas'' ay ang gatas na kayang suportahan ng rasyong ito, katabi ng iyong Target. Ipinapakita ng ''Sinusuportahan ng Enerhiya'' at ''Sinusuportahan ng Protina'' ang gatas na pinapayagan ng bawat sustansya; ang mas mababa ang Limitasyong Sustansya.'
-- text: Ipinapakita ng 'Balanse ng Sustansya' ang bawat sustansya bilang sobra (+) o kulang (−) kumpara sa kailangan ng baka.
+- text: 'Ipinapakita ng ''Pagsusuri sa Produksyon ng Gatas'' ang litro bawat araw: ang ''Aktwal na Gatas'' ay ang gatas na kayang suportahan ng rasyong ito, katabi ng iyong Target. Ipinapakita ng ''Sinusuportahan ng Enerhiya'' at ''Sinusuportahan ng Protina'' ang gatas na pinapayagan ng bawat sustansya; ang mas mababa ang Limitasyong Sustansya.'
+- text: 'Ang ''Balanse ng Sustansya'' ay isang talahanayan, isang hanay bawat sustansya. Ang ''Kailangan'' ay ang kailangan ng baka bawat araw at ang ''Naibibigay'' ay ang ibinibigay ng iyong mga pakain. Ang ''Balanse'' ay ang diperensya: ang minus ay kulang, ang plus ay sobra.'
 - text: I-tap ang 'Bumuo ng Rekomendasyon sa Diyeta' para makuha ang pinakamurang diyeta mula sa parehong mga pakain para sa parehong hayop. I-save at ibahagi ang pagsusuri sa parehong paraan tulad ng rekomendasyon (paksa 9).
 problems:
 - title: Mas mababa ang 'Aktwal na Gatas' kaysa sa target ko
