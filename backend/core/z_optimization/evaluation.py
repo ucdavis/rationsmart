@@ -26,6 +26,7 @@ from .utilities import (
     convert_af_to_dm,
     rename_variable,
     replace_na_and_negatives,
+    supported_milk_litres,
 )
 
 # Round to 2 dp, passing None ("not applicable") through unchanged.
@@ -94,12 +95,17 @@ def predict_total_milk_supported(Supply_NEl, Supply_MP, Supply_DMIn, Trg_Dt_DMIn
     inclusion_AF_kg_rounded = np.round(inclusion_AF_kg, 2)
     diet_cost_total_af = sum(inclusion_AF_kg_rounded * f_nd["Fd_Cost"])  
     
-    # Calculate feed cost per kg milk
+    # Feed cost per litre and per kg of the milk the diet supports. The milk price is per
+    # litre, so the per-litre figure (kg / 1.03) is the one the margin uses; the per-kg
+    # figure is kept for the API's feed_cost_per_kg_milk.
     if is_lactating:
         milk_produced = np.round(milk_supported, 2)
-        feed_cost_per_l_milk = diet_cost_total_af / milk_produced if milk_produced > 0 else 0
+        milk_produced_l = supported_milk_litres(milk_produced)
+        feed_cost_per_l_milk = diet_cost_total_af / milk_produced_l if milk_produced_l else 0
+        feed_cost_per_kg_milk = diet_cost_total_af / milk_produced if milk_produced > 0 else 0
     else:
         feed_cost_per_l_milk = None
+        feed_cost_per_kg_milk = None
 
     Dt_DMInSum = sum(ingredient_amounts_DM)  # Total DM intake from all ingredients
 
@@ -155,6 +161,7 @@ def predict_total_milk_supported(Supply_NEl, Supply_MP, Supply_DMIn, Trg_Dt_DMIn
         "DMI_Percent": round(dmi_percent, 2),
         "Diet_Cost_Total_AF": round(diet_cost_total_af, 2),
         "Feed_Cost_Per_L_Milk": _round_or_none(feed_cost_per_l_milk),
+        "Feed_Cost_Per_kg_Milk": _round_or_none(feed_cost_per_kg_milk),
         "CH4_MJ": round(CH4_MJ, 2),
         "CH4_grams": round(CH4, 2),
         "CH4_grams_per_kg_DMI": round(CH4_grams_per_kg_DMI, 2),
@@ -355,6 +362,7 @@ def report_diet_eval(results_dict):
         "DMI_Target": "Target Intake (kg/d)",
         "DMI_Difference": "Intake Difference (kg/d)",
         "Diet_Cost_Total_AF": "Total Diet Cost (as-fed)",
+        "Feed_Cost_Per_L_Milk": "Feed Cost per L of Milk",
         "Feed_Cost_Per_kg_Milk": "Feed Cost per kg of Milk",
         "CH4_MJ": "Methane Emission (MJ/d)",
         "CH4_grams": "Methane Production (g/d)",
@@ -381,7 +389,8 @@ def report_diet_eval(results_dict):
         ],
         "Diet Cost": [
             "Diet_Cost_Total_AF",
-            "Feed_Cost_Per_L_Milk"
+            "Feed_Cost_Per_L_Milk",
+            "Feed_Cost_Per_kg_Milk"
         ],
         "Methane Output": [
             "CH4_MJ",
@@ -474,7 +483,7 @@ def create_cost_dataframe(allowable_milk):
     cost_data = {
         "Parameter": [
             "Total Diet Cost (As-Fed)",
-            "Feed Cost per kg Milk"
+            "Feed Cost per L Milk"
         ],
         "Value": [
             allowable_milk.get("Diet_Cost_Total_AF", 0),

@@ -67,6 +67,7 @@ from app.schemas.animal import (
     CostAnalysis,
     MethaneAnalysis,
     NutrientBalance,
+    NutrientBalanceRow,
     FeedBreakdownItem,
     DietEvaluationSummary,
     DietEvaluationResponse,
@@ -125,7 +126,7 @@ __all__ = [
     "SelectedFeedItem", "CategoryBreakdownItem", "DietSummaryDetailed", "DietRecommendationResponse",
     "FeedEvaluationItem", "DietEvaluationRequest",
     "MilkProductionAnalysis", "IntakeEvaluation", "CostAnalysis", "MethaneAnalysis",
-    "NutrientBalance", "FeedBreakdownItem", "DietEvaluationSummary", "DietEvaluationResponse",
+    "NutrientBalance", "NutrientBalanceRow", "FeedBreakdownItem", "DietEvaluationSummary", "DietEvaluationResponse",
     # report
     "PDFReportMetadata", "PDFReportList", "PDFReportResponse",
     "ReportBase", "ReportCreate", "ReportResponse",

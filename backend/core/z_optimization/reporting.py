@@ -10,12 +10,15 @@ import logging
 
 from .utilities import (
     CALF_CARE_NOTES, CALF_FEEDINGS_PER_DAY, CALF_WEANING_AGE_DAYS,
-    format_value_with_unit, safe_float, ensure_json_safe, milk_margin_message,
+    format_value_with_unit, safe_float, ensure_json_safe, milk_margin_message, milk_kg_to_litres,
+    supported_milk_litres,
 )
 from .report_text import translate_message, translator
 from .diet_tables import (
     forage_concentrate_ratio_from_proportions,
     compute_forage_concentrate_ratio,
+    balance_kg,
+    nutrient_balance_rows,
 )
 from .constraints_config import (
     CONSTRAINT_INFO_BASE, CONSTRAINT_PROFILES, UI_THRESHOLD_SPEC,
@@ -595,12 +598,22 @@ def build_evaluation_response(
             return None
         return round(milk_support.get(key, 0.0), 2)
 
+    def _milk_litres(key):
+        # The engine's supported milk is in kg; the report and the app show litres.
+        return milk_kg_to_litres(_milk_metric(key))
+
     # 1. Milk Production Analysis
     milk_production_analysis = {
         "target_production_kg_per_day": round(milk_support.get("Milk_Target_Production", 0.0), 2),
         "milk_supported_by_energy_kg_per_day": _milk_metric("Milk_Energy_Supported"),
         "milk_supported_by_protein_kg_per_day": _milk_metric("Milk_Protein_Supported"),
         "actual_milk_supported_kg_per_day": _milk_metric("Milk_Supported"),
+        # The same milk in litres (all milk is shown in L/day, like the report). The
+        # target already is litres: it is what the user typed (Trg_MilkProd_L).
+        "target_production_l_per_day": round(milk_support.get("Milk_Target_Production", 0.0), 2),
+        "milk_supported_by_energy_l_per_day": _milk_litres("Milk_Energy_Supported"),
+        "milk_supported_by_protein_l_per_day": _milk_litres("Milk_Protein_Supported"),
+        "actual_milk_supported_l_per_day": _milk_litres("Milk_Supported"),
         "limiting_nutrient": milk_support.get("Limiting_Nutrient", "Unknown") if is_lactating else None,
         "energy_available_mcal": round(milk_support.get("NEL_Available", 0.0), 2),
         "protein_available_g": round(milk_support.get("MP_Available_kg", 0.0) * 1000, 2),
@@ -621,14 +634,15 @@ def build_evaluation_response(
 
     # 3. Cost Analysis
     # Milk selling rate vs. diet cost-per-liter comparison (optional input). For
-    # evaluation, revenue uses the milk the diet actually supports (same denominator
-    # as feed_cost_per_kg_milk).
+    # evaluation, revenue uses the milk the diet actually supports, in LITRES (the
+    # engine's kg / 1.03): the milk price is per litre, so cost per litre, margin per
+    # litre and daily_iofc all use litres (same denominator as feed_cost_per_l_milk).
     # A non-lactating animal has no milk to cost against, so no margin either.
     margin_summary = None
     if is_lactating:
         eval_daily_cost = float(milk_support.get("Diet_Cost_Total_AF", 0.0))
         eval_cost_per_liter = float(milk_support.get("Feed_Cost_Per_L_Milk", 0.0))
-        eval_milk_supported = float(milk_support.get("Milk_Supported", 0.0))
+        eval_milk_supported = supported_milk_litres(milk_support.get("Milk_Supported")) or 0.0
         milk_price = getattr(cattle_info, 'milk_price', None)
         if milk_price is None:
             milk_price = post_results.get('milk_price')
@@ -638,7 +652,10 @@ def build_evaluation_response(
 
     cost_analysis = {
         "total_diet_cost_as_fed": round(milk_support.get("Diet_Cost_Total_AF", 0.0), 2),
-        "feed_cost_per_kg_milk": _milk_metric("Feed_Cost_Per_L_Milk"),
+        # Per kg of supported milk (as named; unchanged) and per litre (what the app shows
+        # as "Cost/Litre Milk" and what margin_summary uses).
+        "feed_cost_per_kg_milk": _milk_metric("Feed_Cost_Per_kg_Milk"),
+        "feed_cost_per_l_milk": _milk_metric("Feed_Cost_Per_L_Milk"),
         "currency": currency,
         "margin_summary": margin_summary,
         "warnings": [],
@@ -697,31 +714,23 @@ def build_evaluation_response(
         methane_analysis["classification"] = short_class
 
     # 5. Nutrient Balance
-    # Calculate mineral balances (supply - requirement)
-    ingredient_amounts_DM_array = np.array(ingredient_amounts_dm)
-    
-    ca_balance = 0.0
-    p_balance = 0.0
-    ndf_balance = 0.0
-    
-    if "Fd_Ca" in f_nd and "Fd_P" in f_nd and "Fd_NDF" in f_nd:
-        ca_supply = np.sum(ingredient_amounts_DM_array * np.array(f_nd["Fd_Ca"]) / 100)
-        p_supply = np.sum(ingredient_amounts_DM_array * np.array(f_nd["Fd_P"]) / 100)
-        ndf_supply = np.sum(ingredient_amounts_DM_array * np.array(f_nd["Fd_NDF"]) / 100)
-        
-        ca_requirement = animal_requirements.get("An_Ca_req", 0)
-        p_requirement = animal_requirements.get("An_P_req", 0)
-        
-        ca_balance = ca_supply - ca_requirement
-        p_balance = p_supply - p_requirement
-        ndf_balance = ndf_supply
-
+    # Balance = supply - requirement (whole daily need, milk target included), from the
+    # same rows as the report's Nutrient Balance table (diet_tables.nutrient_balance_rows),
+    # so the app and the PDF agree. Ca/P are absorbable vs absorbable. Until 2026-12 the
+    # energy/protein fields held what is left for milk after maintenance/pregnancy/growth
+    # (still sent as milk_production_analysis.energy_available_mcal / protein_available_g),
+    # Ca/P compared total supply with the absorbable need, and an NDF "balance" (NDF
+    # eaten) was sent; that field is gone. `rows` feeds the app's Requirement / Supply /
+    # Balance table (PWA request N25); it is [] and the balances None without engine data.
+    balance_rows = nutrient_balance_rows(post_results.get("diet_supply_results"), animal_requirements)
+    balance_by_key = {r["key"]: balance_kg(r) for r in balance_rows}   # Ca/P rows are g/d; fields stay kg
     nutrient_balance = {
-        "energy_balance_mcal": round(milk_support.get("NEL_Available", 0.0), 2),
-        "protein_balance_kg": round(milk_support.get("MP_Available_kg", 0.0), 2),
-        "calcium_balance_kg": round(float(ca_balance), 2),
-        "phosphorus_balance_kg": round(float(p_balance), 2),
-        "ndf_balance_kg": round(float(ndf_balance), 2),
+        "dmi_balance_kg": balance_by_key.get("dmi"),
+        "energy_balance_mcal": balance_by_key.get("energy"),
+        "protein_balance_kg": balance_by_key.get("protein"),
+        "calcium_balance_kg": balance_by_key.get("calcium"),
+        "phosphorus_balance_kg": balance_by_key.get("phosphorus"),
+        "rows": balance_rows,
         "warnings": [],
         "recommendations": []
     }
