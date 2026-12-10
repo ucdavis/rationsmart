@@ -26,7 +26,7 @@ from .animal_requirements import rsm_create_animal_requirements_dataframe, CALF_
 
 # Import from utilities
 from .report_text import NOTE_SECTION_LABELS, text_direction, translate_message, translator
-from .utilities import CALF_CARE_NOTES, milk_margin_message, milk_kg_to_litres
+from .utilities import CALF_CARE_NOTES, milk_margin_message, milk_kg_to_litres, supported_milk_litres
 from .diet_tables import forage_concentrate_ratio_from_proportions, nutrient_balance_rows
 from .paper_size import A4
 from .report_layout import render_report_html
@@ -202,7 +202,10 @@ def rsm_generate_report(
         milk_supported_val = float(milk_supported)
     except (TypeError, ValueError):
         milk_supported_val = 0.0
-    milk_den = milk_supported_val if (evaluation_mode and milk_supported_val > 0) else milk_target
+    # Evaluation costs the diet on the milk it supports, in litres (the engine's kg / 1.03):
+    # the milk price is per litre. Recommendation uses the target the user typed (litres).
+    milk_den = (supported_milk_litres(milk_supported_val) if (evaluation_mode and milk_supported_val > 0)
+                else milk_target)
     cost_per_liter = (daily_cost / milk_den) if milk_den else None
 
     # Optional messages card (rendered below the Diet/Least Cost Diet header).
@@ -901,7 +904,9 @@ def rsm_create_solution_summary(post_results, animal_requirements, *, evaluation
         milk_production_supported = float(milk_support.get("Milk_Supported")) if milk_support else 0.0
     except (TypeError, ValueError):
         milk_production_supported = 0.0
-    milk_production_for_cost = milk_production_supported if (evaluation_mode and milk_production_supported > 0) else milk_production_target
+    milk_production_for_cost = (supported_milk_litres(milk_production_supported)
+                                if (evaluation_mode and milk_production_supported > 0)
+                                else milk_production_target)
     cost_per_liter = (cost / milk_production_for_cost) if milk_production_for_cost else None
     
     # Ensure currency has a space if it's not a symbol like $
@@ -1325,7 +1330,10 @@ def rsm_generate_report_v2(
         milk_supported_val = float(milk_supported)
     except (TypeError, ValueError):
         milk_supported_val = 0.0
-    milk_den = milk_supported_val if (evaluation_mode and milk_supported_val > 0) else milk_target
+    # Evaluation costs the diet on the milk it supports, in litres (the engine's kg / 1.03):
+    # the milk price is per litre. Recommendation uses the target the user typed (litres).
+    milk_den = (supported_milk_litres(milk_supported_val) if (evaluation_mode and milk_supported_val > 0)
+                else milk_target)
     cost_per_liter = (daily_cost / milk_den) if milk_den else None
 
     notes_html = ""

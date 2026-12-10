@@ -11,6 +11,7 @@ import logging
 from .utilities import (
     CALF_CARE_NOTES, CALF_FEEDINGS_PER_DAY, CALF_WEANING_AGE_DAYS,
     format_value_with_unit, safe_float, ensure_json_safe, milk_margin_message, milk_kg_to_litres,
+    supported_milk_litres,
 )
 from .report_text import translate_message, translator
 from .diet_tables import (
@@ -633,14 +634,15 @@ def build_evaluation_response(
 
     # 3. Cost Analysis
     # Milk selling rate vs. diet cost-per-liter comparison (optional input). For
-    # evaluation, revenue uses the milk the diet actually supports (same denominator
-    # as feed_cost_per_kg_milk).
+    # evaluation, revenue uses the milk the diet actually supports, in LITRES (the
+    # engine's kg / 1.03): the milk price is per litre, so cost per litre, margin per
+    # litre and daily_iofc all use litres (same denominator as feed_cost_per_l_milk).
     # A non-lactating animal has no milk to cost against, so no margin either.
     margin_summary = None
     if is_lactating:
         eval_daily_cost = float(milk_support.get("Diet_Cost_Total_AF", 0.0))
         eval_cost_per_liter = float(milk_support.get("Feed_Cost_Per_L_Milk", 0.0))
-        eval_milk_supported = float(milk_support.get("Milk_Supported", 0.0))
+        eval_milk_supported = supported_milk_litres(milk_support.get("Milk_Supported")) or 0.0
         milk_price = getattr(cattle_info, 'milk_price', None)
         if milk_price is None:
             milk_price = post_results.get('milk_price')
@@ -650,7 +652,10 @@ def build_evaluation_response(
 
     cost_analysis = {
         "total_diet_cost_as_fed": round(milk_support.get("Diet_Cost_Total_AF", 0.0), 2),
-        "feed_cost_per_kg_milk": _milk_metric("Feed_Cost_Per_L_Milk"),
+        # Per kg of supported milk (as named; unchanged) and per litre (what the app shows
+        # as "Cost/Litre Milk" and what margin_summary uses).
+        "feed_cost_per_kg_milk": _milk_metric("Feed_Cost_Per_kg_Milk"),
+        "feed_cost_per_l_milk": _milk_metric("Feed_Cost_Per_L_Milk"),
         "currency": currency,
         "margin_summary": margin_summary,
         "warnings": [],

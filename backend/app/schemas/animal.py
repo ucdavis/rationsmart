@@ -652,6 +652,8 @@ class CostAnalysis(BaseModel):
     total_diet_cost_as_fed: float
     # None for a non-lactating state -- no milk to cost the diet against.
     feed_cost_per_kg_milk: Optional[float] = None
+    # Feed cost per LITRE of supported milk (kg / 1.03): the figure margin_summary uses.
+    feed_cost_per_l_milk: Optional[float] = None
     currency: str
     warnings: List[str] = Field(default_factory=list)
     recommendations: List[str] = Field(default_factory=list)

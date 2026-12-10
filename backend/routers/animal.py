@@ -448,8 +448,10 @@ async def evaluate_diet(
     Response includes: intake evaluation, milk production analysis, cost analysis, methane estimate, and per-nutrient balance (surplus/deficit).
     For a non-lactating animal (`Dry Cow`, `Heifer`) the milk-derived fields are `null` (not applicable):
     `evaluation_summary.limiting_factor`, `milk_production_analysis.limiting_nutrient` and the three
-    `milk_supported_*` / `actual_milk_supported_*` values, `cost_analysis.feed_cost_per_kg_milk` and
-    `cost_analysis.margin_summary`.
+    `milk_supported_*` / `actual_milk_supported_*` values, `cost_analysis.feed_cost_per_kg_milk`,
+    `cost_analysis.feed_cost_per_l_milk` and `cost_analysis.margin_summary`.
+    Money per litre (`feed_cost_per_l_milk`, `margin_summary`) uses the supported milk in litres
+    (kg / 1.03), since the milk price is per litre.
     Returns `400` for invalid or missing feed data: a selected feed that no longer exists or
     isn't the caller's, or one with no dry-matter value (the message names each such feed) —
     same rules as `diet-recommendation`.
