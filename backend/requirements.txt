@@ -1,6 +1,6 @@
 # ── Web framework ─────────────────────────────────────────────────────────────
-fastapi>=0.165.0
-uvicorn>=0.55.0
+fastapi>=0.165.2
+uvicorn>=0.56.0
 uvloop==0.23.0
 httptools>=0.9.0
 python-multipart>=0.0.34
@@ -8,18 +8,18 @@ python-multipart>=0.0.34
 # ── Database ──────────────────────────────────────────────────────────────────
 # <2.1: SQLAlchemy 2.1 maps a bare postgresql:// URL to psycopg (v3), which is not
 # installed — Alembic (settings.database_url, sync) then fails on every deploy.
-SQLAlchemy>=2.0.58,<2.1
+SQLAlchemy>=2.0.59,<2.1
 asyncpg>=0.32.0
 psycopg2==2.9.13
 alembic>=1.20.1
 
 # ── Auth / Security ───────────────────────────────────────────────────────────
-bcrypt>=5.0.0
+bcrypt>=5.1.0
 PyJWT>=2.15.1
 
 # ── Pydantic / Settings ───────────────────────────────────────────────────────
 pydantic>=2.14.4
-pydantic-settings>=2.16.3
+pydantic-settings>=2.16.4
 python-dotenv>=1.2.4
 annotated-types==0.8.0
 typing_extensions==4.16.0
@@ -44,7 +44,7 @@ langcodes==3.5.1
 slowapi>=0.1.10
 
 # ── AWS ───────────────────────────────────────────────────────────────────────
-boto3==1.44.17
+boto3==1.44.20
 
 # ── Azure Blob Storage (STORAGE_BACKEND=azure). azure-identity signs in with the VM's managed
 #    identity: there is no storage key. Versions checked against PyPI on 2026-11-26. ─────────
@@ -98,10 +98,10 @@ python-dateutil==2.9.0.post0
 pytz==2026.6
 tzdata==2026.6
 PyYAML==6.0.4
-regex==2026.11.30
+regex==2026.12.8
 packaging==26.4
 certifi==2026.11.20
-idna==3.20
+idna==3.21
 six==1.17.0
 wrapt==2.5.2
 Deprecated==3.0.1
@@ -121,7 +121,7 @@ iniconfig==2.3.1
 pluggy==1.7.0
 
 # ── Dev tools (linting / formatting) ─────────────────────────────────────────
-black==26.10.1
+black==26.12.0
 flake8==7.5.0
 pycodestyle==2.15.0
 pyflakes==4.1.0
