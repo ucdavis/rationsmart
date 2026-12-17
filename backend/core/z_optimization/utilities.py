@@ -399,6 +399,34 @@ CALF_CARE_NOTES = (
     "Replace whole milk with a quality milk replacer if cost is a concern.",
 )
 
+# Milk density: the engine works in kg of milk (energy and protein per kg), users type
+# and read litres. animal_requirements converts the target with the same 1.03.
+MILK_KG_PER_LITRE = 1.03
+
+
+def milk_kg_to_litres(kg):
+    """kg of milk -> litres, 2 dp; None ("not applicable") passes through."""
+    if kg is None:
+        return None
+    return round(float(kg) / MILK_KG_PER_LITRE, 2)
+
+
+def supported_milk_litres(kg):
+    """kg of milk -> litres, NOT rounded: the denominator for money per litre.
+
+    Evaluation's supported milk is in kg (energy and protein are per kg of milk) while
+    the milk price is per litre, so cost per litre, margin per litre and the daily
+    income over feed cost must use litres. Engine, API and PDF all call this one
+    helper so the three can't drift apart. None / non-positive -> None (no milk).
+    """
+    if kg is None:
+        return None
+    kg = float(kg)
+    if not kg > 0:
+        return None
+    return kg / MILK_KG_PER_LITRE
+
+
 MILK_MARGIN_ABOVE = "Milk revenue exceeds feed costs by {amount} per liter"
 MILK_MARGIN_BELOW = "Feed costs exceed milk revenue by {amount} per liter"
 MILK_MARGIN_EQUAL = "Milk revenue equals feed costs per liter"

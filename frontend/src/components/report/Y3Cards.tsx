@@ -42,6 +42,8 @@ interface MarginFigures {
 // cost_analysis.margin_summary, which costs the diet on the milk it
 // SUPPORTS (not the target) — the same numbers as Cost Analysis and the
 // PDF. No margin_summary (no milk price, 0 L supported): no card.
+// N27: litres come from the *_l_per_day fields; the kg ones are not litres
+// (7.68 kg = 7.46 L), and a report without them gets no card.
 function evaluationMargin(
   evalReport: EvaluationResponse | null,
   cattleInfo: CattleInfo | null
@@ -49,9 +51,9 @@ function evaluationMargin(
   const ms = evalReport?.cost_analysis?.margin_summary;
   if (!ms) return null;
   const mpa = evalReport?.milk_production_analysis;
-  const litres = mpa?.actual_milk_supported_kg_per_day ?? 0;
+  const litres = mpa?.actual_milk_supported_l_per_day ?? 0;
   if (!(litres > 0)) return null;
-  const target = mpa?.target_production_kg_per_day ?? cattleInfo?.milk_production ?? null;
+  const target = mpa?.target_production_l_per_day ?? cattleInfo?.milk_production ?? null;
   return {
     milkPrice: ms.milk_price,
     costPerLitre: ms.cost_per_liter,

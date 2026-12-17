@@ -18,8 +18,8 @@ steps:
 - text: '''Tóm tắt đánh giá'' cho biết Đánh giá chung của khẩu phần (ví dụ Marginal) và Yếu tố hạn chế: chất dinh dưỡng đang kìm hãm con bò.'
 - text: '''Phân tích chi phí'' hiển thị Tổng chi phí khẩu phần mỗi ngày, chi phí từng thức ăn trong ''Chi tiết các loại thức ăn'', và ''Chi phí/Lít sữa'': chi phí khẩu phần chia cho lượng sữa khẩu phần này có thể đáp ứng (Sản lượng sữa thực tế).'
 - text: '''Lượng vật chất khô thu nhận (DMI)'' so sánh Lượng thu nhận thực tế từ thức ăn của bạn với Lượng thu nhận mục tiêu mà con bò có thể ăn. ''Below target'' nghĩa là khẩu phần cung cấp ít thức ăn hơn mức con bò có thể ăn.'
-- text: '''Phân tích sản lượng sữa'': ''Sản lượng sữa thực tế'' là lượng sữa khẩu phần này có thể đáp ứng, bên cạnh Mục tiêu của bạn. ''Giới hạn theo năng lượng'' và ''Giới hạn theo protein'' cho biết lượng sữa mà mỗi chất dinh dưỡng cho phép; giá trị thấp hơn là Dưỡng chất hạn chế.'
-- text: '''Cân bằng dinh dưỡng'' hiển thị từng chất dinh dưỡng là thừa (+) hay thiếu (−) so với nhu cầu của con bò.'
+- text: '''Phân tích sản lượng sữa'' hiển thị theo lít mỗi ngày: ''Sản lượng sữa thực tế'' là lượng sữa khẩu phần này có thể đáp ứng, bên cạnh Mục tiêu của bạn. ''Giới hạn theo năng lượng'' và ''Giới hạn theo protein'' cho biết lượng sữa mà mỗi chất dinh dưỡng cho phép; giá trị thấp hơn là Dưỡng chất hạn chế.'
+- text: '''Cân bằng dinh dưỡng'' là một bảng, mỗi chất dinh dưỡng một dòng. ''Nhu cầu'' là lượng bò cần mỗi ngày và ''Cung cấp'' là lượng thức ăn của bạn cung cấp. ''Chênh lệch'' là hiệu số: dấu trừ là thiếu, dấu cộng là dư.'
 - text: Nhấn 'Tạo khẩu phần khuyến nghị' để có khẩu phần rẻ nhất từ cùng các thức ăn cho cùng con vật. Lưu và chia sẻ bản đánh giá giống như với khuyến nghị (chủ đề 9).
 problems:
 - title: '''Sản lượng sữa thực tế'' thấp hơn mục tiêu của tôi'

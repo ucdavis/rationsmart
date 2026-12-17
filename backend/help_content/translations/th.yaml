@@ -1,6 +1,6 @@
 # Written by scripts_2/help_translations.py from a translation workbook; edit through the workbook.
 status: ai_draft
-from: 2026-12-04.2
+from: 2026-12-10.1
 hashes:
   faq:calf-milk/answer: 255e8237c6
   faq:calf-milk/question: c078e835fc
@@ -146,8 +146,8 @@ hashes:
   topic:check-diet/steps/2: 58b553e706
   topic:check-diet/steps/3: cf491cb823
   topic:check-diet/steps/4: 5f2a976cbd
-  topic:check-diet/steps/5: 4f6d8bb926
-  topic:check-diet/steps/6: c66893ae62
+  topic:check-diet/steps/5: d0d6e19a59
+  topic:check-diet/steps/6: 598cd39610
   topic:check-diet/steps/7: 8c956ee060
   topic:check-diet/summary: 56ab21bfe8
   topic:check-diet/title: cb46485b48

@@ -18,8 +18,8 @@ steps:
 - text: '''Evaluation Summary'' inatoa Overall Status (hali ya jumla) ya mgao (kwa mfano Marginal) na Limiting Factor: kirutubisho kinachomzuia ng’ombe kufanya vizuri zaidi.'
 - text: '''Cost Analysis'' inaonyesha Total Diet Cost kwa siku, gharama ya kila chakula kwenye ''Feed Breakdown'', na ''Cost/Litre Milk'': gharama ya lishe ikigawanywa kwa maziwa ambayo mgao huu unaweza kuwezesha (Actual Milk).'
 - text: '''Dry Matter Intake'' inalinganisha Actual Intake (ulaji halisi) ambao vyakula vyako vinatoa na Target Intake (ulaji lengwa) ambao ng’ombe anaweza kula. ''Below target'' inamaanisha mgao unatoa chakula kidogo kuliko ng’ombe angeweza kula.'
-- text: '''Milk Production Analysis'': ''Actual Milk'' ni maziwa ambayo mgao huu unaweza kuwezesha, kando ya Target (lengo) lako. ''Energy-Supported'' na ''Protein-Supported'' zinaonyesha maziwa ambayo kila kirutubisho kinaruhusu; kilicho chini zaidi ndicho Limiting Nutrient (kirutubisho kinachozuia).'
-- text: '''Nutrient Balance'' inaonyesha kila kirutubisho kama ziada (+) au upungufu (−) ukilinganisha na mahitaji ya ng’ombe.'
+- text: '''Milk Production Analysis'' inaonyesha lita kwa siku: ''Actual Milk'' ni maziwa ambayo mgao huu unaweza kuwezesha, kando ya Target (lengo) lako. ''Energy-Supported'' na ''Protein-Supported'' zinaonyesha maziwa ambayo kila kirutubisho kinaruhusu; kilicho chini zaidi ndicho Limiting Nutrient (kirutubisho kinachozuia).'
+- text: '''Nutrient Balance'' ni jedwali, safu moja kwa kila kirutubisho. ''Requirement'' ni kile ng’ombe anahitaji kila siku na ''Supply'' ni kile malisho yako yanatoa. ''Balance'' ni tofauti: alama ya kutoa ni upungufu, na alama ya kujumlisha ni ziada.'
 - text: Gusa 'Generate Diet Recommendation' ili kupata lishe ya gharama nafuu zaidi kutoka vyakula vilevile kwa mnyama yuleyule. Hifadhi na shiriki tathmini kwa njia ileile kama pendekezo (mada 9).
 problems:
 - title: '''Actual Milk'' iko chini ya lengo langu'

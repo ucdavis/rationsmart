@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 
 const { push, back, saveReport, requestReportPdf } = vi.hoisted(() => ({
   push: vi.fn(),
@@ -93,6 +93,7 @@ function makeEvalResponse(over: Partial<EvaluationResponse> = {}): EvaluationRes
     cost_analysis: {
       currency: "PHP",
       feed_cost_per_kg_milk: 5.25,
+      feed_cost_per_l_milk: 5.25,
       total_diet_cost_as_fed: 120.5,
       recommendations: [],
       warnings: [],
@@ -853,6 +854,7 @@ describe("Report — milk evaluation metrics only for a Lactating Cow (PR #51)",
   it("hides null milk values instead of rendering a placeholder", () => {
     const report = makeEvalResponse();
     report.cost_analysis.feed_cost_per_kg_milk = null;
+    report.cost_analysis.feed_cost_per_l_milk = null;
     report.milk_production_analysis.milk_supported_by_energy_kg_per_day = null;
     useStore.setState({
       cattleInfo: baseCattleInfo({ animal_category: "Dry Cow" }),
@@ -901,7 +903,8 @@ describe("Report — evaluation Environment Impact matches the PDF (QA 2026-10-1
 // ─── N12 / N13 — Milk Cost Margin card ─────────────────────────────────────
 describe("Report — Milk Cost Margin card (N12 wording, N13 evaluation figures)", () => {
   // TD-EV1: target 15 L, milk 40 ETB/L, ration 180 ETB/day; the diet only
-  // supports 7.68 L (protein-limited), so the backend costs it at 23.44 ETB/L.
+  // supports 7.68 kg = 7.46 L (protein-limited), so the backend costs it at
+  // 24.14 ETB/L (N27 — 23.44 was the per-kg cost shown as per litre).
   const tdEv1 = (over: Partial<EvaluationResponse["cost_analysis"]> = {}) => {
     const r = makeEvalResponse({ currency: "ETB" });
     r.cost_analysis = {
@@ -909,21 +912,24 @@ describe("Report — Milk Cost Margin card (N12 wording, N13 evaluation figures)
       currency: "ETB",
       total_diet_cost_as_fed: 180,
       feed_cost_per_kg_milk: 23.44,
+      feed_cost_per_l_milk: 24.14,
       margin_summary: {
         milk_price: 40,
-        cost_per_liter: 23.44,
-        margin_per_liter: 16.56,
-        daily_iofc: 127.2,
+        cost_per_liter: 24.14,
+        margin_per_liter: 15.86,
+        daily_iofc: 118.25,
         is_positive: true,
         comparison: "profitable",
-        message: "Milk revenue exceeds feed costs by ETB 16.56 per liter",
+        message: "Milk revenue exceeds feed costs by ETB 15.86 per liter",
       },
       ...over,
     };
     r.milk_production_analysis = {
       ...r.milk_production_analysis,
       actual_milk_supported_kg_per_day: 7.68,
-      target_production_kg_per_day: 15,
+      target_production_kg_per_day: 15.45,
+      actual_milk_supported_l_per_day: 7.46,
+      target_production_l_per_day: 15,
       limiting_nutrient: "Protein",
     };
     return r;
@@ -934,20 +940,62 @@ describe("Report — Milk Cost Margin card (N12 wording, N13 evaluation figures)
     useStore.setState({ cattleInfo: cow, reportData: tdEv1() });
     render(<ReportPage />);
     expect(screen.getByText("Milk Cost Margin")).toBeInTheDocument();
-    expect(screen.getAllByText("23.44").length).toBeGreaterThan(0);
-    expect(screen.getByText("+16.56")).toBeInTheDocument();
-    expect(screen.getByText("127.20")).toBeInTheDocument();
+    expect(screen.getAllByText("24.14").length).toBeGreaterThan(0);
+    expect(screen.getByText("+15.86")).toBeInTheDocument();
+    expect(screen.getByText("118.25")).toBeInTheDocument();
     // The old target-milk figures: 180 / 15 L = 12.00/L, margin +28.00, 420.00/day.
     expect(screen.queryByText("+28.00")).not.toBeInTheDocument();
     expect(screen.queryByText("420.00")).not.toBeInTheDocument();
     expect(
-      screen.getByText("Based on the 7.68 L/day this diet supports (limited by Protein)")
+      screen.getByText("Based on the 7.46 L/day this diet supports (limited by Protein)")
     ).toBeInTheDocument();
+  });
+
+  it("N27: card and Cost/Litre tile use litres, never the per-kg figures", () => {
+    useStore.setState({ cattleInfo: cow, reportData: tdEv1() });
+    render(<ReportPage />);
+    expect(screen.getByText("24.14 ETB")).toBeInTheDocument(); // Cost/Litre Milk tile
+    expect(screen.queryByText(/23\.44/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/7\.68 L/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Across 7\.46 L\/day/)).toBeInTheDocument();
+  });
+
+  it("N27: near break-even the per-litre margin is a shortfall (24.00 ETB/L → −0.14, red)", () => {
+    useStore.setState({
+      cattleInfo: { ...cow, milk_price: 24 },
+      reportData: tdEv1({
+        margin_summary: {
+          milk_price: 24,
+          cost_per_liter: 24.14,
+          margin_per_liter: -0.14,
+          daily_iofc: -1.04,
+          is_positive: false,
+          comparison: "loss",
+          message: "Feed costs exceed milk revenue by ETB 0.14 per liter",
+        },
+      }),
+    });
+    render(<ReportPage />);
+    expect(screen.getByText("Feed costs over milk revenue / Litre")).toBeInTheDocument();
+    expect(screen.getByText("−0.14")).toHaveStyle({ color: hexToRgb("#E44A4A") });
+  });
+
+  it("N27: a report from before the litre fields shows no card and no tile", () => {
+    const r = tdEv1({ feed_cost_per_l_milk: undefined });
+    r.milk_production_analysis = {
+      ...r.milk_production_analysis,
+      actual_milk_supported_l_per_day: undefined,
+      target_production_l_per_day: undefined,
+    };
+    useStore.setState({ cattleInfo: cow, reportData: r });
+    render(<ReportPage />);
+    expect(screen.queryByText("Milk Cost Margin")).not.toBeInTheDocument();
+    expect(screen.queryByText("Cost/Litre Milk")).not.toBeInTheDocument();
   });
 
   it("N13: no extra line when the diet supports the target", () => {
     const r = tdEv1();
-    r.milk_production_analysis.actual_milk_supported_kg_per_day = 15;
+    r.milk_production_analysis.actual_milk_supported_l_per_day = 15;
     useStore.setState({ cattleInfo: cow, reportData: r });
     render(<ReportPage />);
     expect(screen.getByText("Milk Cost Margin")).toBeInTheDocument();
@@ -1004,5 +1052,182 @@ describe("Report — Milk Cost Margin card (N12 wording, N13 evaluation figures)
     await screen.findByText("फ़ीड लागत से अधिक दूध आय / लीटर", undefined, { timeout: 5000 });
     expect(screen.getByText("दूध लागत मार्जिन")).toBeInTheDocument();
     expect(screen.queryByText(/लाभ|हानि/)).not.toBeInTheDocument();
+  });
+});
+
+// ─── N25: Nutrient Balance as Requirement · Supply · Balance ────────────────
+describe("Report — evaluation Nutrient Balance table (N25)", () => {
+  // The lactating cow in the N25 request (backend test workbook, 2026-12-10).
+  const lactatingRows = [
+    {
+      key: "dmi",
+      parameter: "Dry Matter Intake",
+      unit: "kg/d",
+      requirement: 12.06,
+      supply: 13,
+      balance: 0.94,
+    },
+    {
+      key: "energy",
+      parameter: "Net Energy Lactation (NEL)",
+      unit: "Mcal/d",
+      requirement: 17.43,
+      supply: 18.9,
+      balance: 1.47,
+    },
+    {
+      key: "protein",
+      parameter: "Metabolizable Protein (MP)",
+      unit: "kg/d",
+      requirement: 1.12,
+      supply: 1.11,
+      balance: -0.01,
+    },
+    {
+      key: "calcium",
+      parameter: "Calcium (absorbable)",
+      unit: "g/d",
+      requirement: 26.5,
+      supply: 78.94,
+      balance: 52.43,
+    },
+    {
+      key: "phosphorus",
+      parameter: "Phosphorus (absorbable)",
+      unit: "g/d",
+      requirement: 25.21,
+      supply: 65.9,
+      balance: 40.69,
+    },
+  ];
+  const withRows = (rows: typeof lactatingRows) => {
+    const r = makeEvalResponse();
+    r.nutrient_balance = { ...r.nutrient_balance, ndf_balance_kg: undefined, rows };
+    return r;
+  };
+  const tableRows = () =>
+    within(screen.getByRole("table", { name: "Nutrient Balance" })).getAllByRole("row");
+
+  it("shows the five rows in order with requirement, supply and a signed balance", () => {
+    useStore.setState({ reportData: withRows(lactatingRows) });
+    render(<ReportPage />);
+    const rows = tableRows();
+    expect(rows.map((r) => r.textContent)).toEqual([
+      "ParameterRequirementSupplyBalance",
+      "Dry Matter Intakekg/d12.0613.00+0.94",
+      "Net Energy Lactation (NEL)Mcal/d17.4318.90+1.47",
+      "Metabolizable Protein (MP)kg/d1.121.11-0.01",
+      "Calcium (absorbable)g/d26.5078.94+52.43",
+      "Phosphorus (absorbable)g/d25.2165.90+40.69",
+    ]);
+    // A shortage is red, a surplus green — the Protein row is the one the
+    // old card showed as "+0.59 kg" in green.
+    expect(within(rows[3]!).getByText("-0.01")).toHaveStyle({ color: hexToRgb("#E44A4A") });
+    expect(within(rows[1]!).getByText("+0.94")).toHaveStyle({ color: hexToRgb("#05BC6D") });
+    expect(screen.queryByText("NDF")).not.toBeInTheDocument();
+  });
+
+  it("shows a heifer's energy as Metabolizable Energy (ME) in Mcal/d", () => {
+    const rows = lactatingRows.map((r) =>
+      r.key === "energy" ? { ...r, parameter: "Metabolizable Energy (ME)" } : r
+    );
+    useStore.setState({ reportData: withRows(rows) });
+    render(<ReportPage />);
+    expect(tableRows()[2]!.textContent).toMatch(/^Metabolizable Energy \(ME\)Mcal\/d/);
+  });
+
+  it("never shows -0.00: a balance that rounds to zero is +0.00 in green", () => {
+    useStore.setState({
+      reportData: withRows([{ ...lactatingRows[2]!, supply: 1.12, balance: -0.001 }]),
+    });
+    render(<ReportPage />);
+    expect(screen.getByText("+0.00")).toHaveStyle({ color: hexToRgb("#05BC6D") });
+    expect(screen.queryByText("-0.00")).not.toBeInTheDocument();
+  });
+
+  it("an older report without rows keeps today's list", () => {
+    useStore.setState({ reportData: makeEvalResponse() });
+    render(<ReportPage />);
+    expect(screen.queryByRole("table", { name: "Nutrient Balance" })).not.toBeInTheDocument();
+    expect(screen.getByText("Nutrient Balance")).toBeInTheDocument();
+    expect(screen.getByText(/\+0\.30\s+kg/)).toBeInTheDocument();
+  });
+
+  it("no rows and no balances → no card", () => {
+    const r = makeEvalResponse();
+    r.nutrient_balance = {
+      calcium_balance_kg: null,
+      energy_balance_mcal: null,
+      phosphorus_balance_kg: null,
+      protein_balance_kg: null,
+      rows: [],
+      recommendations: [],
+      warnings: [],
+    };
+    useStore.setState({ reportData: r });
+    render(<ReportPage />);
+    expect(screen.queryByText("Nutrient Balance")).not.toBeInTheDocument();
+  });
+
+  it("translates the headers, names and units (Hindi simulation)", async () => {
+    useStore.setState({
+      cattleInfo: baseCattleInfo({ simulation_language: "hi" }),
+      reportData: withRows(lactatingRows),
+    });
+    render(<ReportPage />);
+    await screen.findByText("आवश्यकता", undefined, { timeout: 5000 });
+    expect(screen.getByText("आपूर्ति")).toBeInTheDocument();
+    expect(screen.getByText("संतुलन")).toBeInTheDocument();
+    expect(screen.getByText("उपापचयी प्रोटीन (MP)")).toBeInTheDocument();
+    // DMI and MP in kg/d; calcium and phosphorus in g/d (N25 spec update).
+    expect(screen.getAllByText("किग्रा/दिन").length).toBe(2);
+    expect(screen.getAllByText("ग्राम/दिन").length).toBe(2);
+  });
+});
+
+// ─── N26: milk tiles in litres, like the Cattle Info form and the PDF ───────
+describe("Report — evaluation milk tiles in L/day (N26)", () => {
+  it("uses the litre figures when the report has them", () => {
+    const r = makeEvalResponse();
+    r.milk_production_analysis = {
+      ...r.milk_production_analysis,
+      actual_milk_supported_l_per_day: 12.78,
+      target_production_l_per_day: 13,
+      milk_supported_by_energy_l_per_day: 15.16,
+      milk_supported_by_protein_l_per_day: 12.78,
+    };
+    useStore.setState({ cattleInfo: baseCattleInfo(), reportData: r });
+    render(<ReportPage />);
+    expect(screen.getAllByText("L/day")).toHaveLength(4);
+    expect(screen.getByText("13.00")).toBeInTheDocument();
+    expect(screen.getByText("15.16")).toBeInTheDocument();
+    expect(screen.getAllByText("12.78")).toHaveLength(2);
+    for (const label of ["Actual Milk", "Target", "Energy-Supported", "Protein-Supported"]) {
+      const tile = screen.getByText(label).parentElement as HTMLElement;
+      expect(within(tile).getByText("L/day")).toBeInTheDocument();
+    }
+  });
+
+  it("hides a litre tile whose value is null", () => {
+    const r = makeEvalResponse();
+    r.milk_production_analysis = {
+      ...r.milk_production_analysis,
+      actual_milk_supported_l_per_day: 12.78,
+      target_production_l_per_day: 13,
+      milk_supported_by_energy_l_per_day: null,
+      milk_supported_by_protein_l_per_day: 12.78,
+    };
+    useStore.setState({ cattleInfo: baseCattleInfo(), reportData: r });
+    render(<ReportPage />);
+    expect(screen.getAllByText("L/day")).toHaveLength(3);
+    expect(screen.queryByText("Energy-Supported")).not.toBeInTheDocument();
+  });
+
+  it("an older report without litre figures keeps the kg/day tiles", () => {
+    useStore.setState({ cattleInfo: baseCattleInfo(), reportData: makeEvalResponse() });
+    render(<ReportPage />);
+    expect(screen.queryByText("L/day")).not.toBeInTheDocument();
+    expect(screen.getByText("Target")).toBeInTheDocument();
+    expect(screen.getAllByText("kg/day").length).toBeGreaterThan(0);
   });
 });

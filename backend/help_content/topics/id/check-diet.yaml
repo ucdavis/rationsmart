@@ -18,8 +18,8 @@ steps:
 - text: '''Ringkasan Evaluasi'' memberikan Status Keseluruhan ransum (misalnya Marginal) dan Faktor Pembatas: nutrien yang menahan produksi sapi.'
 - text: '''Analisis Biaya'' menampilkan Total Biaya Ransum per hari, biaya setiap pakan di ''Rincian Pakan'', dan ''Biaya/Liter Susu'': biaya ransum dibagi susu yang bisa didukung ransum ini (Susu Aktual).'
 - text: '''Asupan Bahan Kering'' membandingkan Asupan Aktual dari pakan Anda dengan Target Asupan yang bisa dimakan sapi. ''Below target'' (di bawah target) berarti ransum memberikan lebih sedikit pakan daripada yang bisa dimakan sapi.'
-- text: '''Analisis Produksi Susu'': ''Susu Aktual'' adalah jumlah susu yang bisa didukung ransum ini, di samping Target Anda. ''Energi-Pendukung'' dan ''Protein-Pendukung'' menunjukkan susu yang dimungkinkan oleh masing-masing nutrien; yang lebih rendah adalah Nutrien Pembatas.'
-- text: '''Keseimbangan Nutrisi'' menampilkan setiap nutrien sebagai kelebihan (+) atau kekurangan (−) dibandingkan kebutuhan sapi.'
+- text: '''Analisis Produksi Susu'' menampilkan liter per hari: ''Susu Aktual'' adalah jumlah susu yang bisa didukung ransum ini, di samping Target Anda. ''Energi-Pendukung'' dan ''Protein-Pendukung'' menunjukkan susu yang dimungkinkan oleh masing-masing nutrien; yang lebih rendah adalah Nutrien Pembatas.'
+- text: '''Keseimbangan Nutrisi'' adalah tabel, satu baris untuk tiap nutrien. ''Kebutuhan'' adalah yang dibutuhkan sapi setiap hari dan ''Pasokan'' adalah yang diberikan pakan Anda. ''Selisih'' adalah bedanya: minus berarti kekurangan, plus berarti kelebihan.'
 - text: Ketuk 'Hasilkan Rekomendasi Ransum' untuk mendapatkan ransum termurah dari pakan yang sama untuk ternak yang sama. Simpan dan bagikan evaluasi dengan cara yang sama seperti rekomendasi (topik 9).
 problems:
 - title: '''Susu Aktual'' lebih rendah dari target saya'
