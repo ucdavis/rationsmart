@@ -16,7 +16,7 @@ from app.limiter import limiter
 from middleware.logging_config import setup_logging
 from middleware.request_context import RequestContextMiddleware
 
-setup_logging()
+setup_logging(settings.log_level)
 logger = logging.getLogger(__name__)
 
 _optimization_pool: Optional[ProcessPoolExecutor] = None
@@ -30,7 +30,9 @@ async def lifespan(app: FastAPI):
     # initializer: every worker process writes the same JSON lines (logging plan B1/D8);
     # a worker without a handler printed bare text ("Postcheck warnings: ...").
     _optimization_pool = ProcessPoolExecutor(
-        max_workers=settings.optimization_pool_workers, initializer=setup_logging
+        max_workers=settings.optimization_pool_workers,
+        initializer=setup_logging,
+        initargs=(settings.log_level,),
     )
     app.state.optimization_pool = _optimization_pool
 
