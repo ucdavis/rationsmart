@@ -18,6 +18,15 @@ name: rationsmart
 # worker and beat. A plain REDIS_URL in .env is overridden here on purpose:
 # .env.example's localhost value is not Redis from inside a container.
 
+# Docker's own log files, capped (logging plan B13): 3 files of 10 MB per container, the
+# oldest deleted first. Without a cap they grow until the disk is full. Not journald here:
+# Docker Desktop has none, and a container with an unknown log driver does not start.
+x-capped-logs: &capped-logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   api:
     build: .
@@ -45,6 +54,7 @@ services:
         --workers ${WORKERS:-3}
         --timeout-keep-alive 75
     restart: unless-stopped
+    logging: *capped-logs
 
   worker:
     build: .
@@ -61,6 +71,7 @@ services:
         --loglevel=info
         --concurrency=4
     restart: unless-stopped
+    logging: *capped-logs
 
   beat:
     build: .
@@ -77,6 +88,7 @@ services:
         --loglevel=info
         --schedule /tmp/celerybeat-schedule
     restart: unless-stopped
+    logging: *capped-logs
 
   redis:
     image: redis:7-alpine
@@ -95,6 +107,7 @@ services:
       timeout: 3s
       retries: 5
     restart: unless-stopped
+    logging: *capped-logs
 
 volumes:
   redis_data:

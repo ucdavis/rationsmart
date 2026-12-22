@@ -12,6 +12,16 @@ set +x
 APP_DIR=/opt/rationsmart
 host="${API_BASE_URL#*://}"; host="${host%%/*}"; host="${host%%:*}"
 sec() { echo; echo "== $* =="; }
+# The output lands in the GitHub Actions log, which is public for this repository. Gateway and
+# frontend log lines carry visitors' URLs, so query strings (reset/verify tokens), the email in
+# /auth/user/<email>, any other email address and IPv4 addresses are masked before printing.
+mask() {
+  sed -E \
+    -e 's/\?[^ "]*/?<query>/g' \
+    -e 's#(/auth/user/)[^ "/?]+#\1<email>#g' \
+    -e 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/<email>/g' \
+    -e 's/(^|[^0-9.])([0-9]{1,3}\.){3}[0-9]{1,3}([^0-9.]|$)/\1<ip>\3/g'
+}
 
 sec "checkout in $APP_DIR (commit, then local changes)"
 git -C "$APP_DIR" log -1 --format='%h %s' 2>&1 | cut -c1-110
@@ -20,10 +30,10 @@ git -C "$APP_DIR" status --short 2>&1 | head -8
 sec "containers"
 docker ps --format '{{.Names}} | {{.Image}} | {{.Status}} | {{.Ports}}' 2>&1 | cut -c1-150
 
-sec "gateway and frontend logs (last 5 lines each)"
+sec "gateway and frontend logs (last 5 lines each, URLs/emails/IPs masked)"
 for name in gateway frontend; do
   c="$(docker ps --format '{{.Names}}' | grep -i "$name" | head -1)"
-  [[ -n "$c" ]] && { echo "-- $c"; docker logs --tail 5 "$c" 2>&1 | cut -c1-150; }
+  [[ -n "$c" ]] && { echo "-- $c"; docker logs --tail 5 "$c" 2>&1 | mask | cut -c1-150; }
 done
 
 sec "who listens on 80, 443, 8080"
