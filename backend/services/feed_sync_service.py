@@ -28,6 +28,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.language_tags import match_language_code, try_canonical_language_tag
+from middleware.logging_config import bind_log_context
 from repositories.feed_repository import (
     FeedRepository,
     is_feed_name_conflict,
@@ -323,6 +324,7 @@ async def _sync_locked(db, sync_repo, config, force, log_id, triggered_by) -> Di
         await db.commit()  # make the 'running' row visible to pollers
 
     log_uuid = log.id
+    bind_log_context(feed_sync_log_id=str(log_uuid))  # logging plan B11
     source = None  # (bytes, file name) once downloaded, for the admins' email
     try:
         # ── Fetch ────────────────────────────────────────────────────────────
@@ -854,6 +856,7 @@ async def run_file_upload_import(
         await db.commit()  # make the 'running' row visible to pollers/other callers
 
         log_uuid = log.id
+        bind_log_context(feed_sync_log_id=str(log_uuid))  # logging plan B11
         try:
             result = await _run_import_pipeline(db, content, log, http_status=None)
             await db.commit()

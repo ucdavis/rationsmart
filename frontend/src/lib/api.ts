@@ -52,7 +52,6 @@ export {
   changePin,
   deleteAccount,
   getCountries,
-  getUserProfile,
   login,
   register,
   resendVerification,
@@ -61,7 +60,7 @@ export {
   updateUserProfile,
   verifyEmail,
 } from "./api-client/auth";
-export type { LoginResponse, LoginToken, LoginUser, UserProfileInfo } from "./api-client/auth";
+export type { LoginResponse, LoginToken, LoginUser } from "./api-client/auth";
 export {
   __resetFeedClassificationCache,
   checkInsertOrUpdate,

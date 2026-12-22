@@ -1,10 +1,9 @@
 import logging
-import uuid
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import asynccontextmanager
 from typing import Optional
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
@@ -15,8 +14,9 @@ from app.config import settings
 from app.dependencies import get_db
 from app.limiter import limiter
 from middleware.logging_config import setup_logging
+from middleware.request_context import RequestContextMiddleware
 
-setup_logging()
+setup_logging(settings.log_level)
 logger = logging.getLogger(__name__)
 
 _optimization_pool: Optional[ProcessPoolExecutor] = None
@@ -27,7 +27,13 @@ async def lifespan(app: FastAPI):
     from app.feed_cache import init_redis, close_redis
 
     global _optimization_pool
-    _optimization_pool = ProcessPoolExecutor(max_workers=settings.optimization_pool_workers)
+    # initializer: every worker process writes the same JSON lines (logging plan B1/D8);
+    # a worker without a handler printed bare text ("Postcheck warnings: ...").
+    _optimization_pool = ProcessPoolExecutor(
+        max_workers=settings.optimization_pool_workers,
+        initializer=setup_logging,
+        initargs=(settings.log_level,),
+    )
     app.state.optimization_pool = _optimization_pool
 
     if settings.redis_url:
@@ -98,14 +104,10 @@ app.add_middleware(
 )
 
 
-# ── Request-ID middleware ─────────────────────────────────────────────────────
-@app.middleware("http")
-async def add_request_id(request: Request, call_next):
-    request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
-    request.state.request_id = request_id
-    response = await call_next(request)
-    response.headers["X-Request-ID"] = request_id
-    return response
+# ── Request context: request ID, access line, crash logging ──────────────────
+# Added after CORS, so it wraps it: every reply (CORS preflight and 500 included)
+# carries X-Request-ID, and every log line of the request carries the same ID.
+app.add_middleware(RequestContextMiddleware)
 
 
 from routers.auth import router as auth_router
@@ -139,20 +141,24 @@ async def health(db: AsyncSession = Depends(get_db)):
     from sqlalchemy import text
     from app.feed_cache import _redis
 
+    # A failed check is logged with its reason (logging plan B7): a 503 used to leave
+    # no trace of why. Driver messages name the host, never the password.
     db_ok = False
     try:
         await db.execute(text("SELECT 1"))
         db_ok = True
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.warning("Health: database check failed: %s: %s", type(exc).__name__, exc)
 
     redis_ok = False
     try:
         if _redis:
             await _redis.ping()
             redis_ok = True
-    except Exception:
-        pass
+        else:
+            logger.warning("Health: Redis check failed: no Redis client (not initialised)")
+    except Exception as exc:
+        logger.warning("Health: Redis check failed: %s: %s", type(exc).__name__, exc)
 
     healthy = db_ok and redis_ok
     return JSONResponse(

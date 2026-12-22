@@ -11,6 +11,7 @@ import {
 } from "@/lib/session-cookie";
 import { asRecord, stringField } from "@/lib/api-client/normalize";
 import { BACKEND_HOST, BACKEND_PORT, BACKEND_PROTOCOL } from "@/lib/backend-origin";
+import { logProxy, loggablePath, pickRequestId } from "@/lib/proxy-log";
 
 // Backend location comes ONLY from the environment (see .env.example). There
 // is deliberately no hardcoded IP fallback: a deploy with missing env vars
@@ -57,11 +58,22 @@ const FORWARD_RESPONSE_HEADERS = new Set([
   "etag",
   "last-modified",
   "retry-after",
+  // N28: the backend's request ID, so the browser, the proxy log and every
+  // backend log line share one ID.
+  "x-request-id",
 ]);
+
+/** A reply the proxy writes itself (it never reached the backend, or failed on the way). */
+function proxyReply(detail: string, status: number, requestId: string): NextResponse {
+  const res = NextResponse.json({ detail }, { status });
+  res.headers.set("x-request-id", requestId);
+  return res;
+}
 
 function buildResponse(
   res: http.IncomingMessage,
-  body: ReturnType<typeof Buffer.concat>
+  body: ReturnType<typeof Buffer.concat>,
+  requestId: string
 ): NextResponse {
   const headers = new Headers();
   for (const [k, v] of Object.entries(res.headers)) {
@@ -70,6 +82,8 @@ function buildResponse(
     }
   }
   headers.set("x-backend-env", BACKEND_ENV);
+  // The backend echoes the ID it was sent; an older backend may not.
+  if (!headers.has("x-request-id")) headers.set("x-request-id", requestId);
   return new NextResponse(body, { status: res.statusCode ?? 200, headers });
 }
 
@@ -139,20 +153,26 @@ function isFollowableRedirect(status: number, method: string): boolean {
 type RouteContext = { params: Promise<{ path: string[] }> };
 
 async function handler(req: NextRequest, { params }: RouteContext): Promise<NextResponse> {
+  const requestId = pickRequestId(req.headers.get("x-request-id"));
+  const started = Date.now();
   if (!BACKEND_HOST) {
-    console.error("[proxy] BACKEND_HOST is not set — refusing to proxy");
-    return NextResponse.json({ detail: "Backend not configured" }, { status: 500 });
+    logProxy("BACKEND_HOST is not set; refusing to proxy", {
+      requestId,
+      method: req.method,
+      status: 500,
+    });
+    return proxyReply("Backend not configured", 500, requestId);
   }
 
   const { path } = await params;
   if (path.some((s) => s === "" || s === "." || s === "..")) {
-    return NextResponse.json({ detail: "Invalid path" }, { status: 400 });
+    return proxyReply("Invalid path", 400, requestId);
   }
   // Only the versioned API is proxied (every client call is under /v1/). This
   // keeps the backend's /docs, /redoc and /openapi.json — and anything else
   // at the root — unreachable through the public app domain (audit A-15).
   if (path[0] !== "v1") {
-    return NextResponse.json({ detail: "Not found" }, { status: 404 });
+    return proxyReply("Not found", 404, requestId);
   }
   const search = req.nextUrl.search; // includes leading "?"
 
@@ -160,7 +180,7 @@ async function handler(req: NextRequest, { params }: RouteContext): Promise<Next
   // (CSRF defence in depth; the cookie is also SameSite=Strict).
   const sessionToken = readSessionToken(req);
   if (sessionToken && req.method !== "GET" && req.method !== "HEAD" && !isSameOriginRequest(req)) {
-    return NextResponse.json({ detail: "Forbidden" }, { status: 403 });
+    return proxyReply("Forbidden", 403, requestId);
   }
   const isLogin = req.method === "POST" && path.join("/") === "v1/auth/login";
 
@@ -175,11 +195,11 @@ async function handler(req: NextRequest, { params }: RouteContext): Promise<Next
   const hasBody = req.method !== "GET" && req.method !== "HEAD";
   const declaredLength = Number(req.headers.get("content-length") ?? 0);
   if (declaredLength > MAX_BODY_BYTES) {
-    return NextResponse.json({ detail: "Request body too large" }, { status: 413 });
+    return proxyReply("Request body too large", 413, requestId);
   }
   const bodyBuffer = hasBody ? Buffer.from(await req.arrayBuffer()) : null;
   if (bodyBuffer && bodyBuffer.byteLength > MAX_BODY_BYTES) {
-    return NextResponse.json({ detail: "Request body too large" }, { status: 413 });
+    return proxyReply("Request body too large", 413, requestId);
   }
 
   const forwardHeaders: Record<string, string> = {};
@@ -203,6 +223,13 @@ async function handler(req: NextRequest, { params }: RouteContext): Promise<Next
     forwardHeaders["x-forwarded-for"] = visitorIp;
   }
   forwardHeaders["host"] = `${BACKEND_HOST}:${BACKEND_PORT}`;
+  forwardHeaders["x-request-id"] = requestId;
+  const logFields = () => ({
+    requestId,
+    method: req.method,
+    path: loggablePath(path),
+    ms: Date.now() - started,
+  });
   if (bodyBuffer) {
     forwardHeaders["content-length"] = String(bodyBuffer.byteLength);
   }
@@ -214,7 +241,7 @@ async function handler(req: NextRequest, { params }: RouteContext): Promise<Next
     const inFlight: http.ClientRequest[] = [];
     const deadline = setTimeout(() => {
       inFlight.forEach((r) => r.destroy());
-      resolve(NextResponse.json({ detail: "Upstream timeout" }, { status: 504 }));
+      fail("upstream deadline exceeded", "Upstream timeout", 504);
     }, UPSTREAM_TIMEOUT_MS);
     const resolve = (res: NextResponse) => {
       if (settled) return;
@@ -222,12 +249,21 @@ async function handler(req: NextRequest, { params }: RouteContext): Promise<Next
       clearTimeout(deadline);
       resolveOnce(res);
     };
-    const tooLarge = () =>
-      resolve(NextResponse.json({ detail: "Upstream response too large" }, { status: 502 }));
+    // Every reply the proxy makes itself on a failure goes through here, so
+    // each one is logged once, with the request ID (N28).
+    const fail = (msg: string, detail: string, status: number) => {
+      if (settled) return;
+      logProxy(msg, { ...logFields(), status });
+      resolve(proxyReply(detail, status, requestId));
+    };
+    const tooLarge = () => fail("upstream response too large", "Upstream response too large", 502);
     // A 401 on a cookie session means the token died server-side: drop the
     // cookie so the next request doesn't keep presenting it.
     const finish = (upstream: http.IncomingMessage, body: ReturnType<typeof Buffer.concat>) => {
-      let res = buildResponse(upstream, body);
+      let res = buildResponse(upstream, body, requestId);
+      if (res.status >= 500) {
+        logProxy("backend error", { ...logFields(), status: res.status });
+      }
       if (isLogin) res = captureLoginToken(req, res, body);
       else if (res.status === 401 && sessionToken) clearSessionCookie(req, res);
       resolve(res);
@@ -262,17 +298,17 @@ async function handler(req: NextRequest, { params }: RouteContext): Promise<Next
         const redirectReq = transport.request(redirectOpts, (redirectRes) => {
           collect(redirectRes, (body) => finish(redirectRes, body), tooLarge);
           redirectRes.on("error", () =>
-            resolve(NextResponse.json({ detail: "Redirect proxy error" }, { status: 502 }))
+            fail("redirect response stream error", "Redirect proxy error", 502)
           );
         });
 
         inFlight.push(redirectReq);
         redirectReq.on("error", () =>
-          resolve(NextResponse.json({ detail: "Redirect request error" }, { status: 502 }))
+          fail("redirect request error", "Redirect request error", 502)
         );
         redirectReq.on("timeout", () => {
           redirectReq.destroy();
-          resolve(NextResponse.json({ detail: "Upstream timeout" }, { status: 504 }));
+          fail("redirect upstream timeout", "Upstream timeout", 504);
         });
 
         if (bodyBuffer) redirectReq.write(bodyBuffer);
@@ -284,22 +320,18 @@ async function handler(req: NextRequest, { params }: RouteContext): Promise<Next
 
       // Normal response
       collect(proxyRes, (body) => finish(proxyRes, body), tooLarge);
-      proxyRes.on("error", () =>
-        resolve(NextResponse.json({ detail: "Response stream error" }, { status: 502 }))
-      );
+      proxyRes.on("error", () => fail("response stream error", "Response stream error", 502));
     });
 
     inFlight.push(proxyReq);
     proxyReq.on("error", (err) => {
-      // Log the real cause server-side (Vercel function logs) but return a
-      // generic message so upstream/connection internals aren't echoed to
-      // the browser.
-      console.error("[proxy] upstream request error:", err.message);
-      resolve(NextResponse.json({ detail: "Upstream request failed" }, { status: 502 }));
+      // The real cause goes to the server log only; the browser gets a
+      // generic message so connection internals aren't echoed to it.
+      fail(`upstream request error: ${err.message}`, "Upstream request failed", 502);
     });
     proxyReq.on("timeout", () => {
       proxyReq.destroy();
-      resolve(NextResponse.json({ detail: "Upstream timeout" }, { status: 504 }));
+      fail("upstream socket timeout", "Upstream timeout", 504);
     });
 
     if (bodyBuffer) proxyReq.write(bodyBuffer);

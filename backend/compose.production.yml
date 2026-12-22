@@ -30,6 +30,23 @@ name: rationsmart
 # worker and beat, and REDIS_PASSWORD is then not needed. A plain REDIS_URL in .env is
 # overridden here on purpose: .env.example's localhost value is not Redis from inside a container.
 
+# Logs (logging plan B6/B13). api, worker and beat write to the VM's system journal
+# (journald): it keeps lines across releases and container re-creation, and caps its own
+# size (by default 10% of the disk, at most 4 GB, always leaving 15% free). Read them with
+#   ./deploy.sh logs api                                   (unchanged)
+#   sudo journalctl -t rationsmart-api-1 --since "2 days ago"
+# Redis stays on Docker's capped json-file logs.
+x-journald-logs: &journald-logs
+  driver: journald
+  options:
+    tag: "{{.Name}}"
+
+x-capped-logs: &capped-logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 x-backend-image: &backend-image
   image: ${IMAGE_REGISTRY:-ghcr.io/your-org}/rationsmart-api:${IMAGE_TAG:-latest}
   build: .
@@ -70,6 +87,7 @@ services:
       start_period: 40s
       retries: 3
     restart: unless-stopped
+    logging: *journald-logs
 
   worker:
     <<: *backend-image
@@ -84,6 +102,7 @@ services:
         --loglevel=info
         --concurrency=4
     restart: unless-stopped
+    logging: *journald-logs
 
   beat:
     <<: *backend-image
@@ -98,6 +117,7 @@ services:
         --loglevel=info
         --schedule /tmp/celerybeat-schedule
     restart: unless-stopped
+    logging: *journald-logs
 
   redis:
     image: redis:7-alpine
@@ -117,6 +137,7 @@ services:
       timeout: 3s
       retries: 5
     restart: unless-stopped
+    logging: *capped-logs
 
 networks:
   edge:

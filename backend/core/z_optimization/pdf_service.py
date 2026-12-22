@@ -168,7 +168,7 @@ def rec_pdf_report_generator(
                 {"jr": api_response, "now": datetime.utcnow(), "rid": report_id},
             )
         db.commit()
-        logger.info("PDF report complete: report=%s bucket_url=%s", report_id, bucket_url if success else "N/A")
+        logger.info("PDF report complete: report=%s uploaded=%s", report_id, success)
 
     except Exception as exc:
         logger.error("PDF generation failed (simulation=%s): %s", simulation_id, exc, exc_info=True)
@@ -326,9 +326,15 @@ async def rec_pdf_report_generator_v2(
     """
     try:
         logger.info("V2 PDF generation starting for report=%s", report_id)
+        started = time.perf_counter()
         pdf_bytes = html_to_pdf(html_content)
         if not pdf_bytes:
             raise RuntimeError("HTML-to-PDF conversion returned no bytes")
+        # Logging plan B10: how long the render took and how big the file is.
+        logger.info(
+            "PDF made: report=%s, %d KB, %.1f s",
+            report_id, len(pdf_bytes) // 1024, time.perf_counter() - started,
+        )
 
         from services.storage_service import storage_service
         success, bucket_url, error_message = storage_service.upload_pdf(
@@ -343,7 +349,8 @@ async def rec_pdf_report_generator_v2(
                 {"url": bucket_url, "now": datetime.utcnow(), "rid": report_id},
             )
             await db.commit()
-            logger.info("V2 PDF uploaded. report=%s url=%s", report_id, bucket_url)
+            # The link itself opens the user's report, so it is not logged.
+            logger.info("V2 PDF uploaded. report=%s", report_id)
             return True
         else:
             await db.execute(

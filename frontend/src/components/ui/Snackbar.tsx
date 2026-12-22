@@ -5,6 +5,7 @@ import { useStore } from "@/lib/store";
 import { SNACKBAR_EXIT_MS, SNACKBAR_REMOVE_MS, SNACKBAR_VISIBLE_MS } from "@/lib/ui-timings";
 import { COLORS } from "@/lib/colors";
 import { useT } from "@/lib/i18n-ui";
+import { splitRef } from "@/lib/request-ref";
 
 export default function Snackbar() {
   const t = useT();
@@ -101,7 +102,7 @@ export default function Snackbar() {
       {/* Translated at render time too, so messages raised outside React
           (store.ts session expiry) are localised. t() returns its input on a
           dictionary miss, so already-translated and backend text pass through. */}
-      <span style={{ flex: 1 }}>{t(snackbar.message)}</span>
+      <span style={{ flex: 1 }}>{snackbarText(snackbar.message, t)}</span>
       {/* Close button — white circle with the snackbar's bg color as the X tint (matches Android cv_close) */}
       <button
         onClick={() => {
@@ -127,4 +128,11 @@ export default function Snackbar() {
       </button>
     </div>
   );
+}
+
+// A server error carries "· Ref abcd1234" (N28): translate the message and the
+// word "Ref" on their own, and keep the code as it is.
+function snackbarText(message: string, t: (source: string) => string): string {
+  const { text, ref } = splitRef(message);
+  return ref ? `${t(text)} · ${t("Ref")} ${ref}` : t(text);
 }

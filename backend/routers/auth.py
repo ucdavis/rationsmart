@@ -105,7 +105,7 @@ async def register(body: UserRegistration, db: AsyncSession = Depends(get_db)):
         to_email=user.email_id, user_name=user.name, token=verify_token
     )
     if not sent:
-        logger.error("Verification email failed for %s: %s", user.email_id, send_err)
+        logger.error("Verification email failed for user id=%s: %s", user.id, send_err)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Registration succeeded but verification email could not be sent. Please try again.",
@@ -293,56 +293,11 @@ def _is_own_email(email_id: str, user: UserInformationModel) -> bool:
     return email_id.lower().strip() == (user.email_id or "").lower()
 
 
-@router.get("/user/{email_id}", response_model=UserResponse, summary="Get user profile by email")
-async def get_user(
-    email_id: str,
-    current_user: UserInformationModel = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    """
-    Fetch a user's profile by email address.
-
-    **Requires:** Bearer JWT. Users may read only their own profile; admins may read any.
-
-    **Path parameter:** `email_id` — the user's registered email address (URL-encoded if it contains `+` or special characters).
-
-    Returns `403` for another user's email (checked before the lookup, so it does not reveal
-    whether that account exists); `404` if an admin asks for an email with no account.
-    """
-    if _is_own_email(email_id, current_user):
-        return await _user_response(current_user, db)
-    if not current_user.is_admin:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed to read this profile")
-    user = await UserRepository(db).get_by_email(email_id)
-    if not user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
-    return await _user_response(user, db)
-
-
-@router.put("/user/{email_id}", response_model=UserResponse, summary="Update user profile")
-async def update_user(
-    email_id: str,
-    body: UserUpdateRequest,
-    current_user: UserInformationModel = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    """
-    Update the name, country, and/or preferred language of the calling user.
-
-    **Requires:** Bearer JWT. Users may change only their own profile (admins included).
-
-    **Path parameter:** `email_id` — the caller's own email address.
-
-    **Optional body fields:** `name` (string), `country_id` (UUID from `GET /v1/auth/countries?scope=all`; any country),
-    `preferred_language` (BCP 47 code from `GET /v1/auth/countries`).
-    Omit a field to leave it unchanged.
-
-    Returns `403` for another user's email; `400` if `country_id` or `preferred_language` is invalid.
-    """
-    if not _is_own_email(email_id, current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed to change this profile")
+async def _update_own_profile(
+    user: UserInformationModel, body: UserUpdateRequest, db: AsyncSession
+) -> UserResponse:
+    """Shared by PUT /me and the deprecated PUT /user/{email_id}: one copy of the rules."""
     repo = UserRepository(db)
-    user = current_user
 
     if body.country_id is not None and not await repo.get_country_by_id(body.country_id):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid country selected")
@@ -365,6 +320,101 @@ async def update_user(
     )
     await db.commit()
     return await _user_response(user, db)
+
+
+@router.get("/me", response_model=UserResponse, summary="Get my profile")
+async def get_my_profile(
+    current_user: UserInformationModel = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Return the signed-in user's profile.
+
+    **Requires:** Bearer JWT. The user comes from the token, so no email travels in the URL
+    (where it would end up in proxy logs and browser history). Replaces
+    `GET /v1/auth/user/{email_id}`.
+    """
+    return await _user_response(current_user, db)
+
+
+@router.put("/me", response_model=UserResponse, summary="Update my profile")
+async def update_my_profile(
+    body: UserUpdateRequest,
+    current_user: UserInformationModel = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Update the signed-in user's name, country and/or preferred language.
+
+    **Requires:** Bearer JWT (the user comes from the token). Replaces
+    `PUT /v1/auth/user/{email_id}`.
+
+    **Optional body fields:** `name` (string), `country_id` (UUID from `GET /v1/auth/countries?scope=all`; any country),
+    `preferred_language` (BCP 47 code from `GET /v1/auth/countries`).
+    Omit a field to leave it unchanged.
+
+    Returns `400` if `country_id` or `preferred_language` is invalid.
+    """
+    return await _update_own_profile(current_user, body, db)
+
+
+@router.get("/user/{email_id}", response_model=UserResponse, summary="Get user profile by email",
+            deprecated=True)
+async def get_user(
+    email_id: str,
+    current_user: UserInformationModel = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    **Deprecated:** use `GET /v1/auth/me`. This path puts the email in the URL and will be
+    removed once the app has switched.
+
+    Fetch a user's profile by email address.
+
+    **Requires:** Bearer JWT. Users may read only their own profile; admins may read any.
+
+    **Path parameter:** `email_id` — the user's registered email address (URL-encoded if it contains `+` or special characters).
+
+    Returns `403` for another user's email (checked before the lookup, so it does not reveal
+    whether that account exists); `404` if an admin asks for an email with no account.
+    """
+    if _is_own_email(email_id, current_user):
+        return await _user_response(current_user, db)
+    if not current_user.is_admin:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed to read this profile")
+    user = await UserRepository(db).get_by_email(email_id)
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    return await _user_response(user, db)
+
+
+@router.put("/user/{email_id}", response_model=UserResponse, summary="Update user profile",
+            deprecated=True)
+async def update_user(
+    email_id: str,
+    body: UserUpdateRequest,
+    current_user: UserInformationModel = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    **Deprecated:** use `PUT /v1/auth/me`. This path puts the email in the URL and will be
+    removed once the app has switched.
+
+    Update the name, country, and/or preferred language of the calling user.
+
+    **Requires:** Bearer JWT. Users may change only their own profile (admins included).
+
+    **Path parameter:** `email_id` — the caller's own email address.
+
+    **Optional body fields:** `name` (string), `country_id` (UUID from `GET /v1/auth/countries?scope=all`; any country),
+    `preferred_language` (BCP 47 code from `GET /v1/auth/countries`).
+    Omit a field to leave it unchanged.
+
+    Returns `403` for another user's email; `400` if `country_id` or `preferred_language` is invalid.
+    """
+    if not _is_own_email(email_id, current_user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed to change this profile")
+    return await _update_own_profile(current_user, body, db)
 
 
 FORGOT_PIN_SENT_MESSAGE = "If an account exists for this email, a link to reset your PIN has been sent to it."

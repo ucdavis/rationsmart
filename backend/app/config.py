@@ -78,6 +78,11 @@ class Settings(BaseSettings):
     workers: int = 3
     api_base_url: str
 
+    # ── Logging ───────────────────────────────────────────────────────────────
+    # DEBUG, INFO, WARNING or ERROR (case ignored); anything else falls back to INFO
+    # with a warning line. Noisy libraries stay at WARNING whatever this says.
+    log_level: str = "INFO"
+
     @field_validator("storage_backend", mode="before")
     @classmethod
     def _normalise_storage_backend(cls, value):

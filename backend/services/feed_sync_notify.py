@@ -120,14 +120,14 @@ async def _recipients(db) -> List[Tuple[str, str]]:
 async def _send_all(recipients: Sequence[Tuple[str, str]], subject: str, text: str, body_html: str,
                     attachments: Optional[Sequence[Attachment]] = None) -> int:
     sent_count = 0
-    for email, _name in recipients:
+    for number, (email, _name) in enumerate(recipients, start=1):
         sent, err = await email_service.send_feed_sync_report(
             to_email=email, subject=subject, text=text, html=body_html, attachments=attachments,
         )
         if sent:
             sent_count += 1
         else:
-            logger.warning("Feed sync email to %s failed: %s", email, err)
+            logger.warning("Feed sync email to admin %d of %d failed: %s", number, len(recipients), err)
     return sent_count
 
 
