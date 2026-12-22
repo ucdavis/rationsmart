@@ -38,6 +38,8 @@ interface PlanItem {
   resError?: string;
   /** If set, the mock request itself emits an "error" event (e.g. connection refused) instead of ever calling back with a response. */
   reqError?: string;
+  /** If set, the mock request emits "timeout" (an idle upstream socket) instead of answering. */
+  reqTimeout?: boolean;
 }
 
 // vi.mock factories are hoisted above imports, so the mutable mock
@@ -63,11 +65,17 @@ const httpMock = vi.hoisted(() => {
       const req = new EventEmitter() as EventEmitter & {
         write: (chunk: Buffer) => void;
         end: () => void;
+        destroy: () => void;
       };
+      req.destroy = vi.fn();
       req.write = vi.fn((chunk: Buffer) => {
         myWrites.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
       });
       req.end = vi.fn(() => {
+        if (plan.reqTimeout) {
+          queueMicrotask(() => req.emit("timeout"));
+          return;
+        }
         if (plan.reqError) {
           // Simulate a connection-level failure (e.g. ECONNREFUSED) —
           // the real http.ClientRequest never calls back with a
@@ -580,5 +588,123 @@ describe("response size cap (audit A-16)", () => {
     const req = makeRequest(["v1", "admin", "export-feeds"], { method: "GET" });
     const res = await callHandler(mod, req, ["v1", "admin", "export-feeds"]);
     expect(res.status).toBe(502);
+  });
+});
+
+// ─── N28: one request ID end to end, and a log line per proxy failure ──
+
+describe("request ID (N28)", () => {
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+  function spyLogs() {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const lines = () =>
+      [...error.mock.calls, ...warn.mock.calls].map((c) => JSON.parse(String(c[0])));
+    return { lines };
+  }
+
+  it("sends a fresh UUID to the backend and returns the backend's echo to the browser", async () => {
+    const mod = await loadHandler("10.0.0.1", "8000");
+    httpMock.plans.push({
+      statusCode: 200,
+      headers: { "x-request-id": "backend-echo" },
+      chunks: ["{}"],
+    });
+    const res = await callHandler(
+      mod,
+      makeRequest(["v1", "auth", "countries"], { method: "GET" }),
+      ["v1", "auth", "countries"]
+    );
+    expect(httpMock.calls[0].headers["x-request-id"]).toMatch(UUID);
+    expect(res.headers.get("x-request-id")).toBe("backend-echo");
+  });
+
+  it("keeps a safe browser ID, and replaces an unsafe one", async () => {
+    const mod = await loadHandler("10.0.0.1", "8000");
+    httpMock.plans.push({ statusCode: 200, chunks: ["{}"] }, { statusCode: 200, chunks: ["{}"] });
+    const path = ["v1", "auth", "countries"];
+    const ok = await callHandler(
+      mod,
+      makeRequest(path, { method: "GET", headers: { "X-Request-ID": "abc.DEF_12-3" } }),
+      path
+    );
+    await callHandler(
+      mod,
+      makeRequest(path, { method: "GET", headers: { "X-Request-ID": "x".repeat(65) } }),
+      path
+    );
+    expect(httpMock.calls[0].headers["x-request-id"]).toBe("abc.DEF_12-3");
+    // No echo from the backend → the proxy returns the ID it sent.
+    expect(ok.headers.get("x-request-id")).toBe("abc.DEF_12-3");
+    expect(httpMock.calls[1].headers["x-request-id"]).toMatch(UUID);
+  });
+
+  it("gives the proxy's own replies an ID too (404 outside /v1/)", async () => {
+    const mod = await loadHandler("10.0.0.1", "8000");
+    const res = await callHandler(mod, makeRequest(["docs"], { method: "GET" }), ["docs"]);
+    expect(res.status).toBe(404);
+    expect(res.headers.get("x-request-id")).toMatch(UUID);
+  });
+
+  it("logs one JSON line for a socket timeout (504), with the same ID the browser gets", async () => {
+    const mod = await loadHandler("10.0.0.1", "8000");
+    const { lines } = spyLogs();
+    httpMock.plans.push({ reqTimeout: true });
+    const path = ["v1", "animal", "diet-recommendation"];
+    const res = await callHandler(mod, makeRequest(path, { method: "POST", body: "{}" }), path);
+
+    expect(res.status).toBe(504);
+    expect(lines()).toHaveLength(1);
+    const line = lines()[0];
+    expect(line).toMatchObject({
+      level: "error",
+      msg: "upstream socket timeout",
+      method: "POST",
+      path: "/v1/animal/diet-recommendation",
+      status: 504,
+    });
+    expect(typeof line.duration_ms).toBe("number");
+    expect(line.request_id).toBe(res.headers.get("x-request-id"));
+    expect(line.request_id).toBe(httpMock.calls[0].headers["x-request-id"]);
+  });
+
+  it("never logs the query string or an email", async () => {
+    const mod = await loadHandler("10.0.0.1", "8000");
+    const { lines } = spyLogs();
+    httpMock.plans.push({ reqError: "ECONNREFUSED" });
+    const path = ["v1", "auth", "user", "asha@example.org"];
+    await callHandler(
+      mod,
+      makeRequest(path, { method: "GET", search: "?token=secret-reset-token" }),
+      path
+    );
+    const text = JSON.stringify(lines());
+    expect(lines()[0]).toMatchObject({ path: "/v1/auth/user/{email}", status: 502 });
+    expect(text).not.toContain("asha");
+    expect(text).not.toContain("secret-reset-token");
+  });
+
+  it.each([
+    ["the response stream errors", { statusCode: 200, resError: "socket hang up" }, 502],
+    ["the backend answers 500", { statusCode: 500, chunks: ['{"detail":"x"}'] }, 500],
+  ])("logs one line when %s", async (_label, plan, status) => {
+    const mod = await loadHandler("10.0.0.1", "8000");
+    const { lines } = spyLogs();
+    httpMock.plans.push(plan);
+    const path = ["v1", "auth", "countries"];
+    const res = await callHandler(mod, makeRequest(path, { method: "GET" }), path);
+    expect(res.status).toBe(status);
+    expect(lines()).toHaveLength(1);
+    expect(lines()[0]).toMatchObject({ status, path: "/v1/auth/countries" });
+  });
+
+  it("writes nothing for a normal 4xx (a wrong PIN is not a proxy failure)", async () => {
+    const mod = await loadHandler("10.0.0.1", "8000");
+    const { lines } = spyLogs();
+    httpMock.plans.push({ statusCode: 401, chunks: ['{"detail":"Email or PIN is incorrect."}'] });
+    const path = ["v1", "auth", "login"];
+    await callHandler(mod, makeRequest(path, { method: "POST", body: "{}" }), path);
+    expect(lines()).toHaveLength(0);
   });
 });

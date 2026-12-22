@@ -39,13 +39,6 @@ export interface LoginResponse {
   token?: LoginToken | string | null;
 }
 
-// GET /v1/auth/user/{email_id} — only the fields the client reads.
-export interface UserProfileInfo {
-  is_admin?: boolean;
-  preferred_language?: string;
-  registered_language?: string;
-}
-
 export const login = (email_id: string, pin: string) =>
   api.post<LoginResponse>("/v1/auth/login", { email_id, pin });
 
@@ -80,20 +73,20 @@ export const getCountries = (scope?: "all") =>
     ? api.get<Country[]>("/v1/auth/countries", { params: { scope } })
     : api.get<Country[]>("/v1/auth/countries");
 
-// GET /v1/auth/user/{email_id} — public — returns UserProfileInfoResponse
-export const getUserProfile = (email_id: string) =>
-  api.get<UserProfileInfo | null>(`/v1/auth/user/${encodeURIComponent(email_id)}`);
-
-// PUT /v1/auth/user/{email_id} — public — { name, country_id, preferred_language? }
+// PUT /v1/auth/me — needs the sign-in token; the backend takes the user from
+// it. Body { name, country_id, preferred_language? }, reply UserResponse.
+// N29: replaces PUT /v1/auth/user/<email>, which put the email in the web
+// address (and so in the web-server log and browser history).
 // preferred_language is optional; when the user changes their language from
 // the Profile screen we include it here so the choice PERSISTS across
 // sessions. The backend updates the user record's language; the next login
 // reads that value straight back. There is no separate "registered
 // language" baseline — one field, one source of truth.
-export const updateUserProfile = (
-  email_id: string,
-  data: { name: string; country_id: string; preferred_language?: string }
-) => api.put(`/v1/auth/user/${encodeURIComponent(email_id)}`, data);
+export const updateUserProfile = (data: {
+  name: string;
+  country_id: string;
+  preferred_language?: string;
+}) => api.put("/v1/auth/me", data);
 
 // POST /v1/auth/user-delete-account — JWT auth; body { pin } (6-digit)
 // user identity comes from the JWT, no more user_id query param.

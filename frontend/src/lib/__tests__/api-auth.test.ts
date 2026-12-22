@@ -22,7 +22,6 @@ import {
   verifyEmail,
   resendVerification,
   getCountries,
-  getUserProfile,
   updateUserProfile,
   deleteAccount,
 } from "@/lib/api";
@@ -129,28 +128,22 @@ describe("getCountries", () => {
   });
 });
 
-describe("getUserProfile", () => {
-  it("GETs /v1/auth/user/{email} with the email URI-encoded", async () => {
-    mockApi.get.mockResolvedValueOnce({ data: { is_admin: false } });
-    await getUserProfile("a+test@b.com");
-    expect(mockApi.get).toHaveBeenCalledWith("/v1/auth/user/a%2Btest%40b.com");
-  });
-});
-
-describe("updateUserProfile", () => {
-  it("PUTs {name, country_id} to /v1/auth/user/{email}", async () => {
+describe("updateUserProfile (N29)", () => {
+  it("PUTs {name, country_id} to /v1/auth/me — the email is never in the address", async () => {
     mockApi.put.mockResolvedValueOnce({ data: {} });
-    await updateUserProfile("a@b.com", { name: "A", country_id: "1" });
-    expect(mockApi.put).toHaveBeenCalledWith("/v1/auth/user/a%40b.com", {
+    await updateUserProfile({ name: "A", country_id: "1" });
+    expect(mockApi.put).toHaveBeenCalledWith("/v1/auth/me", {
       name: "A",
       country_id: "1",
     });
+    const [path] = mockApi.put.mock.calls[0] as [string];
+    expect(path).not.toMatch(/@|%40|\/auth\/user\//);
   });
 
   it("forwards preferred_language only when the caller includes it", async () => {
     mockApi.put.mockResolvedValueOnce({ data: {} });
-    await updateUserProfile("a@b.com", { name: "A", country_id: "1", preferred_language: "vi" });
-    expect(mockApi.put).toHaveBeenCalledWith("/v1/auth/user/a%40b.com", {
+    await updateUserProfile({ name: "A", country_id: "1", preferred_language: "vi" });
+    expect(mockApi.put).toHaveBeenCalledWith("/v1/auth/me", {
       name: "A",
       country_id: "1",
       preferred_language: "vi",

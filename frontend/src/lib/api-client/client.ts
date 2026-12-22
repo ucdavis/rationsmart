@@ -3,6 +3,7 @@
 
 import axios from "axios";
 import { API_TIMEOUT_MS } from "../timeouts";
+import { withRef } from "../request-ref";
 
 // ─── Axios Instance ───────────────────────────────────────────────────────────
 //
@@ -139,10 +140,24 @@ api.interceptors.response.use(
     } else {
       message = error?.response?.data?.message ?? error?.message ?? "An unexpected error occurred";
     }
+    // N28: the request ID the proxy and backend logged this call under. A
+    // server or proxy failure (5xx, incl. the proxy's own 502 / 504) shows
+    // its first 8 characters as "Ref …" so the user can quote it; a 4xx is
+    // the user's own input (wrong PIN, validation) and gets no Ref.
+    const rawId: unknown = error?.response?.headers?.["x-request-id"];
+    const requestId = typeof rawId === "string" && rawId ? rawId : undefined;
+    if (requestId && typeof status === "number" && status >= 500) {
+      message = withRef(message, requestId);
+    }
     // Keep the HTTP status on the error so screens can pick a safe message
     // (e.g. auth flows that must not reveal whether an account exists).
-    const e = new Error(message) as Error & { status?: number; retryAfter?: number };
+    const e = new Error(message) as Error & {
+      status?: number;
+      retryAfter?: number;
+      requestId?: string;
+    };
     e.status = status;
+    if (requestId) e.requestId = requestId;
     // Rate limiting (audit A-20): the backend answers 429 with Retry-After,
     // in seconds or as an HTTP date. Kept on the error so screens can say
     // how long to wait.

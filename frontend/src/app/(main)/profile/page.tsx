@@ -178,7 +178,7 @@ export default function ProfilePage() {
       // that don't yet know the field will silently ignore it; the local
       // store update below still reflects the choice for the current
       // session either way.
-      await updateUserProfile(user.email, {
+      await updateUserProfile({
         name: name.trim(),
         country_id: String(selectedCountryId),
         preferred_language: selectedLang,
