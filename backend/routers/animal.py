@@ -30,6 +30,7 @@ from app.schemas.report import (
     SaveReportRequest,
     SaveReportResponse,
 )
+from middleware.logging_config import bind_log_context
 from repositories.feed_repository import FeedRepository
 from repositories.report_repository import ReportRepository
 from services import diet_service, report_service
@@ -666,6 +667,7 @@ async def generate_pdf_report(
     """
     from core.z_optimization.pdf_service import rec_pdf_report_generator_v2
 
+    bind_log_context(report_id=body.report_id)  # logging plan P2
     report_repo = ReportRepository(db)
     report = await report_repo.get_by_report_id(body.report_id, str(current_user.id))
     if not report:

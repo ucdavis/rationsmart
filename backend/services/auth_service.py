@@ -160,8 +160,8 @@ async def register(
     await repo.set_email_verification_token(user, verify_token, expiry)
 
     logger.info(
-        "User %s (unverified): %s (id=%s)",
-        "re-registered" if existing else "registered", email, user.id,
+        "User %s (unverified): id=%s",
+        "re-registered" if existing else "registered", user.id,
     )
     return user, None, verify_token
 
@@ -429,7 +429,7 @@ async def verify_email_token(
         return None, "Verification link has expired. Please request a new one."
 
     await repo.mark_email_verified(user)
-    logger.info("Email verified: %s (id=%s)", user.email_id, user.id)
+    logger.info("Email verified: id=%s", user.id)
     return user, None
 
 
@@ -457,7 +457,7 @@ async def resend_verification(
     expiry = datetime.now(timezone.utc) + timedelta(hours=_EMAIL_VERIFY_TOKEN_HOURS)
     await repo.set_email_verification_token(user, new_token, expiry)
 
-    logger.info("Resent verification email: %s (id=%s)", email, user.id)
+    logger.info("Resent verification email: id=%s", user.id)
     return new_token, None
 
 

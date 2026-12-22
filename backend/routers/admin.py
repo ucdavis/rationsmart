@@ -202,13 +202,14 @@ async def _notify_admin_granted(
     if not sent:
         logger.warning("Admin-grant email to promoted user %s failed: %s", promoted_email, err)
 
-    for admin_email, admin_name in admin_emails:
+    for number, (admin_email, admin_name) in enumerate(admin_emails, start=1):
         sent, err = await email_service.send_admin_notification_email(
             to_email=admin_email, admin_name=admin_name or "",
             promoted_name=promoted_name, promoted_email=promoted_email, granted_by=granted_by,
         )
         if not sent:
-            logger.warning("Admin-grant notification to %s failed: %s", admin_email, err)
+            logger.warning("Admin-grant notification to admin %d of %d failed: %s",
+                           number, len(admin_emails), err)
 
 
 @router.put("/users/{user_id}/toggle-admin", response_model=AdminUserRoleToggleResponse,
@@ -501,7 +502,7 @@ async def wipe_feed_library(
 
     summary = ", ".join(f"{t}={n}" for t, n in deleted.items())
     logger.warning(
-        "Feed library wiped by %s (backup %s): %s", admin_user.email_id, backup.name, summary,
+        "Feed library wiped by admin id=%s (backup %s): %s", admin_user.id, backup.name, summary,
     )
     try:
         await invalidate_feeds_cache()

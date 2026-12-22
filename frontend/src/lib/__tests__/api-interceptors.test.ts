@@ -140,3 +140,58 @@ describe("api — rate-limit Retry-After (audit A-20)", () => {
     expect((err as { retryAfter?: number }).retryAfter).toBeUndefined();
   });
 });
+
+// ─── N28: request ID and the "Ref" code ────────────────────────────────────
+
+describe("api — request ID and Ref (N28)", () => {
+  const ID = "3f9a1c2e-7b41-4d0e-9a55-0c1d2e3f4a5b";
+
+  it("appends 'Ref' + the first 8 characters of the request ID to a 5xx message", async () => {
+    await expect(
+      extractorErrorFn({
+        response: {
+          status: 500,
+          data: { detail: "Internal error" },
+          headers: { "x-request-id": ID },
+        },
+      })
+    ).rejects.toMatchObject({
+      message: "Internal error · Ref 3f9a1c2e",
+      status: 500,
+      requestId: ID,
+    });
+  });
+
+  it("does the same for the proxy's own 504", async () => {
+    await expect(
+      extractorErrorFn({
+        response: {
+          status: 504,
+          data: { detail: "Upstream timeout" },
+          headers: { "x-request-id": ID },
+        },
+      })
+    ).rejects.toThrow("Upstream timeout · Ref 3f9a1c2e");
+  });
+
+  it("adds no Ref to a 4xx (the user's own input, e.g. a wrong PIN)", async () => {
+    const err = await extractorErrorFn({
+      response: {
+        status: 401,
+        data: { detail: "Email or PIN is incorrect." },
+        headers: { "x-request-id": ID },
+      },
+      config: { url: "/v1/auth/login" },
+    }).catch((e: Error & { requestId?: string }) => e);
+    expect(err.message).toBe("Email or PIN is incorrect.");
+    expect(err.requestId).toBe(ID); // kept for support, just not shown
+  });
+
+  it("leaves a 5xx message alone when no request ID came back", async () => {
+    await expect(
+      extractorErrorFn({
+        response: { status: 500, data: { detail: "Internal error" }, headers: {} },
+      })
+    ).rejects.toThrow(/^Internal error$/);
+  });
+});

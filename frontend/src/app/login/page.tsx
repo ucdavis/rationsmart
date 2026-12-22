@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
-import { login, getUserProfile } from "@/lib/api";
+import { login } from "@/lib/api";
 import { isEmailAddressValid, PIN_LENGTH, LEGACY_PIN_LENGTH } from "@/lib/validators";
 import AppBranding from "@/components/AppBranding";
 import PinInput from "@/components/ui/PinInput";
@@ -97,25 +97,13 @@ export default function LoginPage() {
       const emailId: string = (u.email_id as string | undefined) ?? email.trim();
 
       // The login response's UserResponse carries is_admin + preferred_language
-      // (audit A-08): use them directly. The public GET /auth/user/{email}
-      // lookup is only a fallback for older backends that omit them.
-      const loginHasRole = typeof u.is_admin === "boolean";
-      let is_admin = u.is_admin ?? false;
-      // i18n V2 — read whatever the backend has as the user's current
-      // language. Profile-side changes persist to the backend, so this
-      // is the user's LATEST chosen language, not a registration-time
-      // baseline. Falls back to registered_language (for backends that
-      // still expose it) then "en" for older API versions.
-      let preferred_language = u.preferred_language ?? "en";
-      if (!loginHasRole) {
-        try {
-          const d = (await getUserProfile(emailId)).data;
-          is_admin = d?.is_admin ?? false;
-          preferred_language = d?.preferred_language ?? d?.registered_language ?? "en";
-        } catch {
-          // non-critical
-        }
-      }
+      // (audit A-08): read them from it alone. N29 removed the old fallback
+      // that looked the profile up by email (GET /auth/user/<email>): today's
+      // backend always sends both fields, so it never ran, and it put the
+      // email in a web address. preferred_language is the user's LATEST
+      // chosen language (Profile saves it to the backend).
+      const is_admin = u.is_admin ?? false;
+      const preferred_language = u.preferred_language ?? "en";
 
       // Wipe any persisted simulation data from a previous session before setting the new user
       logout();
