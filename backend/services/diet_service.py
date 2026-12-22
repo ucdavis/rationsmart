@@ -8,6 +8,7 @@ No FastAPI imports. All DB access goes through repositories.
 """
 import dataclasses
 import logging
+import time
 import uuid as _uuid_mod
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
@@ -592,6 +593,7 @@ async def run_diet_recommendation(
     from core.z_optimization.report_text import translator
 
     cattle = request.cattle_info
+    started = time.perf_counter()
 
     # Baby Calf/Heifer: no least-cost solid-feed ration to solve — the recommendation
     # IS the milk-feeding schedule. Short-circuit before feed resolution and the
@@ -656,8 +658,12 @@ async def run_diet_recommendation(
     # `simulation_id` slot, leaving custom_thresholds=None and silently ignoring
     # client-supplied nutrient thresholds (see PR #0 / plan §5).
     loop = asyncio.get_event_loop()
-    # run_with_log_context: the worker process logs with this request's request_id
-    # and user_id (logging plan B1).
+    # The report ID is made before the run (logging plan P1), so the optimizer's own
+    # lines carry it too. A run refused below (400) leaves no row under this ID.
+    report_id = f"rec-{_uuid_mod.uuid4().hex[:8]}"
+    bind_log_context(report_id=report_id)
+    # run_with_log_context: the worker process logs with this request's request_id,
+    # user_id and report_id (logging plan B1).
     result = await loop.run_in_executor(
         pool,
         partial(
@@ -681,8 +687,6 @@ async def run_diet_recommendation(
 
     # 4 — Build API response
     # reporting.py uses dict-access; convert OptimizationResult to a compat dict.
-    report_id = f"rec-{_uuid_mod.uuid4().hex[:8]}"
-    bind_log_context(report_id=report_id)
     # Carry milk_price into post_results so the background HTML/PDF generator
     # (which receives post_results, not cattle_info) can render the margin card.
     post_results = result.post_results if isinstance(result.post_results, dict) else {}
@@ -773,6 +777,11 @@ async def run_diet_recommendation(
     await report_repo.save(new_report)
     await db.commit()
 
+    logger.info(
+        "Diet recommendation finished: state=%s, feeds=%d, status=%s, %.1f s",
+        cattle.physiological_state, len(feed_data_list), result.status,
+        time.perf_counter() - started,
+    )
     return response
 
 
@@ -804,6 +813,7 @@ async def run_diet_evaluation(
             "evaluation is not applicable to baby calves — no solid ration to evaluate"
         )
 
+    started = time.perf_counter()
     feed_repo = FeedRepository(db)
     user_repo = UserRepository(db)
     ids = [item.feed_id for item in request.feed_evaluation]
@@ -867,6 +877,9 @@ async def run_diet_evaluation(
     currency = getattr(country, "currency", None) or getattr(request, "currency", None) or "$"
 
     ingredient_amounts_af = [f["quantity_as_fed"] or 0.0 for f in feed_data_list]
+    # Made before the engine runs (logging plan P1), so its lines carry the report ID.
+    report_id = f"eval-{_uuid_mod.uuid4().hex[:8]}"
+    bind_log_context(report_id=report_id)
     eval_result = evaluate_diet(animal_inputs, ingredient_amounts_af, feed_data_list=feed_data_list)
     # Carry milk_price into post_results for the background HTML/PDF margin card.
     if isinstance(eval_result, dict):
@@ -877,8 +890,6 @@ async def run_diet_evaluation(
     # engine's internal English names stay English.
     name_map, type_map = await _feed_translation_maps(db, feed_data_list, request.country_id, lang)
 
-    report_id = f"eval-{_uuid_mod.uuid4().hex[:8]}"
-    bind_log_context(report_id=report_id)
     response = build_evaluation_response(
         evaluation_results=eval_result,
         cattle_info=request.cattle_info,
@@ -924,6 +935,11 @@ async def run_diet_evaluation(
         saved_to_bucket=False,
     )
     await report_repo.save(new_report)
+    logger.info(
+        "Diet evaluation finished: state=%s, feeds=%d, %.1f s",
+        request.cattle_info.physiological_state, len(feed_data_list),
+        time.perf_counter() - started,
+    )
     return response
 
 

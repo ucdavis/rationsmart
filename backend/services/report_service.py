@@ -11,6 +11,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Report
+from middleware.logging_config import bind_log_context
 from repositories.feed_repository import FeedRepository
 from repositories.report_repository import ReportRepository
 from repositories.user_repository import UserRepository
@@ -51,6 +52,7 @@ async def fetch_simulation_details(
     """
     Return the cattle_info, feed_selection, and metadata for a saved simulation.
     """
+    bind_log_context(report_id=report_id)
     report_repo = ReportRepository(db)
     feed_repo = FeedRepository(db)
     user_repo = UserRepository(db)
@@ -118,6 +120,7 @@ async def save_simulation(
     Mark a report as saved by the user. Returns (success, message, bucket_url).
     Caller must commit.
     """
+    bind_log_context(report_id=report_id)  # this request's lines, and its PDF task (P2)
     repo = ReportRepository(db)
     report = await repo.get_by_report_id(report_id, user_id)
     if not report:
@@ -167,6 +170,7 @@ async def delete_report(
     Delete a report record. Caller must commit.
     Does NOT delete the S3 object (that's handled by storage_service in Task 2.8).
     """
+    bind_log_context(report_id=report_id)
     repo = ReportRepository(db)
     report = await repo.get_by_report_id(report_id, user_id)
     if not report:
@@ -225,6 +229,7 @@ async def generate_and_upload_pdf(report_id: str, user_id: str) -> None:
     from app.db.session import AsyncSessionLocal
     from core.z_optimization.pdf_service import rec_pdf_report_generator_v2
 
+    bind_log_context(report_id=report_id)
     try:
         async with AsyncSessionLocal() as db:
             repo = ReportRepository(db)
