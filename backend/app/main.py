@@ -141,20 +141,24 @@ async def health(db: AsyncSession = Depends(get_db)):
     from sqlalchemy import text
     from app.feed_cache import _redis
 
+    # A failed check is logged with its reason (logging plan B7): a 503 used to leave
+    # no trace of why. Driver messages name the host, never the password.
     db_ok = False
     try:
         await db.execute(text("SELECT 1"))
         db_ok = True
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.warning("Health: database check failed: %s: %s", type(exc).__name__, exc)
 
     redis_ok = False
     try:
         if _redis:
             await _redis.ping()
             redis_ok = True
-    except Exception:
-        pass
+        else:
+            logger.warning("Health: Redis check failed: no Redis client (not initialised)")
+    except Exception as exc:
+        logger.warning("Health: Redis check failed: %s: %s", type(exc).__name__, exc)
 
     healthy = db_ok and redis_ok
     return JSONResponse(
