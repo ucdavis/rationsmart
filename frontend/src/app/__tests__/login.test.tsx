@@ -2,12 +2,11 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-const { replace, back, push, login, getUserProfile, getCountries, resetPin } = vi.hoisted(() => ({
+const { replace, back, push, login, getCountries, resetPin } = vi.hoisted(() => ({
   replace: vi.fn(),
   push: vi.fn(),
   back: vi.fn(),
   login: vi.fn(),
-  getUserProfile: vi.fn(),
   getCountries: vi.fn(),
   resetPin: vi.fn(),
 }));
@@ -18,7 +17,7 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@/lib/api", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api")>("@/lib/api");
-  return { ...actual, login, getUserProfile, getCountries, resetPin };
+  return { ...actual, login, getCountries, resetPin };
 });
 
 import LoginPage from "@/app/login/page";
@@ -28,7 +27,6 @@ beforeEach(() => {
   replace.mockClear();
   push.mockClear();
   login.mockReset();
-  getUserProfile.mockReset();
   getCountries.mockReset();
   resetPin.mockReset();
   useStore.setState({ user: null, lastUiLanguage: "en" } as never);
@@ -100,17 +98,21 @@ describe("Login — UI-label translation (src/lib/i18n-ui.ts)", () => {
 });
 
 describe("Login — successful path", () => {
-  it("prefers preferred_language from getUserProfile (the persisted choice)", async () => {
+  it("takes preferred_language from the login reply (the persisted choice)", async () => {
     login.mockResolvedValueOnce({
       data: {
-        user: { id: "u-1", name: "Aiyappa", email_id: "aiyappa@dg.org", country_id: "1" },
+        // vi was the user's LAST choice from Profile → should come back on next login
+        user: {
+          id: "u-1",
+          name: "Aiyappa",
+          email_id: "aiyappa@dg.org",
+          country_id: "1",
+          is_admin: false,
+          preferred_language: "vi",
+        },
         token: { access_token: "jwt-abc" },
         requires_pin_reset: false,
       },
-    });
-    // vi was the user's LAST choice from Profile → should come back on next login
-    getUserProfile.mockResolvedValueOnce({
-      data: { is_admin: false, registered_language: "hi", preferred_language: "vi" },
     });
     getCountries.mockResolvedValueOnce({ data: [{ id: "1", currency: "INR" }] });
 
@@ -125,31 +127,32 @@ describe("Login — successful path", () => {
     expect(u.token).toBe("jwt-abc");
   });
 
-  it("falls back to registered_language when preferred_language is missing", async () => {
+  // N29: the old fallback looked the profile up by email when the reply had
+  // no is_admin. It is gone: a reply without the fields is a plain user in
+  // English, and no profile function exists to call any more.
+  it("a reply without is_admin signs in a non-admin, with no profile lookup", async () => {
     login.mockResolvedValueOnce({
       data: {
         user: { id: "u-2", email_id: "x@x.com", country_id: "1" },
         token: { access_token: "t" },
       },
     });
-    getUserProfile.mockResolvedValueOnce({
-      data: { is_admin: false, registered_language: "hi" },
-    });
-    getCountries.mockResolvedValueOnce({ data: [] });
 
     render(<LoginPage />);
     await fillForm();
     fireEvent.click(screen.getByRole("button", { name: /Proceed/ }));
     await waitFor(() => expect(replace).toHaveBeenCalled());
 
-    expect(useStore.getState().user?.preferred_language).toBe("hi");
+    expect(useStore.getState().user?.is_admin).toBe(false);
+    expect(useStore.getState().user?.preferred_language).toBe("en");
+    const apiModule = await vi.importActual<Record<string, unknown>>("@/lib/api");
+    expect(apiModule).not.toHaveProperty("getUserProfile");
   });
 
   it("defaults to 'en' when neither field is on the response", async () => {
     login.mockResolvedValueOnce({
       data: { user: { id: "u-3", email_id: "x@x.com" }, token: "raw-string-jwt" },
     });
-    getUserProfile.mockResolvedValueOnce({ data: { is_admin: false } });
     getCountries.mockResolvedValueOnce({ data: [] });
 
     render(<LoginPage />);
@@ -170,7 +173,6 @@ describe("Login — successful path", () => {
         token: { access_token: "jwt-xyz", token_type: "bearer" },
       },
     });
-    getUserProfile.mockResolvedValueOnce({ data: {} });
     getCountries.mockResolvedValueOnce({ data: [] });
 
     render(<LoginPage />);
@@ -193,7 +195,6 @@ describe("Login — successful path", () => {
         token: { access_token: "t" },
       },
     });
-    getUserProfile.mockResolvedValueOnce({ data: {} });
 
     render(<LoginPage />);
     await fillForm();
@@ -267,7 +268,6 @@ describe("Login — role, language and expiry from the login response (audit A-0
     fireEvent.click(screen.getByRole("button", { name: /Proceed/ }));
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/cattle-info"));
 
-    expect(getUserProfile).not.toHaveBeenCalled();
     const u = useStore.getState().user!;
     expect(u.is_admin).toBe(true);
     expect(u.preferred_language).toBe("hi");

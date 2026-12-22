@@ -177,7 +177,9 @@ describe("Profile — Update Profile call", () => {
     fireEvent.click(update);
 
     await waitFor(() => expect(updateUserProfile).toHaveBeenCalledOnce());
-    const [, payload] = updateUserProfile.mock.calls[0];
+    // N29: the payload is the only argument — no email (it went into the address).
+    expect(updateUserProfile.mock.calls[0]).toHaveLength(1);
+    const [payload] = updateUserProfile.mock.calls[0];
     // Contract: language change PERSISTS via the API now.
     expect(payload).toEqual({
       name: "New Name",
