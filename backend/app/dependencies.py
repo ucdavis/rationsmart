@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import AsyncSessionLocal
 from app.db.models import UserInformationModel
+from middleware.logging_config import bind_log_context
 
 logger = logging.getLogger(__name__)
 
@@ -51,6 +52,8 @@ async def _user_from_jwt(token: str, db: AsyncSession) -> UserInformationModel:
     valid_after = user.sessions_valid_after
     if valid_after is not None and payload.get("iat", 0) < valid_after.replace(tzinfo=timezone.utc).timestamp():
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token revoked")
+    # Every later log line of this request carries the caller (logging plan B2).
+    bind_log_context(user_id=str(user.id))
     return user
 
 

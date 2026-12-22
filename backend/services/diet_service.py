@@ -22,6 +22,7 @@ from app.db.models import CustomFeed, Report
 from repositories.feed_repository import FeedRepository
 from repositories.report_repository import ReportRepository
 from repositories.user_repository import UserRepository
+from middleware.logging_config import bind_log_context, get_log_context, run_with_log_context
 
 logger = logging.getLogger(__name__)
 
@@ -521,6 +522,7 @@ async def _run_baby_calf_recommendation(
     animal_requirements = rsm_calculate_an_requirements(animal_inputs)
 
     report_id = f"rec-{_uuid_mod.uuid4().hex[:8]}"
+    bind_log_context(report_id=report_id)
     response = build_calf_recommendation_response(
         animal_requirements=animal_requirements,
         cattle_info=cattle,
@@ -654,13 +656,19 @@ async def run_diet_recommendation(
     # `simulation_id` slot, leaving custom_thresholds=None and silently ignoring
     # client-supplied nutrient thresholds (see PR #0 / plan §5).
     loop = asyncio.get_event_loop()
+    # run_with_log_context: the worker process logs with this request's request_id
+    # and user_id (logging plan B1).
     result = await loop.run_in_executor(
         pool,
         partial(
-            z_optimization_main,
-            animal_inputs,
-            feed_data_list,
-            custom_thresholds=custom_thresholds,
+            run_with_log_context,
+            get_log_context(),
+            partial(
+                z_optimization_main,
+                animal_inputs,
+                feed_data_list,
+                custom_thresholds=custom_thresholds,
+            ),
         ),
     )
 
@@ -674,6 +682,7 @@ async def run_diet_recommendation(
     # 4 — Build API response
     # reporting.py uses dict-access; convert OptimizationResult to a compat dict.
     report_id = f"rec-{_uuid_mod.uuid4().hex[:8]}"
+    bind_log_context(report_id=report_id)
     # Carry milk_price into post_results so the background HTML/PDF generator
     # (which receives post_results, not cattle_info) can render the margin card.
     post_results = result.post_results if isinstance(result.post_results, dict) else {}
@@ -869,6 +878,7 @@ async def run_diet_evaluation(
     name_map, type_map = await _feed_translation_maps(db, feed_data_list, request.country_id, lang)
 
     report_id = f"eval-{_uuid_mod.uuid4().hex[:8]}"
+    bind_log_context(report_id=report_id)
     response = build_evaluation_response(
         evaluation_results=eval_result,
         cattle_info=request.cattle_info,
