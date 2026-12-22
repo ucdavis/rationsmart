@@ -1,18 +1,81 @@
 """
 Structured JSON logging for RationSmart v4.0.
 
-Every log line is a single JSON object ingested by CloudWatch / Azure Monitor
-without any extra parsing rules.
+Every log line is a single JSON object (one per line on stdout), so a log store
+can read it without extra parsing rules.
 
 Usage:
     from middleware.logging_config import setup_logging
-    setup_logging()               # call once at startup (done in main.py lifespan)
+    setup_logging()               # called once at import of app/main.py
+
+Request context (plan B1/B2, docs/dev_docs/logging/):
+    RequestContextMiddleware (middleware/request_context.py) starts one context per
+    request; bind_log_context() adds fields to it (user_id at sign-in, report_id once a
+    report row exists). The ContextFilter on the handler copies those fields onto every
+    record, library records included, so all lines of one request share one request_id.
 """
 import json
 import logging
 import logging.handlers
-import uuid
+from contextvars import ContextVar, Token
 from datetime import datetime, timezone
+from typing import Any, Callable, Dict, Optional
+
+# Fields copied from the request context onto every record.
+CONTEXT_FIELDS = ("request_id", "user_id", "report_id")
+
+# Optional structured fields a caller may pass with extra={...}; written only when set.
+EXTRA_FIELDS = ("method", "route", "status", "duration_ms", "client_ip")
+
+# One dict per request. The dict is shared (not copied) with worker threads and tasks
+# started inside the request, so a field bound by a dependency is seen by the
+# middleware's access line too.
+_log_context: ContextVar[Optional[Dict[str, Any]]] = ContextVar(
+    "rationsmart_log_context", default=None
+)
+
+def start_log_context(**fields: Any) -> Token:
+    """Begin a fresh context (one per request); undo it with reset_log_context(token)."""
+    return _log_context.set({k: v for k, v in fields.items() if v is not None})
+
+
+def reset_log_context(token: Token) -> None:
+    _log_context.reset(token)
+
+
+def bind_log_context(**fields: Any) -> None:
+    """Add fields to the current context; starts one if there is none (e.g. a Celery task)."""
+    ctx = _log_context.get()
+    if ctx is None:
+        ctx = {}
+        _log_context.set(ctx)
+    ctx.update({k: v for k, v in fields.items() if v is not None})
+
+
+def get_log_context() -> Dict[str, Any]:
+    """A copy of the current context, e.g. to hand to a process-pool job."""
+    return dict(_log_context.get() or {})
+
+
+def run_with_log_context(context: Dict[str, Any], fn: Callable[[], Any]) -> Any:
+    """Run `fn()` with `context` as the log context (a process-pool job has none of its own)."""
+    token = _log_context.set(dict(context or {}))
+    try:
+        return fn()
+    finally:
+        _log_context.reset(token)
+
+
+class ContextFilter(logging.Filter):
+    """Copy the request context onto each record; a value passed with extra= wins."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        ctx = _log_context.get()
+        if ctx:
+            for key in CONTEXT_FIELDS:
+                if getattr(record, key, None) is None and ctx.get(key) is not None:
+                    setattr(record, key, ctx[key])
+        return True
 
 
 class JSONFormatter(logging.Formatter):
@@ -24,10 +87,13 @@ class JSONFormatter(logging.Formatter):
             "level": record.levelname,
             "logger": record.name,
             "message": record.getMessage(),
-            "request_id": getattr(record, "request_id", None),
-            "user_id": getattr(record, "user_id", None),
-            "simulation_id": getattr(record, "simulation_id", None),
         }
+        for key in CONTEXT_FIELDS:
+            log_data[key] = getattr(record, key, None)
+        for key in EXTRA_FIELDS:
+            value = getattr(record, key, None)
+            if value is not None:
+                log_data[key] = value
         if record.exc_info:
             log_data["exception"] = self.formatException(record.exc_info)
         return json.dumps(log_data, default=str)
@@ -37,6 +103,8 @@ def setup_logging(level: int = logging.INFO) -> None:
     """
     Replace the root-logger configuration with a single JSON stream handler.
     Safe to call multiple times (idempotent — clears existing handlers first).
+    Also used as the optimization pool's initializer, so every worker process
+    writes the same JSON lines.
     """
     root = logging.getLogger()
     root.handlers.clear()
@@ -44,9 +112,12 @@ def setup_logging(level: int = logging.INFO) -> None:
 
     handler = logging.StreamHandler()
     handler.setFormatter(JSONFormatter())
+    handler.addFilter(ContextFilter())
     root.addHandler(handler)
 
-    # Keep SQLAlchemy and uvicorn access noise at WARNING unless DEBUG requested
+    # Keep SQLAlchemy and uvicorn access noise at WARNING unless DEBUG requested.
+    # uvicorn's own access log stays off: RequestContextMiddleware writes one
+    # "app.access" line per request instead (route template, no query string).
     if level > logging.DEBUG:
         logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
         logging.getLogger("uvicorn.access").setLevel(logging.WARNING)
