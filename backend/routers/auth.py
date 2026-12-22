@@ -105,7 +105,7 @@ async def register(body: UserRegistration, db: AsyncSession = Depends(get_db)):
         to_email=user.email_id, user_name=user.name, token=verify_token
     )
     if not sent:
-        logger.error("Verification email failed for %s: %s", user.email_id, send_err)
+        logger.error("Verification email failed for user id=%s: %s", user.id, send_err)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Registration succeeded but verification email could not be sent. Please try again.",

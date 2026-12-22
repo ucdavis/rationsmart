@@ -17,6 +17,7 @@ Request context (plan B1/B2, docs/dev_docs/logging/):
 import json
 import logging
 import logging.handlers
+import re
 from contextvars import ContextVar, Token
 from datetime import datetime, timezone
 from typing import Any, Callable, Dict, Optional
@@ -33,6 +34,15 @@ EXTRA_FIELDS = ("method", "route", "status", "duration_ms", "client_ip")
 _log_context: ContextVar[Optional[Dict[str, Any]]] = ContextVar(
     "rationsmart_log_context", default=None
 )
+
+# Safety net (plan B4): an address that still reaches a log line is replaced.
+_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
+
+def redact_emails(text: str) -> str:
+    """Replace every email address in `text` with "<email>"."""
+    return _EMAIL_RE.sub("<email>", text)
+
 
 def start_log_context(**fields: Any) -> Token:
     """Begin a fresh context (one per request); undo it with reset_log_context(token)."""
@@ -86,7 +96,7 @@ class JSONFormatter(logging.Formatter):
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "level": record.levelname,
             "logger": record.name,
-            "message": record.getMessage(),
+            "message": redact_emails(record.getMessage()),
         }
         for key in CONTEXT_FIELDS:
             log_data[key] = getattr(record, key, None)
@@ -95,7 +105,7 @@ class JSONFormatter(logging.Formatter):
             if value is not None:
                 log_data[key] = value
         if record.exc_info:
-            log_data["exception"] = self.formatException(record.exc_info)
+            log_data["exception"] = redact_emails(self.formatException(record.exc_info))
         return json.dumps(log_data, default=str)
 
 

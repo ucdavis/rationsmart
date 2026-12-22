@@ -168,7 +168,7 @@ class EmailService:
         msg = self._build_message(to_email, subject, text, html, attachments)
 
         if not self.is_configured:
-            logger.info("[SIMULATED] Email to %s | Subject: %s", to_email, subject)
+            logger.info("[SIMULATED] Email not sent (SMTP not configured) | Subject: %s", subject)
             return True, None
 
         try:
@@ -176,10 +176,10 @@ class EmailService:
                 server.starttls()
                 server.login(self.smtp_username, self.smtp_password)
                 server.send_message(msg)
-            logger.info("Email sent to %s", to_email)
+            logger.info("Email sent | Subject: %s", subject)
             return True, None
         except Exception as exc:
-            logger.error("Failed to send email to %s: %s", to_email, exc)
+            logger.error("Failed to send email | Subject: %s | %s: %s", subject, type(exc).__name__, exc)
             return False, str(exc)
 
     # ── Public API ────────────────────────────────────────────────────────────
