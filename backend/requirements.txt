@@ -1,9 +1,9 @@
 # ── Web framework ─────────────────────────────────────────────────────────────
-fastapi>=0.165.2
-uvicorn>=0.56.0
-uvloop==0.23.0
+fastapi>=0.168.4
+uvicorn>=0.58.0
+uvloop==0.24.0
 httptools>=0.9.0
-python-multipart>=0.0.34
+python-multipart>=0.0.37
 
 # ── Database ──────────────────────────────────────────────────────────────────
 # <2.1: SQLAlchemy 2.1 maps a bare postgresql:// URL to psycopg (v3), which is not
@@ -32,7 +32,7 @@ h11>=0.16.0
 websockets==17.4
 
 # ── Cache / Queue ─────────────────────────────────────────────────────────────
-redis[asyncio]>=8.2.0
+redis[asyncio]>=8.2.1
 celery>=5.7.0
 
 # ── Language tags (BCP 47: validate and standardise language codes) ──────────
@@ -44,7 +44,7 @@ langcodes==3.5.1
 slowapi>=0.1.10
 
 # ── AWS ───────────────────────────────────────────────────────────────────────
-boto3==1.44.20
+boto3==1.45.6
 
 # ── Azure Blob Storage (STORAGE_BACKEND=azure). azure-identity signs in with the VM's managed
 #    identity: there is no storage key. Versions checked against PyPI on 2026-11-26. ─────────
@@ -90,18 +90,18 @@ seaborn==0.13.2
 contourpy==1.4.0
 kiwisolver==1.5.1
 cycler==0.12.1
-pyparsing==3.3.3
+pyparsing==3.3.4
 
 # ── Utilities ─────────────────────────────────────────────────────────────────
 requests==2.34.2
 python-dateutil==2.9.0.post0
 pytz==2026.6
 tzdata==2026.6
-PyYAML==6.0.4
-regex==2026.12.8
+PyYAML==6.0.5
+regex==2026.12.19
 packaging==26.4
 certifi==2026.11.20
-idna==3.21
+idna==3.22
 six==1.17.0
 wrapt==2.5.2
 Deprecated==3.0.1
